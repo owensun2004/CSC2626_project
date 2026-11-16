@@ -1,0 +1,51 @@
+# Learning Compact Latent Actions for Dexterous Manipulation — Owen's branch
+
+Tasks on this branch: **ADROIT relocate** (pick-and-place, 30-D action) and **ADROIT pen** (in-hand reorientation, 24-D action).
+Door and hammer are handled by the other half of the group.
+
+## Setup
+```bash
+conda create -n latact python=3.11 && conda activate latact
+pip install torch "gymnasium-robotics==1.4.2" "minari[hdf5,hf]" mujoco scipy h5py imageio imageio-ffmpeg matplotlib pandas
+# demos: original D4RL v1 files (they contain exact per-step qpos/qvel, unlike the Minari v2 versions)
+mkdir raw_d4rl && cd raw_d4rl
+for t in relocate pen; do wget http://rail.eecs.berkeley.edu/datasets/offline_rl/hand_dapg_v1/${t}-human-v1.hdf5; done; cd ..
+for t in relocate pen; do python -m latact.demos --task $t --src raw_d4rl/$t-human-v1.hdf5 --out data/${t}_human.npz; done
+```
+Envs: `AdroitHandRelocate-v1`, `AdroitHandPen-v1` (dense reward, 200-step episodes).
+Success = goal achieved for >25 (relocate) / >20 (pen) steps in an episode (DAPG criterion); we also log any-step and final-step success.
+
+## State variants (`latact/envs.py`)
+| name | contents | dim (reloc / pen) |
+|---|---|---|
+| `priv` | std obs + full MuJoCo qpos & qvel (hand + object) + 6 fingertip/palm–object contact flags | 117 / 111 |
+| `priv_approx` | std obs + finite-difference velocity of std obs | 78 / 90 |
+| `std` | standard Adroit observation | 39 / 45 |
+| `proprio` | hand joint angles + goal only (no object info) | 33 / 27 |
+| `hand` (decoder cond only) | hand joint angles (the proposal's s_r) | 30 / 24 |
+
+Demo states are exact: we load each stored qpos/qvel into the sim and recompute every feature.
+**Gotcha:** in `relocate-human-v1` the stored `infos/obj_pos|palm_pos|target_pos` don't match the stored observations
+(up to 0.48 m off). We recover object anchor + target from the obs instead; this reproduces observations to <3 mm.
+Open-loop replay of the demo actions from the recovered initial states succeeds 25/25 for relocate.
+
+## Action representations (`latact/action_reps.py`)
+All latent spaces are **whitened** so z ~ N(0, I) covers the demo action distribution, which means a fresh PPO policy explores the same region whatever the representation.
+- `full`: identity (baseline)
+- `pca_k`: top-k principal components of demo actions
+- `dct_k`: k lowest-frequency DCT-II components across the actuator index (data-independent basis)
+- `vae_<cond>_z<k>_b<beta>`: conditional VAE (proposal Eq. 6), decoder `a = tanh(f(z, cond))`, frozen during RL
+
+Held-out evaluation uses 5 whole demo episodes: reconstruction R², plus **prior coverage**. Prior coverage samples 256 z ~ N(0, I) at each held-out state and takes the best-matching decoded action's MSE, i.e. whether unit-Gaussian exploration can reach the demo action.
+
+## Training
+```bash
+python -m latact.train_reps --task relocate --demos data/relocate_human.npz --out reps/relocate --linear --conds ''
+python -m latact.train_reps --task relocate --demos data/relocate_human.npz --out reps/relocate --conds hand,std,priv
+python -m latact.ppo --task relocate --obs_mode std --rep reps/relocate/vae_hand_z8_b0.001.pt --seed 0 --out runs/x
+#   --bc_demos data/relocate_human.npz   -> BC-initialize policy mean in the latent space (TA suggestion)
+python scripts/queue.py scripts/jobs_week1.txt --jobs 24     # batch runner
+python -m latact.plots curves --runs runs/week1 --out media/week1_curves.png
+python -m latact.viz policy --ckpt runs/.../best.pt --out media/x.mp4
+```
+PPO: 16 envs × 256 steps, 10 epochs, minibatch 512, lr 3e-4 (linear decay), γ=0.99, λ=0.95, obs + reward normalization, truncation bootstrapping.
