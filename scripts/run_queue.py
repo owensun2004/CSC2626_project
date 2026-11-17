@@ -24,7 +24,7 @@ slots = [g for g in a.gpus.split(",") for _ in range(a.per_gpu)] if a.gpus else 
 running = {}  # slot index -> Popen
 for c in cmds:
     out = re.search(r"--out (\S+)", c).group(1)
-    if os.path.exists(f"{out}/DONE") or os.path.exists(f"{out}/log.txt"):  # done, or claimed by another worker
+    if os.path.exists(f"{out}/DONE") or os.path.exists(f"{out}/CLAIM"):
         continue
     while True:
         for s, r in list(running.items()):
@@ -36,6 +36,12 @@ for c in cmds:
         time.sleep(5)
     s = free[0]
     os.makedirs(out, exist_ok=True)
+    try:  # atomic claim, checked only once a slot is free (another worker may have taken it meanwhile)
+        os.close(os.open(f"{out}/CLAIM", os.O_CREAT | os.O_EXCL))
+    except FileExistsError:
+        continue
+    if os.path.exists(f"{out}/DONE"):
+        continue
     env = dict(os.environ)
     if slots[s] is not None:
         env["CUDA_VISIBLE_DEVICES"] = slots[s]

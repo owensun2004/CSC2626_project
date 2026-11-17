@@ -180,9 +180,39 @@ def gpu_vs_cpu(out, cpu_root="runs/week1", gpu_root="runs_gpu/week1"):
     print("saved", out)
 
 
+def week2_bars(out, roots=("runs_gpu/week1", "runs_gpu/week2", "runs_gpu/week2_bc")):
+    """final-phase eval success (mean of last 3 evals) per action rep, obs in {std, priv}; dots = seeds"""
+    df = pd.concat([load_runs(r) for r in roots])
+    df = df[df.obs.isin(["std", "priv"])]
+    reps_order = ["full", "pca8", "dct8", "vae8hand", "vae8obs", "full+bc", "pca8+bc", "vae8hand+bc"]
+    df["rep2"] = df.rep.where(~df.rep.isin(["vae8std", "vae8priv"]), "vae8obs")
+    fig, axes = plt.subplots(2, 2, figsize=(15, 8))
+    cols = {"std": "tab:blue", "priv": "tab:red"}
+    for j, task in enumerate(TASKS):
+        for i, metric in enumerate(["eval_success", "eval_return"]):
+            ax = axes[i, j]
+            for k, obs in enumerate(["std", "priv"]):
+                for x, rep in enumerate(reps_order):
+                    d = df[(df.task == task) & (df.obs == obs) & (df.rep2 == rep)]
+                    if d.empty:
+                        continue
+                    fin = d.sort_values("step").groupby("seed")[metric].apply(lambda v: v.iloc[-3:].mean())
+                    xx = x + (k - 0.5) * 0.38
+                    ax.bar(xx, fin.mean(), 0.36, color=cols[obs], alpha=0.55, label=f"{obs} obs" if x == 0 else None)
+                    ax.scatter([xx] * len(fin), fin.values, color="k", s=10, zorder=3)
+            ax.set_xticks(range(len(reps_order)), [r.replace("vae8obs", "vae8\n(cond=obs)").replace("vae8hand", "vae8\n(cond=hand)") for r in reps_order], fontsize=8)
+            ax.axvline(4.5, color="gray", ls=":")
+            ax.set_title(f"{task}: final {metric.split('_')[1]} (50M steps; right of dotted = BC-init pilot)")
+            ax.grid(alpha=0.3, axis="y")
+            ax.legend(fontsize=8)
+    plt.tight_layout()
+    plt.savefig(out, dpi=110)
+    print("saved", out)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["curves", "reps", "gpucpu"])
+    p.add_argument("what", choices=["curves", "reps", "gpucpu", "week2"])
     p.add_argument("--runs", default="runs/week1")
     p.add_argument("--reps", default="reps")
     p.add_argument("--filter", default=None, help="e.g. obs=std,priv")
@@ -192,6 +222,8 @@ if __name__ == "__main__":
         curves(a.runs.split(","), a.out, filt=a.filter)
     elif a.what == "reps":
         reps(a.reps, a.out)
+    elif a.what == "week2":
+        week2_bars(a.out)
     else:
         gpu_vs_cpu(a.out)
 

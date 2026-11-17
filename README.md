@@ -65,3 +65,23 @@ Notes: pen needs MuJoCo-Warp (plain MJX lacks cylinder-box collisions); keep `na
 ## Bug in gymnasium-robotics 1.4.2 relocate reward
 `AdroitHandRelocate-v1` uses `+0.1*||palm-obj||` (rewards moving away from the ball). We use the original DAPG `-0.1` on both CPU and GPU.
 CPU runs in `runs/week1/relocate` used the buggy reward.
+
+## Week 2 results (GPU PPO, 50M steps, 3 seeds; BC pilot 2 seeds)
+![summary](media/gpu_week2_summary.png)
+Curves: `media/gpu_week2_curves_{std,priv}.png`, BC pilot `media/gpu_week2_bc_curves.png`. Videos: `media/gpu_week2_relocate_*.mp4`.
+
+| relocate success | std obs | priv obs |
+|---|---|---|
+| full (week 1) | 0% | 0% |
+| PCA-8 | 53% | 41% |
+| DCT-8 | 0% | 20% |
+| VAE-8 cond=hand | 3% | 67% |
+| VAE-8 cond=obs | **90%** | 5% |
+| full + BC init | **100%** | – |
+| PCA-8 + BC init | 11% | – |
+| VAE-8 hand + BC init | 3% | – |
+
+Pen: every action space reaches 88–100%; latents give no gain there.
+Caveats: a state-conditioned VAE decoder already acts as a BC policy at z=0 (pen ~40% success at step 0),
+so "VAE cond=obs" mixes "compact action space" with "demo prior". BC-init in latent space hurt (open question).
+GPU→CPU transfer of all week-2 policies: success corr 0.995, mean |Δ| 2.4%.
