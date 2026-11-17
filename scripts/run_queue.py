@@ -24,7 +24,7 @@ slots = [g for g in a.gpus.split(",") for _ in range(a.per_gpu)] if a.gpus else 
 running = {}  # slot index -> Popen
 for c in cmds:
     out = re.search(r"--out (\S+)", c).group(1)
-    if os.path.exists(f"{out}/DONE"):
+    if os.path.exists(f"{out}/DONE") or os.path.exists(f"{out}/log.txt"):  # done, or claimed by another worker
         continue
     while True:
         for s, r in list(running.items()):

@@ -24,6 +24,8 @@ def load_runs(root):
         parts = os.path.relpath(f, root).split(os.sep)
         task, rep, obs, seed = parts[-5], parts[-4], parts[-3], parts[-2]
         df = pd.read_csv(f)
+        if "eval_success" not in df:
+            continue
         df = df[df.eval_success.notna()]
         df = df.assign(task=task, rep=rep, obs=obs, seed=seed)
         rows.append(df)
@@ -95,9 +97,92 @@ def reps(root, out):
     print("saved", out)
 
 
+
+def gpu_vs_cpu(out, cpu_root="runs/week1", gpu_root="runs_gpu/week1"):
+    import json as _json
+
+    fig, ax = plt.subplots(2, 3, figsize=(17, 9))
+    # (0,0) demo replay + random rollouts
+    V = {t: _json.load(open(f"media/validate_{t}.json")) for t in TASKS}
+    a = ax[0, 0]
+    x = np.arange(2)
+    for k, (lab, key_c, key_g) in enumerate([("CPU", "cpu_success", "gpu_success")]):
+        a.bar(x - 0.2, [V[t]["C_open_loop_replay"]["cpu_success"] for t in TASKS], 0.4, label="CPU MuJoCo", color="tab:blue")
+        a.bar(x + 0.2, [V[t]["C_open_loop_replay"]["gpu_success"] for t in TASKS], 0.4, label="GPU MJX-Warp", color="tab:orange")
+    for i, t in enumerate(TASKS):
+        c = V[t]["C_open_loop_replay"]
+        a.text(i, 1.03, f"return {c['cpu_return']:.0f} vs {c['gpu_return']:.0f}\ncorr={c['per_episode_return_corr']:.4f}", ha="center", fontsize=8)
+    a.set_xticks(x, TASKS)
+    a.set_ylim(0, 1.2)
+    a.set_title("open-loop replay of 25 human demos: success")
+    a.legend(fontsize=8, loc="lower right")
+    # (0,1) one-step errors
+    a = ax[0, 1]
+    rows = []
+    for t in TASKS:
+        b = V[t]["B_one_step"]
+        rows += [(f"{t}\nobs", b["std_obs_err"]), (f"{t}\nreward", b["reward_err"])]
+    for i, (lab, s) in enumerate(rows):
+        a.bar(i - 0.2, s["median"] + 1e-9, 0.4, color="tab:green", label="median" if i == 0 else None)
+        a.bar(i + 0.2, s["p99"], 0.4, color="tab:red", label="99th pct" if i == 0 else None)
+    a.set_yscale("log")
+    a.set_xticks(range(len(rows)), [r[0] for r in rows], fontsize=8)
+    a.set_title("one-step |CPU - GPU| from 512 identical demo states+actions")
+    a.legend(fontsize=8)
+    # (0,2) random rollouts
+    a = ax[0, 2]
+    for i, t in enumerate(TASKS):
+        d = V[t]["D_random_rollouts"]
+        a.errorbar(i - 0.1, d["cpu_return_mean"], d["cpu_return_std"], fmt="o", color="tab:blue", label="CPU" if i == 0 else None)
+        a.errorbar(i + 0.1, d["gpu_return_mean"], d["gpu_return_std"], fmt="o", color="tab:orange", label="GPU" if i == 0 else None)
+    a.set_xticks(range(2), TASKS)
+    a.set_yscale("symlog")
+    a.set_title("random-action rollouts (64 eps): return mean ± std")
+    a.legend(fontsize=8)
+    # (1,0) transfer scatter
+    a = ax[1, 0]
+    for f in glob.glob(f"{gpu_root}/**/cpu_eval.json", recursive=True):
+        ce = _json.load(open(f))
+        df = pd.read_csv(os.path.join(os.path.dirname(f), "train.csv"))
+        if "eval_success" not in df:
+            continue
+        df = df[df.eval_success.notna()]
+        best = df.loc[(df.eval_success + 1e-6 * df.eval_return).idxmax()]
+        task = "relocate" if "/relocate/" in f else "pen"
+        a.scatter(best.eval_return, ce["cpu_return"], color="tab:purple" if task == "pen" else "tab:brown", s=25,
+                  label=task if task not in [h.get_label() for h in a.collections[:-1]] else None)
+    lim = a.get_xlim()
+    a.plot([-100, 12000], [-100, 12000], "k--", lw=1)
+    a.set_xscale("symlog")
+    a.set_yscale("symlog")
+    a.set_xlabel("return of GPU-trained policy, evaluated on GPU")
+    a.set_ylabel("same policy evaluated on CPU MuJoCo")
+    a.set_title("policy transfer GPU→CPU (23 week-1 policies)")
+    a.legend(fontsize=8)
+    # (1,1)/(1,2) pen std full: CPU vs GPU learning curves
+    for j, xaxis in enumerate(["step", "minutes"]):
+        a = ax[1, 1 + j]
+        for root, lab, col in [(cpu_root, "CPU PPO (16 envs, 256x2 MLP)", "tab:blue"), (gpu_root, "GPU PPO (4096 envs, 512-256-128)", "tab:orange")]:
+            for k, f in enumerate(glob.glob(f"{root}/pen/full/std/s*/train.csv")):
+                df = pd.read_csv(f)
+                df = df[df.eval_success.notna()]
+                xs = df.step / 1e6 if xaxis == "step" else df.step / df.sps.ffill() / 60
+                a.plot(xs, df.eval_success, color=col, alpha=0.8, label=lab if k == 0 else None)
+        a.set_xlabel("env steps (M)" if xaxis == "step" else "wall-clock minutes")
+        if xaxis == "minutes":
+            a.set_xscale("log")
+        a.set_ylabel("eval success")
+        a.set_title(f"pen, full actions, std obs: success vs {'env steps' if xaxis == 'step' else 'wall-clock'}")
+        a.grid(alpha=0.3)
+        a.legend(fontsize=8)
+    plt.tight_layout()
+    plt.savefig(out, dpi=105)
+    print("saved", out)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["curves", "reps"])
+    p.add_argument("what", choices=["curves", "reps", "gpucpu"])
     p.add_argument("--runs", default="runs/week1")
     p.add_argument("--reps", default="reps")
     p.add_argument("--filter", default=None, help="e.g. obs=std,priv")
@@ -105,5 +190,8 @@ if __name__ == "__main__":
     a = p.parse_args()
     if a.what == "curves":
         curves(a.runs.split(","), a.out, filt=a.filter)
-    else:
+    elif a.what == "reps":
         reps(a.reps, a.out)
+    else:
+        gpu_vs_cpu(a.out)
+

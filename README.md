@@ -49,3 +49,19 @@ python -m latact.plots curves --runs runs/week1 --out media/week1_curves.png
 python -m latact.viz policy --ckpt runs/.../best.pt --out media/x.mp4
 ```
 PPO: 16 envs × 256 steps, 10 epochs, minibatch 512, lr 3e-4 (linear decay), γ=0.99, λ=0.95, obs + reward normalization, truncation bootstrapping.
+
+## GPU training (MJX / MuJoCo-Warp) — default from now on
+`latact/mjx_env.py` is a GPU port of both tasks (same model, reset distribution, obs, reward, success, feature variants).
+`latact/validate_mjx.py` checks it against CPU MuJoCo; see `media/gpu_vs_cpu.png`:
+one-step obs/reward error ~1e-7 median, demo replay success identical (relocate 25/25, pen 20/25), and GPU-trained policies
+score the same when evaluated on the CPU simulator (`python -m latact.viz evalcpu --ckpt run/best.pkl --out x.json`).
+```bash
+conda activate latact_mjx   # jax[cuda12], mujoco 4.0.1, mujoco-warp 4.0.1, warp-lang (cu12 build on CUDA-12 drivers)
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/vae_hand_z8_b0.001.pt --seed 0 --out runs_gpu/x
+```
+Defaults: 4096 envs × 32-step unroll, 4 epochs × 32 minibatches, policy/value MLP 512-256-128 (SiLU), ~85-110k env steps/s per GPU.
+Notes: pen needs MuJoCo-Warp (plain MJX lacks cylinder-box collisions); keep `naccdmax` small (8/env) or Warp OOMs inside CUDA-graph capture.
+
+## Bug in gymnasium-robotics 1.4.2 relocate reward
+`AdroitHandRelocate-v1` uses `+0.1*||palm-obj||` (rewards moving away from the ball). We use the original DAPG `-0.1` on both CPU and GPU.
+CPU runs in `runs/week1/relocate` used the buggy reward.
