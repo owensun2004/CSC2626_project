@@ -1,0 +1,63 @@
+{
+ "A_state_load_feature_err": {
+  "hand": {
+   "median": 0.0,
+   "p99": 0.0,
+   "max": 0.0
+  },
+  "proprio": {
+   "median": 0.0,
+   "p99": 8.195638656616211e-08,
+   "max": 1.7508864402770996e-07
+  },
+  "std": {
+   "median": 0.0,
+   "p99": 9.685754776000977e-08,
+   "max": 1.909211277961731e-07
+  },
+  "priv_approx": {
+   "median": 0.0,
+   "p99": 7.450580596923828e-06,
+   "max": 1.909211277961731e-05
+  },
+  "priv": {
+   "median": 0.0,
+   "p99": 0.8872618675231934,
+   "max": 4.657764911651611
+  }
+ },
+ "B_one_step": {
+  "std_obs_err": {
+   "median": 1.1920928955078125e-07,
+   "p99": 8.964419248513877e-05,
+   "max": 0.00041853636503219604
+  },
+  "reward_err": {
+   "median": 9.218228624874314e-08,
+   "p99": 3.1538933896846343e-06,
+   "max": 4.62968395942287e-06
+  },
+  "success_agree": 1.0,
+  "cpu_reward_scale": 14.025105072524974,
+  "touch_after_step_err": {
+   "median": 0.0,
+   "p99": 0.002952861136361474,
+   "max": 0.011894281566134035
+  },
+  "touch_after_step_active_agree": 1.0,
+  "touch_scale": 0.8357975885676064
+ },
+ "C_open_loop_replay": {
+  "cpu_success": 1.0,
+  "gpu_success": 1.0,
+  "cpu_return": 3685.4357977883537,
+  "gpu_return": 3685.733154296875,
+  "per_episode_return_corr": 0.9998904074913662
+ },
+ "D_random_rollouts": {
+  "cpu_return_mean": -6.759295242087651,
+  "gpu_return_mean": -6.578882217407227,
+  "cpu_return_std": 5.480510037185067,
+  "gpu_return_std": 5.740202903747559
+ }
+}

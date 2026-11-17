@@ -44,7 +44,7 @@ python -m latact.train_reps --task relocate --demos data/relocate_human.npz --ou
 python -m latact.train_reps --task relocate --demos data/relocate_human.npz --out reps/relocate --conds hand,std,priv
 python -m latact.ppo --task relocate --obs_mode std --rep reps/relocate/vae_hand_z8_b0.001.pt --seed 0 --out runs/x
 #   --bc_demos data/relocate_human.npz   -> BC-initialize policy mean in the latent space (TA suggestion)
-python scripts/queue.py scripts/jobs_week1.txt --jobs 24     # batch runner
+python scripts/run_queue.py scripts/jobs_week1.txt --jobs 24     # batch runner
 python -m latact.plots curves --runs runs/week1 --out media/week1_curves.png
 python -m latact.viz policy --ckpt runs/.../best.pt --out media/x.mp4
 ```

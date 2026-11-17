@@ -4,7 +4,7 @@ State variants (all computed identically for live envs and for replayed demos):
   proprio     : hand joint angles + goal only (no object info)             -> "regular / realistic"
   std         : standard Adroit observation (hand joints + object/goal)    -> benchmark default
   priv_approx : std + finite-difference velocity of std ((o_t - o_{t-1})/dt)
-  priv        : std + full MuJoCo state (qpos, qvel of hand AND object) + fingertip/palm-object contact flags
+  priv        : std + full MuJoCo state (qpos, qvel of hand AND object) + log1p(21 hand touch sensors)
 Decoder-conditioning-only variants:
   hand        : hand joint angles only (the proposal's s_r)
   none        : empty (unconditioned decoder)
@@ -23,7 +23,6 @@ TASKS = {"relocate": "AdroitHandRelocate-v1", "pen": "AdroitHandPen-v1"}
 SUCCESS_STEPS = {"relocate": 25, "pen": 20}
 HAND_DIM = {"relocate": 30, "pen": 24}
 DT = 0.01
-CONTACT_BODIES = ["ffdistal", "mfdistal", "rfdistal", "lfdistal", "thdistal", "palm"]
 FEATURE_MODES = ["none", "hand", "proprio", "std", "priv_approx", "priv"]
 
 
@@ -39,24 +38,30 @@ def proprio_from_std(task, o):
     raise ValueError(task)
 
 
-class _ContactReader:
+def touch_adr(model):
+    import mujoco
+    return np.array([model.sensor_adr[i] for i in range(model.nsensor) if model.sensor_type[i] == mujoco.mjtSensor.mjSENS_TOUCH])
+
+
+class _TouchReader:
     def __init__(self, u):
-        m = u.model
-        self.u = u
-        self.obj = u.obj_body_id
-        self.bodies = [m.body(n).id for n in CONTACT_BODIES]
+        self.u, self.adr = u, touch_adr(u.model)
 
     def __call__(self):
-        d, m = self.u.data, self.u.model
-        flags = np.zeros(len(self.bodies), np.float32)
-        for i in range(d.ncon):
-            c = d.contact[i]
-            b1, b2 = m.geom_bodyid[c.geom1], m.geom_bodyid[c.geom2]
-            if self.obj in (b1, b2):
-                other = b2 if b1 == self.obj else b1
-                if other in self.bodies:
-                    flags[self.bodies.index(other)] = 1.0
-        return flags
+        return np.log1p(np.maximum(self.u.data.sensordata[self.adr], 0.0))
+
+
+def relocate_reward(o, u):
+    """DAPG relocate dense reward. gymnasium-robotics 1.4.2 AdroitHandRelocate-v1 has a sign bug
+    (+0.1*||palm-obj|| instead of -0.1*||palm-obj||), so we recompute it here."""
+    obj = u.data.xpos[u.obj_body_id]
+    palm = u.data.site_xpos[u.S_grasp_site_id]
+    tgt = u.data.site_xpos[u.target_obj_site_id]
+    r = -0.1 * np.linalg.norm(palm - obj)
+    if obj[2] > 0.04:
+        r += 1.0 - 0.5 * np.linalg.norm(palm - tgt) - 0.5 * np.linalg.norm(obj - tgt)
+    dist = np.linalg.norm(obj - tgt)
+    return r + 10.0 * (dist < 0.1) + 20.0 * (dist < 0.05)
 
 
 def compute_features(task, u, contact_reader, std_obs, prev_std_obs):
@@ -68,7 +73,7 @@ def compute_features(task, u, contact_reader, std_obs, prev_std_obs):
         "proprio": proprio_from_std(task, std_obs),
         "std": std_obs,
         "priv_approx": np.concatenate([std_obs, vel]),
-        "priv": np.concatenate([std_obs, u.data.qpos, u.data.qvel, contact_reader()]),
+        "priv": np.concatenate([std_obs, u.data.qpos, u.data.qvel, contact_reader()]).astype(np.float32),
     }
 
 
@@ -79,7 +84,7 @@ class AdroitFeatures(gym.Wrapper):
         super().__init__(env)
         self.task, self.obs_mode, self.cond_mode = task, obs_mode, cond_mode
         self.u = env.unwrapped
-        self.contacts = _ContactReader(self.u)
+        self.contacts = _TouchReader(self.u)
         self.prev = None
         f = self._feats(np.zeros(env.observation_space.shape, np.float32))
         box = lambda n: gym.spaces.Box(-np.inf, np.inf, (n,), np.float32)
@@ -104,6 +109,8 @@ class AdroitFeatures(gym.Wrapper):
     def step(self, a):
         o, r, term, trunc, info = self.env.step(np.clip(a, -1.0, 1.0))
         info["success"] = float(info.get("success", 0.0))
+        if self.task == "relocate":
+            r = relocate_reward(o, self.u)
         return self._out(o), r, term, trunc, info
 
 

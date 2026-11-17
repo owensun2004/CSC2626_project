@@ -47,8 +47,38 @@ def demo_video(task, src, out, n=4):
     imageio.mimsave(out, tile(list(eps.values())), fps=50)
 
 
+class _NumpyPolicy:
+    """GPU-trained (JAX, .pkl) policy evaluated with numpy/torch on the CPU simulator."""
+
+    def __init__(self, params):
+        self.pi = params["pi"]
+
+    def actor(self, x):
+        x = np.asarray(x, np.float32)
+        for i, p in enumerate(self.pi):
+            x = x @ p["w"] + p["b"]
+            if i < len(self.pi) - 1:
+                x = x / (1 + np.exp(-x))  # silu
+        return torch.as_tensor(x)
+
+
+class _NpRMS:
+    def __init__(self, rms):
+        self.mean, self.var = np.asarray(rms[0]), np.asarray(rms[1])
+
+    def norm(self, x):
+        return np.clip((x - self.mean) / np.sqrt(self.var + 1e-8), -10, 10).astype(np.float32)
+
+
 def load_policy(ckpt):
     from latact.ppo import ACT_DIM, Agent, RunningMeanStd
+
+    if ckpt.endswith(".pkl"):
+        import pickle
+
+        ck = pickle.load(open(ckpt, "rb"))
+        a = ck["args"]
+        return a, load_rep(a["rep"], ACT_DIM[a["task"]]), _NumpyPolicy(ck["params"]), _NpRMS(ck["obs_rms"])
 
     ck = torch.load(ckpt, map_location="cpu", weights_only=False)
     a = ck["args"]
@@ -83,6 +113,30 @@ def policy_video(ckpt, out, n=4, seed=123):
 
 
 @torch.no_grad()
+def eval_cpu(ckpt, n=50, seed=50_000):
+    """Deterministic evaluation of any checkpoint (CPU .pt or GPU .pkl) on the CPU MuJoCo env."""
+    a, rep, agent, rms = load_policy(ckpt)
+    goals, rets = [], []
+    for i in range(n):
+        env = make_env(a["task"], a["obs_mode"], rep.cond_mode)
+        o, _ = env.reset(seed=seed + i)
+        goal = ret = 0.0
+        done = False
+        while not done:
+            z = agent.actor(torch.as_tensor(rms.norm(o["policy"][None])))
+            act = rep.decode(z, torch.as_tensor(o["cond"][None])).clamp(-1, 1)[0].numpy()
+            o, r, te, tr, info = env.step(act)
+            goal += info["success"]
+            ret += r
+            done = te or tr
+        goals.append(goal)
+        rets.append(ret)
+    goals = np.array(goals)
+    return dict(cpu_success=float((goals > SUCCESS_STEPS[a["task"]]).mean()), cpu_return=float(np.mean(rets)),
+                cpu_any_success=float((goals > 0).mean()))
+
+
+@torch.no_grad()
 def traverse(task, rep_paths, demos, out, t_frac=0.35, deltas=(-2, -1, 0, 1, 2), max_dims=4):
     """Hand pose commanded by decode(z0 + delta * e_i) at a fixed demo state (z0 = encoding of the demo action)."""
     d = np.load(demos)
@@ -94,6 +148,15 @@ def traverse(task, rep_paths, demos, out, t_frac=0.35, deltas=(-2, -1, 0, 1, 2),
     m = u.model
     act_mid, act_rng = m.actuator_ctrlrange.mean(1), 0.5 * (m.actuator_ctrlrange[:, 1] - m.actuator_ctrlrange[:, 0])
     qadr = m.jnt_qposadr[m.actuator_trnid[:, 0]]
+    renderer = mujoco.Renderer(m, 240, 240)
+    cam = mujoco.MjvCamera()
+    cam.distance, cam.azimuth, cam.elevation = 0.42, 200, -25
+
+    def close_render():
+        cam.lookat[:] = u.data.xpos[m.body("palm").id]
+        renderer.update_scene(u.data, cam)
+        return renderer.render()
+
     reps = [load_rep(p) for p in rep_paths]
     nrow = sum(min(r.dim, max_dims) for r in reps)
     fig, axes = plt.subplots(nrow, len(deltas), figsize=(2 * len(deltas), 2 * nrow))
@@ -110,7 +173,7 @@ def traverse(task, rep_paths, demos, out, t_frac=0.35, deltas=(-2, -1, 0, 1, 2),
                 q[qadr] = act_mid + a * act_rng
                 u.set_state(q, u.data.qvel * 0)
                 ax = axes[row, j]
-                ax.imshow(env.render())
+                ax.imshow(close_render())
                 ax.set_xticks([]), ax.set_yticks([])
                 if j == 0:
                     ax.set_ylabel(f"{os.path.basename(p)[:-3]}\nz{i}", fontsize=7)
@@ -123,7 +186,7 @@ def traverse(task, rep_paths, demos, out, t_frac=0.35, deltas=(-2, -1, 0, 1, 2),
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["demo", "policy", "traverse"])
+    p.add_argument("what", choices=["demo", "policy", "traverse", "evalcpu"])
     p.add_argument("--task")
     p.add_argument("--src")
     p.add_argument("--ckpt")
@@ -134,6 +197,12 @@ if __name__ == "__main__":
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     if a.what == "demo":
         demo_video(a.task, a.src, a.out)
+    elif a.what == "evalcpu":
+        import json
+
+        r = eval_cpu(a.ckpt)
+        print(json.dumps(r))
+        json.dump(r, open(a.out, "w"))
     elif a.what == "policy":
         print("success", policy_video(a.ckpt, a.out))
     else:

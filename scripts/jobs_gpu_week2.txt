@@ -1,0 +1,60 @@
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/pca_k8.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/relocate/pca8/std/s0
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/pca_k8.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/relocate/pca8/std/s1
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/pca_k8.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/relocate/pca8/std/s2
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/dct_k8.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/relocate/dct8/std/s0
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/dct_k8.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/relocate/dct8/std/s1
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/dct_k8.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/relocate/dct8/std/s2
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/vae_hand_z8_b0.001.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8hand/std/s0
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/vae_hand_z8_b0.001.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8hand/std/s1
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/vae_hand_z8_b0.001.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8hand/std/s2
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/vae_std_z8_b0.001.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8std/std/s0
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/vae_std_z8_b0.001.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8std/std/s1
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/vae_std_z8_b0.001.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8std/std/s2
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/pca_k8.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/relocate/pca8/priv/s0
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/pca_k8.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/relocate/pca8/priv/s1
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/pca_k8.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/relocate/pca8/priv/s2
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/dct_k8.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/relocate/dct8/priv/s0
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/dct_k8.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/relocate/dct8/priv/s1
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/dct_k8.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/relocate/dct8/priv/s2
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/vae_hand_z8_b0.001.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8hand/priv/s0
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/vae_hand_z8_b0.001.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8hand/priv/s1
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/vae_hand_z8_b0.001.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8hand/priv/s2
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/vae_priv_z8_b0.001.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8priv/priv/s0
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/vae_priv_z8_b0.001.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8priv/priv/s1
+python -m latact.ppo_jax --task relocate --obs_mode priv --rep reps/relocate/vae_priv_z8_b0.001.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/relocate/vae8priv/priv/s2
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/pca_k8.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/pen/pca8/std/s0
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/pca_k8.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/pen/pca8/std/s1
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/pca_k8.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/pen/pca8/std/s2
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/dct_k8.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/pen/dct8/std/s0
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/dct_k8.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/pen/dct8/std/s1
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/dct_k8.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/pen/dct8/std/s2
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/vae_hand_z8_b0.001.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/pen/vae8hand/std/s0
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/vae_hand_z8_b0.001.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/pen/vae8hand/std/s1
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/vae_hand_z8_b0.001.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/pen/vae8hand/std/s2
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/vae_std_z8_b0.001.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/pen/vae8std/std/s0
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/vae_std_z8_b0.001.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/pen/vae8std/std/s1
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/vae_std_z8_b0.001.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/pen/vae8std/std/s2
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/pca_k8.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/pen/pca8/priv/s0
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/pca_k8.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/pen/pca8/priv/s1
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/pca_k8.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/pen/pca8/priv/s2
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/dct_k8.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/pen/dct8/priv/s0
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/dct_k8.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/pen/dct8/priv/s1
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/dct_k8.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/pen/dct8/priv/s2
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/vae_hand_z8_b0.001.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/pen/vae8hand/priv/s0
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/vae_hand_z8_b0.001.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/pen/vae8hand/priv/s1
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/vae_hand_z8_b0.001.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/pen/vae8hand/priv/s2
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/vae_priv_z8_b0.001.pt --seed 0 --total_steps 50000000 --out runs_gpu/week2/pen/vae8priv/priv/s0
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/vae_priv_z8_b0.001.pt --seed 1 --total_steps 50000000 --out runs_gpu/week2/pen/vae8priv/priv/s1
+python -m latact.ppo_jax --task pen --obs_mode priv --rep reps/pen/vae_priv_z8_b0.001.pt --seed 2 --total_steps 50000000 --out runs_gpu/week2/pen/vae8priv/priv/s2
+python -m latact.ppo_jax --task relocate --obs_mode std --rep full --seed 0 --total_steps 50000000 --bc_demos data/relocate_human.npz --init_logstd -1 --out runs_gpu/week2_bc/relocate/full+bc/std/s0
+python -m latact.ppo_jax --task relocate --obs_mode std --rep full --seed 1 --total_steps 50000000 --bc_demos data/relocate_human.npz --init_logstd -1 --out runs_gpu/week2_bc/relocate/full+bc/std/s1
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/pca_k8.pt --seed 0 --total_steps 50000000 --bc_demos data/relocate_human.npz --init_logstd -1 --out runs_gpu/week2_bc/relocate/pca8+bc/std/s0
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/pca_k8.pt --seed 1 --total_steps 50000000 --bc_demos data/relocate_human.npz --init_logstd -1 --out runs_gpu/week2_bc/relocate/pca8+bc/std/s1
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/vae_hand_z8_b0.001.pt --seed 0 --total_steps 50000000 --bc_demos data/relocate_human.npz --init_logstd -1 --out runs_gpu/week2_bc/relocate/vae8hand+bc/std/s0
+python -m latact.ppo_jax --task relocate --obs_mode std --rep reps/relocate/vae_hand_z8_b0.001.pt --seed 1 --total_steps 50000000 --bc_demos data/relocate_human.npz --init_logstd -1 --out runs_gpu/week2_bc/relocate/vae8hand+bc/std/s1
+python -m latact.ppo_jax --task pen --obs_mode std --rep full --seed 0 --total_steps 50000000 --bc_demos data/pen_human.npz --init_logstd -1 --out runs_gpu/week2_bc/pen/full+bc/std/s0
+python -m latact.ppo_jax --task pen --obs_mode std --rep full --seed 1 --total_steps 50000000 --bc_demos data/pen_human.npz --init_logstd -1 --out runs_gpu/week2_bc/pen/full+bc/std/s1
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/pca_k8.pt --seed 0 --total_steps 50000000 --bc_demos data/pen_human.npz --init_logstd -1 --out runs_gpu/week2_bc/pen/pca8+bc/std/s0
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/pca_k8.pt --seed 1 --total_steps 50000000 --bc_demos data/pen_human.npz --init_logstd -1 --out runs_gpu/week2_bc/pen/pca8+bc/std/s1
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/vae_hand_z8_b0.001.pt --seed 0 --total_steps 50000000 --bc_demos data/pen_human.npz --init_logstd -1 --out runs_gpu/week2_bc/pen/vae8hand+bc/std/s0
+python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/vae_hand_z8_b0.001.pt --seed 1 --total_steps 50000000 --bc_demos data/pen_human.npz --init_logstd -1 --out runs_gpu/week2_bc/pen/vae8hand+bc/std/s1

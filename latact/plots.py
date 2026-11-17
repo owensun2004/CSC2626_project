@@ -46,7 +46,7 @@ def curves(roots, out, group="obs", metrics=("eval_success", "eval_return"), fil
                 if d.empty:
                     continue
                 piv = d.pivot_table(index="step", columns="seed", values=metric).sort_index().ffill()
-                m, s = piv.mean(1), piv.std(1).fillna(0)
+                m, s = piv.mean(axis=1), piv.std(axis=1).fillna(0)
                 lab = f"{rep} | {obs} (n={piv.shape[1]})"
                 ax.plot(piv.index / 1e6, m, label=lab, color=cmap(ci))
                 ax.fill_between(piv.index / 1e6, m - s, m + s, alpha=0.15, color=cmap(ci))
