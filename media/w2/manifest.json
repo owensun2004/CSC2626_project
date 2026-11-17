@@ -1,0 +1,646 @@
+{
+ "pen__full__std": {
+  "task": "pen",
+  "rep": "full",
+  "obs": "std",
+  "root": "week1",
+  "best": "runs_gpu/week1/pen/full/std/s2",
+  "video": "media/w2/pen__full__std.mp4",
+  "anat": "media/w2/pen__full__std_anat.png",
+  "cpu_success": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cpu_return": [
+   10884.234472561713,
+   10824.680786643446,
+   10886.576509652567
+  ],
+  "rep_path": "full",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__full__priv": {
+  "task": "relocate",
+  "rep": "full",
+  "obs": "priv",
+  "root": "week1",
+  "best": "runs_gpu/week1/relocate/full/priv/s0",
+  "video": "media/w2/relocate__full__priv.mp4",
+  "anat": "media/w2/relocate__full__priv_anat.png",
+  "cpu_success": [
+   0.02,
+   0.0,
+   0.0
+  ],
+  "cpu_return": [
+   79.01014471808121,
+   62.53771276652673,
+   44.50918270087598
+  ],
+  "rep_path": "full",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__dct8__std": {
+  "task": "pen",
+  "rep": "dct8",
+  "obs": "std",
+  "root": "week2",
+  "best": "runs_gpu/week2/pen/dct8/std/s1",
+  "video": "media/w2/pen__dct8__std.mp4",
+  "anat": "media/w2/pen__dct8__std_anat.png",
+  "cpu_success": [
+   0.98,
+   1.0,
+   1.0
+  ],
+  "cpu_return": [
+   9166.312123737505,
+   10589.71439096799,
+   10224.344921926788
+  ],
+  "rep_path": "reps/pen/dct_k8.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__full__priv_approx": {
+  "task": "pen",
+  "rep": "full",
+  "obs": "priv_approx",
+  "root": "week1",
+  "best": "runs_gpu/week1/pen/full/priv_approx/s1",
+  "video": "media/w2/pen__full__priv_approx.mp4",
+  "anat": "media/w2/pen__full__priv_approx_anat.png",
+  "cpu_success": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cpu_return": [
+   10945.327090939854,
+   10975.225494259712,
+   10852.740419076623
+  ],
+  "rep_path": "full",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__full__std": {
+  "task": "relocate",
+  "rep": "full",
+  "obs": "std",
+  "root": "week1",
+  "best": "runs_gpu/week1/relocate/full/std/s0",
+  "video": "media/w2/relocate__full__std.mp4",
+  "anat": "media/w2/relocate__full__std_anat.png",
+  "cpu_success": [
+   0.0,
+   0.0
+  ],
+  "cpu_return": [
+   1.1965447221115375,
+   -3.1883908134752956
+  ],
+  "rep_path": "full",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__pca8__std": {
+  "task": "pen",
+  "rep": "pca8",
+  "obs": "std",
+  "root": "week2",
+  "best": "runs_gpu/week2/pen/pca8/std/s0",
+  "video": "media/w2/pen__pca8__std.mp4",
+  "anat": "media/w2/pen__pca8__std_anat.png",
+  "cpu_success": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cpu_return": [
+   10590.89174772351,
+   10355.15071554973,
+   9970.97439988591
+  ],
+  "rep_path": "reps/pen/pca_k8.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__full__proprio": {
+  "task": "pen",
+  "rep": "full",
+  "obs": "proprio",
+  "root": "week1",
+  "best": "runs_gpu/week1/pen/full/proprio/s2",
+  "video": "media/w2/pen__full__proprio.mp4",
+  "anat": "media/w2/pen__full__proprio_anat.png",
+  "cpu_success": [
+   0.08,
+   0.28,
+   0.38
+  ],
+  "cpu_return": [
+   766.5793992271144,
+   746.5604135472703,
+   3771.044660278977
+  ],
+  "rep_path": "full",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__full__priv_approx": {
+  "task": "relocate",
+  "rep": "full",
+  "obs": "priv_approx",
+  "root": "week1",
+  "best": "runs_gpu/week1/relocate/full/priv_approx/s0",
+  "video": "media/w2/relocate__full__priv_approx.mp4",
+  "anat": "media/w2/relocate__full__priv_approx_anat.png",
+  "cpu_success": [
+   0.02,
+   0.0,
+   0.0
+  ],
+  "cpu_return": [
+   56.26184874348895,
+   69.77575966711342,
+   60.10525343295935
+  ],
+  "rep_path": "full",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__full__priv": {
+  "task": "pen",
+  "rep": "full",
+  "obs": "priv",
+  "root": "week1",
+  "best": "runs_gpu/week1/pen/full/priv/s0",
+  "video": "media/w2/pen__full__priv.mp4",
+  "anat": "media/w2/pen__full__priv_anat.png",
+  "cpu_success": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cpu_return": [
+   10801.761747918114,
+   10708.697971814901,
+   10725.480990127617
+  ],
+  "rep_path": "full",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__pca8__priv": {
+  "task": "pen",
+  "rep": "pca8",
+  "obs": "priv",
+  "root": "week2",
+  "best": "runs_gpu/week2/pen/pca8/priv/s1",
+  "video": "media/w2/pen__pca8__priv.mp4",
+  "anat": "media/w2/pen__pca8__priv_anat.png",
+  "cpu_success": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cpu_return": [
+   9178.985409716817,
+   10835.308688878273,
+   10595.557894475462
+  ],
+  "rep_path": "reps/pen/pca_k8.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__full__proprio": {
+  "task": "relocate",
+  "rep": "full",
+  "obs": "proprio",
+  "root": "week1",
+  "best": "runs_gpu/week1/relocate/full/proprio/s0",
+  "video": "media/w2/relocate__full__proprio.mp4",
+  "anat": "media/w2/relocate__full__proprio_anat.png",
+  "cpu_success": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "cpu_return": [
+   -4.47005198170288,
+   -6.01377517118744,
+   -6.377693529708003
+  ],
+  "rep_path": "full",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__dct8__priv": {
+  "task": "pen",
+  "rep": "dct8",
+  "obs": "priv",
+  "root": "week2",
+  "best": "runs_gpu/week2/pen/dct8/priv/s0",
+  "video": "media/w2/pen__dct8__priv.mp4",
+  "anat": "media/w2/pen__dct8__priv_anat.png",
+  "cpu_success": [
+   0.96,
+   0.92,
+   0.92
+  ],
+  "cpu_return": [
+   8605.711485379874,
+   8994.969787255624,
+   8479.794421516273
+  ],
+  "rep_path": "reps/pen/dct_k8.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__pca8__priv": {
+  "task": "relocate",
+  "rep": "pca8",
+  "obs": "priv",
+  "root": "week2",
+  "best": "runs_gpu/week2/relocate/pca8/priv/s1",
+  "video": "media/w2/relocate__pca8__priv.mp4",
+  "anat": "media/w2/relocate__pca8__priv_anat.png",
+  "cpu_success": [
+   0.0,
+   0.94,
+   0.56
+  ],
+  "cpu_return": [
+   28.31722652514139,
+   3437.4152617320524,
+   1043.349935376396
+  ],
+  "rep_path": "reps/relocate/pca_k8.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__vae8hand__std": {
+  "task": "relocate",
+  "rep": "vae8hand",
+  "obs": "std",
+  "root": "week2",
+  "best": "runs_gpu/week2/relocate/vae8hand/std/s2",
+  "video": "media/w2/relocate__vae8hand__std.mp4",
+  "anat": "media/w2/relocate__vae8hand__std_anat.png",
+  "cpu_success": [
+   0.0,
+   0.0,
+   0.08
+  ],
+  "cpu_return": [
+   -3.040531678616921,
+   -2.9437542135393158,
+   113.97789838188629
+  ],
+  "rep_path": "reps/relocate/vae_hand_z8_b0.001.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__vae8priv__priv": {
+  "task": "relocate",
+  "rep": "vae8priv",
+  "obs": "priv",
+  "root": "week2",
+  "best": "runs_gpu/week2/relocate/vae8priv/priv/s0",
+  "video": "media/w2/relocate__vae8priv__priv.mp4",
+  "anat": "media/w2/relocate__vae8priv__priv_anat.png",
+  "cpu_success": [
+   0.08,
+   0.02,
+   0.04
+  ],
+  "cpu_return": [
+   122.25685933158644,
+   109.16649310600144,
+   118.96711649465455
+  ],
+  "rep_path": "reps/relocate/vae_priv_z8_b0.001.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__vae8std__std": {
+  "task": "pen",
+  "rep": "vae8std",
+  "obs": "std",
+  "root": "week2",
+  "best": "runs_gpu/week2/pen/vae8std/std/s2",
+  "video": "media/w2/pen__vae8std__std.mp4",
+  "anat": "media/w2/pen__vae8std__std_anat.png",
+  "cpu_success": [
+   0.92,
+   0.92,
+   0.96
+  ],
+  "cpu_return": [
+   9709.647932252083,
+   9623.043554054462,
+   10133.034139180378
+  ],
+  "rep_path": "reps/pen/vae_std_z8_b0.001.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__vae8priv__priv": {
+  "task": "pen",
+  "rep": "vae8priv",
+  "obs": "priv",
+  "root": "week2",
+  "best": "runs_gpu/week2/pen/vae8priv/priv/s2",
+  "video": "media/w2/pen__vae8priv__priv.mp4",
+  "anat": "media/w2/pen__vae8priv__priv_anat.png",
+  "cpu_success": [
+   0.9,
+   0.94
+  ],
+  "cpu_return": [
+   8853.787948239675,
+   9469.017961490132
+  ],
+  "rep_path": "reps/pen/vae_priv_z8_b0.001.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__vae8hand__std": {
+  "task": "pen",
+  "rep": "vae8hand",
+  "obs": "std",
+  "root": "week2",
+  "best": "runs_gpu/week2/pen/vae8hand/std/s0",
+  "video": "media/w2/pen__vae8hand__std.mp4",
+  "anat": "media/w2/pen__vae8hand__std_anat.png",
+  "cpu_success": [
+   1.0,
+   0.94,
+   0.98
+  ],
+  "cpu_return": [
+   10533.347218825846,
+   9716.13767028512,
+   10477.269718025718
+  ],
+  "rep_path": "reps/pen/vae_hand_z8_b0.001.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__vae8hand__priv": {
+  "task": "pen",
+  "rep": "vae8hand",
+  "obs": "priv",
+  "root": "week2",
+  "best": "runs_gpu/week2/pen/vae8hand/priv/s0",
+  "video": "media/w2/pen__vae8hand__priv.mp4",
+  "anat": "media/w2/pen__vae8hand__priv_anat.png",
+  "cpu_success": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cpu_return": [
+   10862.18128169387,
+   10765.792363576205,
+   10681.873657075153
+  ],
+  "rep_path": "reps/pen/vae_hand_z8_b0.001.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__dct8__std": {
+  "task": "relocate",
+  "rep": "dct8",
+  "obs": "std",
+  "root": "week2",
+  "best": "runs_gpu/week2/relocate/dct8/std/s1",
+  "video": "media/w2/relocate__dct8__std.mp4",
+  "anat": "media/w2/relocate__dct8__std_anat.png",
+  "cpu_success": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "cpu_return": [
+   3.086967512496343,
+   25.368019052954843,
+   -2.638024888379564
+  ],
+  "rep_path": "reps/relocate/dct_k8.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__vae8hand__priv": {
+  "task": "relocate",
+  "rep": "vae8hand",
+  "obs": "priv",
+  "root": "week2",
+  "best": "runs_gpu/week2/relocate/vae8hand/priv/s0",
+  "video": "media/w2/relocate__vae8hand__priv.mp4",
+  "anat": "media/w2/relocate__vae8hand__priv_anat.png",
+  "cpu_success": [
+   0.92,
+   0.46,
+   0.74
+  ],
+  "cpu_return": [
+   1399.0535076269166,
+   586.5925303263481,
+   1016.5623310104005
+  ],
+  "rep_path": "reps/relocate/vae_hand_z8_b0.001.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__dct8__priv": {
+  "task": "relocate",
+  "rep": "dct8",
+  "obs": "priv",
+  "root": "week2",
+  "best": "runs_gpu/week2/relocate/dct8/priv/s0",
+  "video": "media/w2/relocate__dct8__priv.mp4",
+  "anat": "media/w2/relocate__dct8__priv_anat.png",
+  "cpu_success": [
+   0.46,
+   0.2,
+   0.1
+  ],
+  "cpu_return": [
+   985.8527420452443,
+   314.24202475734705,
+   232.23437517054157
+  ],
+  "rep_path": "reps/relocate/dct_k8.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__pca8__std": {
+  "task": "relocate",
+  "rep": "pca8",
+  "obs": "std",
+  "root": "week2",
+  "best": "runs_gpu/week2/relocate/pca8/std/s2",
+  "video": "media/w2/relocate__pca8__std.mp4",
+  "anat": "media/w2/relocate__pca8__std_anat.png",
+  "cpu_success": [
+   0.3,
+   0.6,
+   0.76
+  ],
+  "cpu_return": [
+   542.6678906153974,
+   1487.8168588686326,
+   1942.9343644298424
+  ],
+  "rep_path": "reps/relocate/pca_k8.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "relocate__vae8std__std": {
+  "task": "relocate",
+  "rep": "vae8std",
+  "obs": "std",
+  "root": "week2",
+  "best": "runs_gpu/week2/relocate/vae8std/std/s2",
+  "video": "media/w2/relocate__vae8std__std.mp4",
+  "anat": "media/w2/relocate__vae8std__std_anat.png",
+  "cpu_success": [
+   0.9,
+   0.82,
+   0.92
+  ],
+  "cpu_return": [
+   1372.0952123395834,
+   1299.1126252826032,
+   1715.0169232744959
+  ],
+  "rep_path": "reps/relocate/vae_std_z8_b0.001.pt",
+  "bc": false,
+  "init_logstd": 0.0
+ },
+ "pen__full+bc__std": {
+  "task": "pen",
+  "rep": "full+bc",
+  "obs": "std",
+  "root": "week2_bc",
+  "best": "runs_gpu/week2_bc/pen/full+bc/std/s1",
+  "video": "media/w2/pen__full+bc__std.mp4",
+  "anat": "media/w2/pen__full+bc__std_anat.png",
+  "cpu_success": [
+   1.0,
+   1.0
+  ],
+  "cpu_return": [
+   10841.730223953256,
+   10896.578291142401
+  ],
+  "rep_path": "full",
+  "bc": true,
+  "init_logstd": -1.0
+ },
+ "pen__pca8+bc__std": {
+  "task": "pen",
+  "rep": "pca8+bc",
+  "obs": "std",
+  "root": "week2_bc",
+  "best": "runs_gpu/week2_bc/pen/pca8+bc/std/s1",
+  "video": "media/w2/pen__pca8+bc__std.mp4",
+  "anat": "media/w2/pen__pca8+bc__std_anat.png",
+  "cpu_success": [
+   1.0,
+   1.0
+  ],
+  "cpu_return": [
+   9970.262921826854,
+   10435.129947850342
+  ],
+  "rep_path": "reps/pen/pca_k8.pt",
+  "bc": true,
+  "init_logstd": -1.0
+ },
+ "pen__vae8hand+bc__std": {
+  "task": "pen",
+  "rep": "vae8hand+bc",
+  "obs": "std",
+  "root": "week2_bc",
+  "best": "runs_gpu/week2_bc/pen/vae8hand+bc/std/s0",
+  "video": "media/w2/pen__vae8hand+bc__std.mp4",
+  "anat": "media/w2/pen__vae8hand+bc__std_anat.png",
+  "cpu_success": [
+   1.0,
+   0.82
+  ],
+  "cpu_return": [
+   10230.259852019699,
+   7710.421324770447
+  ],
+  "rep_path": "reps/pen/vae_hand_z8_b0.001.pt",
+  "bc": true,
+  "init_logstd": -1.0
+ },
+ "relocate__full+bc__std": {
+  "task": "relocate",
+  "rep": "full+bc",
+  "obs": "std",
+  "root": "week2_bc",
+  "best": "runs_gpu/week2_bc/relocate/full+bc/std/s1",
+  "video": "media/w2/relocate__full+bc__std.mp4",
+  "anat": "media/w2/relocate__full+bc__std_anat.png",
+  "cpu_success": [
+   0.98,
+   1.0
+  ],
+  "cpu_return": [
+   4651.856448254677,
+   4567.168995692184
+  ],
+  "rep_path": "full",
+  "bc": true,
+  "init_logstd": -1.0
+ },
+ "relocate__vae8hand+bc__std": {
+  "task": "relocate",
+  "rep": "vae8hand+bc",
+  "obs": "std",
+  "root": "week2_bc",
+  "best": "runs_gpu/week2_bc/relocate/vae8hand+bc/std/s0",
+  "video": "media/w2/relocate__vae8hand+bc__std.mp4",
+  "anat": "media/w2/relocate__vae8hand+bc__std_anat.png",
+  "cpu_success": [
+   0.06,
+   0.06
+  ],
+  "cpu_return": [
+   67.54574249333353,
+   62.811977897156986
+  ],
+  "rep_path": "reps/relocate/vae_hand_z8_b0.001.pt",
+  "bc": true,
+  "init_logstd": -1.0
+ },
+ "relocate__pca8+bc__std": {
+  "task": "relocate",
+  "rep": "pca8+bc",
+  "obs": "std",
+  "root": "week2_bc",
+  "best": "runs_gpu/week2_bc/relocate/pca8+bc/std/s0",
+  "video": "media/w2/relocate__pca8+bc__std.mp4",
+  "anat": "media/w2/relocate__pca8+bc__std_anat.png",
+  "cpu_success": [
+   0.2,
+   0.16
+  ],
+  "cpu_return": [
+   232.8562800868889,
+   239.41668365738107
+  ],
+  "rep_path": "reps/relocate/pca_k8.pt",
+  "bc": true,
+  "init_logstd": -1.0
+ }
+}

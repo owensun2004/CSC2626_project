@@ -1,0 +1,381 @@
+<title>Adroit Latent Actions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: lab-notebook column (max 1120px), diagram + tables up top, filterable policy gallery, plots at the end */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #16202b; --muted: #5a6776; --line: #dbe2ea;
+  --accent: #2c5f8f; --accent-soft: #e3edf7; --latent: #a8662a; --latent-soft: #f6ebdf;
+  --good: #23804f; --mid: #b07a12; --bad: #b73a2e;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1319; --surface: #161e27; --ink: #e5ecf3; --muted: #97a5b4; --line: #283441;
+  --accent: #7eb1e3; --accent-soft: #1b2b3c; --latent: #e2a467; --latent-soft: #33261a;
+  --good: #5cc28b; --mid: #e0b04f; --bad: #ec7a6e; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1319; --surface: #161e27; --ink: #e5ecf3; --muted: #97a5b4; --line: #283441;
+  --accent: #7eb1e3; --accent-soft: #1b2b3c; --latent: #e2a467; --latent-soft: #33261a;
+  --good: #5cc28b; --mid: #e0b04f; --bad: #ec7a6e; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 14px; min-width: 0; }
+.lede { color: var(--muted); }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.finding { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.finding b { font: 600 26px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.finding span { color: var(--muted); font-size: 13.5px; }
+.scroll { overflow-x: auto; }
+svg text { font-family: var(--body); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.used td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.tag { font: 500 11px var(--mono); padding: 2px 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.tag.lat { background: var(--latent-soft); color: var(--latent); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: 500 13px var(--body); padding: 7px 13px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.seg button:focus-visible, .card button:focus-visible, .lb-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.obsnote { color: var(--muted); font-size: 13px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.card video { width: 100%; aspect-ratio: 1; display: block; background: #000; }
+.card .meta { padding: 10px 12px 12px; display: grid; gap: 6px; align-content: start; }
+.card .name { font: 600 14.5px var(--display); }
+.card .desc { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.score { display: flex; align-items: center; gap: 10px; }
+.score b { font: 600 22px var(--display); font-variant-numeric: tabular-nums; min-width: 3.2ch; }
+.track { position: relative; flex: 1; height: 8px; background: var(--line); border-radius: 4px; }
+.track i { position: absolute; top: -3px; width: 4px; height: 14px; border-radius: 2px; background: var(--ink); transform: translateX(-2px); }
+.track u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; opacity: 0.35; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.card button { justify-self: start; font: 500 12.5px var(--body); color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.group-h { grid-column: 1 / -1; font: 500 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-top: 6px; border-top: 1px solid var(--line); }
+.plots { display: grid; gap: 22px; }
+.plot { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+.plot img { width: 100%; border-radius: 4px; background: #fff; }
+.plot p { color: var(--muted); font-size: 13.5px; }
+.demos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.demos figure { margin: 0; display: grid; gap: 6px; }
+.demos video { width: 100%; border-radius: 8px; background: #000; }
+.demos figcaption { color: var(--muted); font-size: 13px; }
+.lb { position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); overflow-y: auto;
+  padding-block: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.lb-inner { max-width: 1120px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+.lb-top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.lb-close { font: 500 14px var(--body); border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.lb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 14px; align-items: start; }
+.lb-grid video { width: 100%; border-radius: 8px; background: #000; }
+.lb-grid img { width: 100%; background: #fff; border-radius: 6px; }
+.lb-io { display: grid; gap: 8px; font-size: 13.5px; }
+.lb-io div { display: grid; gap: 2px; }
+.lb-io dt { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.lb-io dd { margin: 0; }
+.status { font: 500 11px var(--mono); padding: 2px 6px; border-radius: 4px; }
+.status.run { background: var(--latent-soft); color: var(--latent); }
+.status.ok { background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 760px) { .lb-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid; gap:10px">
+    <div class="eyebrow">CSC2626 · Adroit relocate &amp; pen · weeks 1–2</div>
+    <h1>Adroit Latent Actions</h1>
+    <p class="lede">PPO on 4096 GPU-simulated Adroit hands. The policy either commands every joint directly, or picks a small code <i>z</i> that a frozen decoder, fit to 25 human demos, turns into joint commands.</p>
+  </header>
+
+  <section>
+    <div class="findings" id="findings"></div>
+  </section>
+
+  <section>
+    <h2>What a policy is here</h2>
+    <p class="lede">Everything except the decoder is trained by PPO. The decoder is trained once on demo actions, then frozen.</p>
+    <div class="scroll">
+      <svg viewBox="0 0 1080 300" width="1080" style="max-width:none; display:block" role="img" aria-label="Pipeline: observation to actor MLP to latent z to frozen decoder to joint targets to simulator">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+        </defs>
+        <g font-size="13">
+          <!-- obs -->
+          <rect x="10" y="70" width="170" height="92" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="95" y="96" text-anchor="middle" font-weight="600" fill="var(--ink)">Observation oₜ</text>
+          <text x="95" y="118" text-anchor="middle" fill="var(--muted)" font-size="12">std: 39-D / 45-D</text>
+          <text x="95" y="136" text-anchor="middle" fill="var(--muted)" font-size="12">priv: 132-D / 126-D</text>
+          <text x="95" y="152" text-anchor="middle" fill="var(--muted)" font-size="11">(relocate / pen)</text>
+          <!-- actor -->
+          <rect x="220" y="70" width="170" height="92" rx="8" fill="var(--surface)" stroke="var(--ink)"/>
+          <text x="305" y="96" text-anchor="middle" font-weight="600" fill="var(--ink)">Actor MLP</text>
+          <text x="305" y="118" text-anchor="middle" fill="var(--muted)" font-size="12">512-256-128, SiLU</text>
+          <text x="305" y="136" text-anchor="middle" fill="var(--muted)" font-size="12">trained by PPO</text>
+          <text x="305" y="152" text-anchor="middle" fill="var(--muted)" font-size="11">(+ value net, same size)</text>
+          <!-- z -->
+          <rect x="430" y="70" width="150" height="92" rx="8" fill="var(--latent-soft)" stroke="var(--latent)"/>
+          <text x="505" y="96" text-anchor="middle" font-weight="600" fill="var(--ink)">Latent zₜ ∈ ℝ⁸</text>
+          <text x="505" y="118" text-anchor="middle" fill="var(--muted)" font-size="12">Gaussian, learned σ</text>
+          <text x="505" y="136" text-anchor="middle" fill="var(--muted)" font-size="12">demos ≈ N(0, I)</text>
+          <!-- decoder -->
+          <rect x="620" y="70" width="170" height="92" rx="8" fill="var(--surface)" stroke="var(--latent)" stroke-dasharray="5 3"/>
+          <text x="705" y="96" text-anchor="middle" font-weight="600" fill="var(--ink)">Decoder f(z, c)</text>
+          <text x="705" y="118" text-anchor="middle" fill="var(--muted)" font-size="12">PCA · DCT · VAE</text>
+          <text x="705" y="136" text-anchor="middle" fill="var(--muted)" font-size="12">frozen, fit on demos</text>
+          <!-- action -->
+          <rect x="830" y="70" width="230" height="92" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <text x="945" y="96" text-anchor="middle" font-weight="600" fill="var(--ink)">Action aₜ ∈ [−1, 1]ᴺ</text>
+          <text x="945" y="118" text-anchor="middle" fill="var(--muted)" font-size="12">joint position targets</text>
+          <text x="945" y="136" text-anchor="middle" fill="var(--muted)" font-size="12">N = 30 relocate (arm+hand)</text>
+          <text x="945" y="152" text-anchor="middle" fill="var(--muted)" font-size="12">N = 24 pen (wrist+hand)</text>
+          <!-- arrows -->
+          <line x1="180" y1="116" x2="218" y2="116" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>
+          <line x1="390" y1="116" x2="428" y2="116" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>
+          <line x1="580" y1="116" x2="618" y2="116" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>
+          <line x1="790" y1="116" x2="828" y2="116" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>
+          <!-- conditioning -->
+          <path d="M95,162 L95,212 L705,212 L705,164" fill="none" stroke="var(--latent)" stroke-width="1.4" marker-end="url(#ar)"/>
+          <text x="400" y="230" text-anchor="middle" fill="var(--latent)" font-size="12">conditioning c = nothing · hand joints · std obs · priv obs (VAE only; PCA/DCT see nothing)</text>
+          <!-- bypass -->
+          <path d="M305,70 L305,30 L945,30 L945,68" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+          <text x="625" y="22" text-anchor="middle" fill="var(--accent)" font-size="12">"full" baseline: actor outputs aₜ directly (30-D / 24-D Gaussian), no decoder</text>
+          <!-- sim loop -->
+          <path d="M945,162 L945,272 L95,272 L95,232" fill="none" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#ar)"/>
+          <rect x="420" y="256" width="270" height="32" rx="6" fill="var(--bg)" stroke="var(--line)"/>
+          <text x="555" y="277" text-anchor="middle" fill="var(--ink)" font-size="12">MuJoCo-Warp × 4096 envs · reward rₜ · 200 steps</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>Inputs: what each state variant contains</h2>
+    <p class="lede">Rows marked on the left were used as the policy's observation. Every row can also be the VAE decoder's conditioning c.</p>
+    <div class="scroll"><table id="obs-table"></table></div>
+  </section>
+
+  <section>
+    <h2>Outputs: the action spaces</h2>
+    <p class="lede">R² is held-out reconstruction of demo actions (5 unseen demos). "Decoder alone" rolls the frozen decoder with z = 0 and no policy: high values mean the decoder already behaves like a policy.</p>
+    <div class="scroll"><table id="rep-table"></table></div>
+  </section>
+
+  <section>
+    <h2>Every trained policy</h2>
+    <div class="controls">
+      <div class="seg" id="task-seg"></div>
+      <div class="seg" id="obs-seg"></div>
+    </div>
+    <p class="obsnote" id="obs-note"></p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="abl-sec">
+    <h2>Running now: BC and exploration ablation, decoder-free-of-state VAE</h2>
+    <p class="lede">The BC-init runs also used 2.7× less exploration noise (σ = 0.37 vs 1.0). These runs vary one factor at a time. VAE-8 · sees nothing tests a decoder that cannot act as a policy on its own.</p>
+    <div class="scroll"><table id="abl-table"></table></div>
+  </section>
+
+  <section>
+    <h2>Human demos used to fit the decoders</h2>
+    <div class="demos">
+      <figure><video src="w2/demos_relocate.mp4" muted loop playsinline autoplay></video><figcaption>Relocate: 25 demos, 9,942 steps</figcaption></figure>
+      <figure><video src="w2/demos_pen.mp4" muted loop playsinline autoplay></video><figcaption>Pen: 25 demos, 5,000 steps</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Plots</h2>
+    <div class="plots" id="plots"></div>
+  </section>
+</div>
+
+<div class="lb" id="lb" hidden>
+  <div class="lb-inner">
+    <div class="lb-top"><div style="display:grid; gap:4px"><div class="eyebrow" id="lb-eyebrow"></div><h2 id="lb-title"></h2></div><button class="lb-close" id="lb-close">Close</button></div>
+    <div class="lb-grid">
+      <div style="display:grid; gap:12px"><video id="lb-video" muted loop playsinline autoplay></video><dl class="lb-io" id="lb-io"></dl></div>
+      <img id="lb-img" alt="Rollout anatomy: frames, observation heatmap, latent z over time, joint targets heatmap">
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const OBS = {
+  none: { r: 0, p: 0, txt: "empty", used: false },
+  hand: { r: 30, p: 24, txt: "Hand joint angles only (relocate also has the 6 arm joints)", used: false },
+  proprio: { r: 33, p: 27, txt: "Hand joint angles + goal (palm-to-target / goal pen direction). No object information.", used: true },
+  std: { r: 39, p: 45, txt: "Standard Adroit obs: hand joints + object position (pen: also velocity, direction) + goal and errors", used: true },
+  priv_approx: { r: 78, p: 90, txt: "std + finite-difference velocity of every std entry", used: true },
+  priv: { r: 132, p: 126, txt: "std + full MuJoCo state (all qpos, qvel, incl. object) + 21 palm/finger touch sensors", used: true },
+};
+const REP = {
+  full: { label: "Full joint space", dec: "identity", desc: "Actor outputs every joint target directly." },
+  pca8: { label: "PCA-8", dec: "nothing (linear)", desc: "8 principal components of demo actions: each z moves a whole-hand synergy." },
+  dct8: { label: "DCT-8", dec: "nothing (linear)", desc: "First 8 cosine coefficients across the actuator index (a fixed frequency basis)." },
+  vae8none: { label: "VAE-8 · sees nothing", dec: "nothing", desc: "Nonlinear VAE decoder with no state input: cannot react to the scene on its own." },
+  vae8hand: { label: "VAE-8 · sees hand", dec: "hand joints", desc: "Decoder knows the current hand pose, not the object or goal." },
+  vae8std: { label: "VAE-8 · sees std obs", dec: "std obs", desc: "Decoder sees hand, object and goal: at z = 0 it already acts like a demo-mean policy." },
+  vae8priv: { label: "VAE-8 · sees priv obs", dec: "priv obs", desc: "Decoder sees the full privileged state." },
+};
+const pct = (x) => Math.round(100 * x);
+const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+const col = (x) => (x >= 0.8 ? "var(--good)" : x >= 0.3 ? "var(--mid)" : "var(--bad)");
+function parseRep(rep) {
+  const base = rep.split(/[+_]/)[0];
+  const bc = rep.includes("+bc");
+  const m = rep.match(/_ls(-?\d+)/);
+  return { base, bc, ls: m ? +m[1] : null };
+}
+function repLabel(c) {
+  const p = parseRep(c.rep);
+  let s = (REP[p.base] || { label: p.base }).label;
+  const sigma = (c.ls ?? (p.ls ?? 0)) < 0 ? "σ 0.37" : "σ 1.0";
+  if (p.bc) s += " + BC init";
+  if (p.bc || p.ls !== null) s += ` (${sigma})`;
+  return s;
+}
+
+// findings
+const byName = Object.fromEntries(DATA.cards.map((c) => [c.name, c]));
+const sm = (n) => (byName[n] ? mean(byName[n].succ) : NaN);
+const F = [
+  [pct(sm("relocate__full__std")) + "% → " + pct(sm("relocate__vae8std__std")) + "%", "Relocate success: full joint space vs VAE-8 that sees std obs (3 seeds each)."],
+  [pct(sm("relocate__full+bc__std")) + "%", "Relocate with full joints + BC init + lower exploration noise. Best overall; the ablation below tests why."],
+  [pct(DATA.prior.relocate.vae8std.z0.success) + "% / " + pct(DATA.prior.pen.vae8std.z0.success) + "%", "Relocate / pen success of the VAE-8 decoder alone (z = 0, no RL). It acts like a policy on pen only."],
+  ["≈ 100%", "Pen: nearly every action space reaches 88–100%. Compact actions don't change the outcome there."],
+];
+document.getElementById("findings").innerHTML = F.map(([b, s]) => `<div class="finding"><b>${b}</b><span>${s}</span></div>`).join("");
+
+// obs table
+document.getElementById("obs-table").innerHTML =
+  "<tr><th>variant</th><th>relocate</th><th>pen</th><th>contents</th><th>role</th></tr>" +
+  Object.entries(OBS).map(([k, o]) => `<tr class="${o.used ? "used" : ""}"><td><span class="tag">${k}</span></td><td class="num">${o.r}-D</td><td class="num">${o.p}-D</td><td>${o.txt}</td><td>${o.used ? "policy obs (week 1: all four; week 2: std, priv) and decoder c" : "decoder c only"}</td></tr>`).join("");
+
+// rep table
+const M = DATA.metrics, P = DATA.prior;
+const f2 = (x) => (x === undefined ? "–" : x.toFixed(2));
+document.getElementById("rep-table").innerHTML =
+  "<tr><th>action space</th><th>policy outputs</th><th>decoder sees</th><th>R² relocate</th><th>R² pen</th><th>decoder alone: relocate</th><th>decoder alone: pen</th></tr>" +
+  Object.entries(REP).map(([k, r]) => {
+    const out = k === "full" ? "30-D / 24-D" : "8-D z";
+    const r2r = k === "full" ? "1.00" : f2(M.relocate[k] && M.relocate[k].r2), r2p = k === "full" ? "1.00" : f2(M.pen[k] && M.pen[k].r2);
+    const pr = P.relocate[k] ? pct(P.relocate[k].z0.success) + "%" : "–", pp = P.pen[k] ? pct(P.pen[k].z0.success) + "%" : "–";
+    return `<tr><td><b>${r.label}</b><div style="color:var(--muted);font-size:12.5px">${r.desc}</div></td><td><span class="tag ${k === "full" ? "" : "lat"}">${out}</span></td><td>${r.dec}</td><td class="num">${r2r}</td><td class="num">${r2p}</td><td class="num">${pr}</td><td class="num">${pp}</td></tr>`;
+  }).join("");
+
+// gallery
+const ORDER = ["full", "pca8", "dct8", "vae8none", "vae8hand", "vae8std", "vae8priv"];
+let task = "relocate", obs = "std";
+function seg(id, opts, get, set) {
+  const el = document.getElementById(id);
+  el.innerHTML = opts.map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join("");
+  const upd = () => el.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === get()));
+  el.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; set(b.dataset.v); upd(); render(); });
+  upd();
+}
+seg("task-seg", [["relocate", "Relocate"], ["pen", "Pen"]], () => task, (v) => (task = v));
+seg("obs-seg", [["std", "std obs"], ["priv", "priv obs"], ["priv_approx", "priv_approx"], ["proprio", "proprio"]], () => obs, (v) => (obs = v));
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { rootMargin: "100px" });
+function card(c) {
+  const p = parseRep(c.rep), s = mean(c.succ);
+  const dots = c.succ.map((x) => `<i style="left:${100 * x}%" title="seed: ${pct(x)}%"></i>`).join("");
+  const chips = [`<span class="tag">obs: ${c.obs}</span>`, `<span class="tag lat">${p.base === "full" ? "out: joints" : "out: 8-D z"}</span>`];
+  if (p.bc) chips.push(`<span class="tag">BC init</span>`);
+  const desc = (REP[p.base] || {}).desc || "";
+  return `<article class="card"><video data-src="${c.video}" muted loop playsinline preload="none"></video>
+    <div class="meta"><div class="name">${repLabel(c)}</div><div class="chips">${chips.join("")}</div>
+    <div class="score"><b style="color:${col(s)}">${pct(s)}%</b><div class="track"><u style="width:${100 * s}%; background:${col(s)}"></u>${dots}</div></div>
+    <div class="desc">${desc} Success on CPU MuJoCo, ${c.succ.length} seeds (ticks), 50 eps each.</div>
+    <button type="button" data-n="${c.name}">Inputs, latent and joint commands →</button></div></article>`;
+}
+function render() {
+  const note = OBS[obs];
+  document.getElementById("obs-note").textContent = `Policy observation "${obs}" = ${task === "relocate" ? note.r : note.p}-D: ${note.txt}. Video: best seed, 4 episodes; green border = success.`;
+  const cs = DATA.cards.filter((c) => c.task === task && c.obs === obs);
+  const main = cs.filter((c) => !parseRep(c.rep).bc && parseRep(c.rep).ls === null).sort((a, b) => ORDER.indexOf(parseRep(a.rep).base) - ORDER.indexOf(parseRep(b.rep).base));
+  const extra = cs.filter((c) => !main.includes(c)).sort((a, b) => a.rep.localeCompare(b.rep));
+  let h = main.map(card).join("");
+  if (extra.length) h += `<div class="group-h">BC init and exploration-noise variants</div>` + extra.map(card).join("");
+  if (!cs.length) h = `<p class="obsnote">No ${task} policies with ${obs} obs. Week 1 trained only the full joint space with this input; week 2 used std and priv.</p>`;
+  const g = document.getElementById("gallery");
+  g.querySelectorAll("video").forEach((v) => io.unobserve(v));
+  g.innerHTML = h;
+  g.querySelectorAll("video").forEach((v) => { v.src = v.dataset.src; io.observe(v); });
+}
+document.getElementById("gallery").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-n]"); if (!b) return;
+  const c = byName[b.dataset.n], p = parseRep(c.rep), o = OBS[c.obs], r = REP[p.base] || {};
+  document.getElementById("lb-eyebrow").textContent = `${c.task} · ${c.best.replace("runs_gpu/", "")}`;
+  document.getElementById("lb-title").textContent = repLabel(c);
+  document.getElementById("lb-video").src = c.video;
+  document.getElementById("lb-img").src = c.anat;
+  const n = c.task === "relocate" ? 30 : 24;
+  const items = [
+    ["Policy input", `${c.obs}, ${c.task === "relocate" ? o.r : o.p}-D: ${o.txt}`],
+    ["Policy output", p.base === "full" ? `${n} joint targets (Gaussian mean + learned σ)` : `8-D latent z (Gaussian mean + learned σ)`],
+    ["Decoder", p.base === "full" ? "none" : `${r.label}, frozen; also sees: ${r.dec}`],
+    ["Sent to simulator", `${n} joint position targets in [−1, 1]`],
+    ["Training", `PPO, 50M env steps, 4096 GPU envs${p.bc ? ", actor pre-trained by BC on 25 demos" : ""}, initial σ ${c.ls < 0 ? "0.37" : "1.0"}`],
+    ["CPU success per seed", c.succ.map(pct).join("%, ") + "%"],
+  ];
+  document.getElementById("lb-io").innerHTML = items.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  document.getElementById("lb").hidden = false;
+  document.getElementById("lb-close").focus();
+});
+const closeLb = () => { document.getElementById("lb").hidden = true; document.getElementById("lb-video").removeAttribute("src"); };
+document.getElementById("lb-close").addEventListener("click", closeLb);
+document.getElementById("lb").addEventListener("click", (e) => { if (e.target.id === "lb") closeLb(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
+render();
+
+// ablation
+const ABL = [
+  ["relocate__full_ls-1__std", "Full joints, no BC, σ 0.37", "Is low noise alone enough?"],
+  ["relocate__full+bc_ls0__std", "Full joints + BC, σ 1.0", "Is BC alone enough?"],
+  ["relocate__pca8_ls-1__std", "PCA-8, no BC, σ 0.37", "Does low noise hurt latents?"],
+  ["relocate__pca8+bc_ls0__std", "PCA-8 + BC, σ 1.0", "Does BC hurt latents?"],
+  ["relocate__vae8std_ls-1__std", "VAE-8 · std, no BC, σ 0.37", "Does low noise hurt latents?"],
+  ["relocate__vae8std+bc_ls-1__std", "VAE-8 · std + BC, σ 0.37", "Same recipe as full+bc"],
+  ["relocate__vae8none__std", "VAE-8 · sees nothing, std obs", "Latent gain without a policy-like decoder"],
+  ["relocate__vae8none__priv", "VAE-8 · sees nothing, priv obs", ""],
+  ["pen__vae8none__std", "Pen: VAE-8 · sees nothing", ""],
+];
+const ref = { "relocate__full+bc__std": "full + BC, σ 0.37 (done)", "relocate__full__std": "full, σ 1.0 (done)" };
+document.getElementById("abl-table").innerHTML = "<tr><th>run</th><th>question</th><th>seeds: progress, last-3-eval success</th></tr>" +
+  [["relocate__full__std", "Full joints, no BC, σ 1.0 (week 1)", "reference"], ["relocate__full+bc__std", "Full joints + BC, σ 0.37 (BC pilot)", "reference"]].map(([k, l, q]) =>
+    `<tr><td>${l}</td><td>${q}</td><td class="num">${byName[k] ? byName[k].succ.map((x) => pct(x) + "%").join(", ") + " <span class='status ok'>done</span>" : ""}</td></tr>`).join("") +
+  ABL.map(([k, l, q]) => {
+    const rs = DATA.abl[k] || [];
+    const cell = rs.length ? rs.map((r) => `${r.seed}: ${(r.step / 1e6).toFixed(0)}M, ${pct(r.succ)}% <span class="status ${r.done ? "ok" : "run"}">${r.done ? "done" : "running"}</span>`).join("<br>") : "<span class='status run'>queued</span>";
+    return `<tr><td>${l}</td><td>${q}</td><td class="num">${cell}</td></tr>`;
+  }).join("");
+
+// plots
+const PL = [
+  ["plots/gpu_week2_summary.png", "Final success and return per action space (bars = mean, dots = seeds). Right of the dotted line: BC-init pilot."],
+  ["plots/gpu_week2_curves_std.png", "Learning curves, std obs. Full joints (orange) never solves relocate; VAE-8 · std does by ~30M steps."],
+  ["plots/gpu_week2_curves_priv.png", "Learning curves, priv obs. With priv obs the hand-conditioned VAE and PCA work best on relocate."],
+  ["plots/gpu_week2_bc_curves.png", "BC pilot vs no BC (std obs). Full + BC jumps to 100% around 30M steps."],
+  ["plots/gpu_week2_abl_curves.png", "Ablation curves (updates as runs finish)."],
+  ["plots/rep_metrics.png", "Decoder quality vs latent size: held-out R² and how well N(0, I) samples cover demo actions."],
+  ["plots/traverse_relocate.png", "Relocate: hand pose as one z coordinate moves from −2 to +2 (rows = latent dims)."],
+  ["plots/traverse_pen.png", "Pen: the same traversal."],
+  ["plots/gpu_vs_cpu.png", "GPU simulator check: CPU MuJoCo and MuJoCo-Warp agree; GPU-trained policies score the same on CPU."],
+];
+document.getElementById("plots").innerHTML = PL.map(([s, t]) => `<figure class="plot" style="margin:0"><img src="${s}" alt="${t}" loading="lazy" onerror="this.closest('figure').hidden=true"><p>${t}</p></figure>`).join("");
+</script>

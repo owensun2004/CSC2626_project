@@ -184,9 +184,80 @@ def traverse(task, rep_paths, demos, out, t_frac=0.35, deltas=(-2, -1, 0, 1, 2),
     plt.savefig(out, dpi=90)
 
 
+OBS_GROUPS = {"relocate": [("hand joints", 0, 30), ("palm-ball", 30, 33), ("palm-target", 33, 36), ("ball-target", 36, 39)],
+              "pen": [("hand joints", 0, 24), ("pen pos", 24, 27), ("pen vel", 27, 33), ("pen dir", 33, 36), ("goal dir", 36, 39),
+                      ("pos err", 39, 42), ("dir err", 42, 45)]}
+ACT_GROUPS = {"relocate": [("arm xyz", 0, 3), ("arm rot", 3, 6), ("wrist", 6, 8), ("index", 8, 12), ("middle", 12, 16),
+                           ("ring", 16, 20), ("little", 20, 25), ("thumb", 25, 30)],
+              "pen": [("wrist", 0, 2), ("index", 2, 6), ("middle", 6, 10), ("ring", 10, 14), ("little", 14, 19), ("thumb", 19, 24)]}
+
+
+def _group_ticks(ax, groups):
+    for _, a, b in groups[1:]:
+        ax.axhline(a - 0.5, color="w", lw=0.8)
+    ax.set_yticks([(a + b - 1) / 2 for _, a, b in groups], [g for g, _, _ in groups], fontsize=7)
+
+
+@torch.no_grad()
+def anatomy(ckpt, out, seed=123, title=None):
+    """One rollout: frames / what the policy sees (std part of obs) / the latent z it outputs / decoded joint targets."""
+    a, rep, agent, rms = load_policy(ckpt)
+    task = a["task"]
+    env = make_env(task, a["obs_mode"], rep.cond_mode, render=True, width=W, height=W)
+    o, _ = env.reset(seed=seed)
+    frames, Z, A, O, S = [env.render().copy()], [], [], [], []
+    done = False
+    while not done:
+        z = agent.actor(torch.as_tensor(rms.norm(o["policy"][None])))
+        act = rep.decode(z, torch.as_tensor(o["cond"][None])).clamp(-1, 1)[0].numpy()
+        O.append(o["policy"][: OBS_GROUPS[task][-1][2]])
+        Z.append(z[0].numpy())
+        A.append(act)
+        o, r, te, tr, info = env.step(act)
+        S.append(info["success"])
+        frames.append(env.render().copy())
+        done = te or tr
+    Z, A, O, T = np.array(Z), np.array(A), np.array(O), len(A)
+    fig = plt.figure(figsize=(13, 11))
+    gs = fig.add_gridspec(4, 6, height_ratios=[1.25, 1, 0.8, 1.1])
+    for k, t in enumerate(np.linspace(0, T, 6).astype(int)):
+        ax = fig.add_subplot(gs[0, k])
+        ax.imshow(frames[t])
+        ax.set_title(f"t={t}" + (" (goal)" if t > 0 and S[t - 1] else ""), fontsize=9)
+        ax.axis("off")
+    ax = fig.add_subplot(gs[1, :])
+    On = (O - O.mean(0)) / (O.std(0) + 1e-6)
+    ax.imshow(On.T, aspect="auto", cmap="coolwarm", vmin=-2.5, vmax=2.5, interpolation="nearest")
+    _group_ticks(ax, OBS_GROUPS[task])
+    extra = {"std": "", "priv": f"  (+{rms.mean.shape[0] - O.shape[1]} privileged dims not shown: full qpos/qvel, touch sensors)"}.get(a["obs_mode"], "")
+    ax.set_title(f"INPUT to policy: obs={a['obs_mode']} ({rms.mean.shape[0]}-D), per-dim z-scored over episode" + extra, fontsize=9, loc="left")
+    ax.set_xticks([])
+    ax = fig.add_subplot(gs[2, :])
+    if rep.kind == "full":
+        ax.text(0.5, 0.5, f"no latent: policy outputs the {A.shape[1]}-D joint targets directly", ha="center", va="center", fontsize=11)
+        ax.axis("off")
+    else:
+        ax.plot(Z, lw=1)
+        ax.set_xlim(0, T)
+        ax.set_ylabel("z_i")
+        ax.grid(alpha=0.3)
+        cond = {"none": "nothing", "hand": "hand joints", "std": "std obs", "priv": "priv obs", "proprio": "hand+goal"}.get(rep.cond_mode, rep.cond_mode)
+        ax.set_title(f"OUTPUT of policy: latent z ({Z.shape[1]}-D, prior N(0,I)); frozen {rep.kind.upper()} decoder (conditioned on {cond}) maps it to joint targets",
+                     fontsize=9, loc="left")
+    ax = fig.add_subplot(gs[3, :])
+    ax.imshow(A.T, aspect="auto", cmap="viridis", vmin=-1, vmax=1, interpolation="nearest")
+    _group_ticks(ax, ACT_GROUPS[task])
+    ax.set_xlabel("env step (10 ms each; episode = 200 steps = 2 s)")
+    ax.set_title(f"ACTION sent to sim: {A.shape[1]} joint position targets in [-1, 1] (normalized actuator range)", fontsize=9, loc="left")
+    fig.suptitle(title or ckpt, fontsize=11)
+    plt.tight_layout()
+    plt.savefig(out, dpi=85)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["demo", "policy", "traverse", "evalcpu"])
+    p.add_argument("what", choices=["demo", "policy", "traverse", "evalcpu", "anatomy"])
     p.add_argument("--task")
     p.add_argument("--src")
     p.add_argument("--ckpt")
@@ -203,6 +274,8 @@ if __name__ == "__main__":
         r = eval_cpu(a.ckpt)
         print(json.dumps(r))
         json.dump(r, open(a.out, "w"))
+    elif a.what == "anatomy":
+        anatomy(a.ckpt, a.out)
     elif a.what == "policy":
         print("success", policy_video(a.ckpt, a.out))
     else:
