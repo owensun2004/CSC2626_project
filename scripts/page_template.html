@@ -184,8 +184,14 @@ tr.used td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   </section>
 
   <section id="abl-sec">
-    <h2>Running now: BC and exploration ablation, decoder-free-of-state VAE</h2>
-    <p class="lede">The BC-init runs also used 2.7× less exploration noise (σ = 0.37 vs 1.0). These runs vary one factor at a time. VAE-8 · sees nothing tests a decoder that cannot act as a policy on its own.</p>
+    <h2>Ablation: exploration noise vs BC init, and a decoder that can't act as a policy</h2>
+    <p class="lede">The BC pilot changed two things at once: BC init and 2.7× less exploration noise (σ 0.37 vs 1.0). Here each factor changes on its own (relocate, std obs).</p>
+    <div class="findings">
+      <div class="finding"><b>Noise, not BC</b><span>Latents need σ 1.0: PCA-8 drops from 53% to 1% and VAE-8 · std from 90% to 31% at σ 0.37. Full joints need σ 0.37: 0% at σ 1.0, even with BC init.</span></div>
+      <div class="finding"><b>BC helps, at the right noise</b><span>Full + BC at σ 0.37: 100% vs 42% without BC. PCA-8 + BC at σ 1.0: 72% vs 53% without BC.</span></div>
+      <div class="finding"><b>98% relocate</b><span>VAE-8 that sees nothing, priv obs. Its decoder alone gets 0%, so the gain comes from the latent space, not from a decoder that already acts like a policy. With std obs it reaches 69%.</span></div>
+    </div>
+    <figure class="plot" style="margin:0"><img src="plots/gpu_week2_abl_curves.png" alt="Ablation learning curves"><p>Red = σ 1.0, blue = σ 0.37; solid = BC init, dashed = no BC. Bands = seed min to max.</p></figure>
     <div class="scroll"><table id="abl-table"></table></div>
   </section>
 
@@ -255,9 +261,10 @@ const byName = Object.fromEntries(DATA.cards.map((c) => [c.name, c]));
 const sm = (n) => (byName[n] ? mean(byName[n].succ) : NaN);
 const F = [
   [pct(sm("relocate__full__std")) + "% → " + pct(sm("relocate__vae8std__std")) + "%", "Relocate success: full joint space vs VAE-8 that sees std obs (3 seeds each)."],
-  [pct(sm("relocate__full+bc__std")) + "%", "Relocate with full joints + BC init + lower exploration noise. Best overall; the ablation below tests why."],
+  [pct(sm("relocate__full+bc__std")) + "%", "Relocate with full joints + BC init at σ 0.37. Without BC at the same σ: " + pct(sm("relocate__full_ls-1__std")) + "%."],
   [pct(DATA.prior.relocate.vae8std.z0.success) + "% / " + pct(DATA.prior.pen.vae8std.z0.success) + "%", "Relocate / pen success of the VAE-8 decoder alone (z = 0, no RL). It acts like a policy on pen only."],
-  ["≈ 100%", "Pen: nearly every action space reaches 88–100%. Compact actions don't change the outcome there."],
+  ["σ, not BC", "Why BC init seemed to hurt latents: those runs also cut exploration noise. Latents need σ 1.0; full joints need σ 0.37."],
+  [pct(sm("relocate__vae8none__priv")) + "%", "Relocate with a VAE decoder that sees no state (priv obs). Its decoder alone scores 0%."],
 ];
 document.getElementById("findings").innerHTML = F.map(([b, s]) => `<div class="finding"><b>${b}</b><span>${s}</span></div>`).join("");
 
@@ -371,7 +378,6 @@ const PL = [
   ["plots/gpu_week2_curves_std.png", "Learning curves, std obs. Full joints (orange) never solves relocate; VAE-8 · std does by ~30M steps."],
   ["plots/gpu_week2_curves_priv.png", "Learning curves, priv obs. With priv obs the hand-conditioned VAE and PCA work best on relocate."],
   ["plots/gpu_week2_bc_curves.png", "BC pilot vs no BC (std obs). Full + BC jumps to 100% around 30M steps."],
-  ["plots/gpu_week2_abl_curves.png", "Ablation curves (updates as runs finish)."],
   ["plots/rep_metrics.png", "Decoder quality vs latent size: held-out R² and how well N(0, I) samples cover demo actions."],
   ["plots/traverse_relocate.png", "Relocate: hand pose as one z coordinate moves from −2 to +2 (rows = latent dims)."],
   ["plots/traverse_pen.png", "Pen: the same traversal."],

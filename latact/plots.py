@@ -210,9 +210,57 @@ def week2_bars(out, roots=("runs_gpu/week1", "runs_gpu/week2", "runs_gpu/week2_b
     print("saved", out)
 
 
+def abl_curves(out):
+    """relocate, std obs: exploration noise x BC init, per action space; plus the unconditional-decoder VAE."""
+    R = "runs_gpu/{}/relocate/{}/{}/s*/train.csv"
+    panels = [
+        ("Full joint space (30-D)", [("week1", "full", "std", 1, 0), ("week2_abl", "full_ls-1", "std", 0, 0),
+                                     ("week2_abl", "full+bc_ls0", "std", 1, 1), ("week2_bc", "full+bc", "std", 0, 1)]),
+        ("PCA-8", [("week2", "pca8", "std", 1, 0), ("week2_abl", "pca8_ls-1", "std", 0, 0),
+                   ("week2_abl", "pca8+bc_ls0", "std", 1, 1), ("week2_bc", "pca8+bc", "std", 0, 1)]),
+        ("VAE-8, decoder sees std obs", [("week2", "vae8std", "std", 1, 0), ("week2_abl", "vae8std_ls-1", "std", 0, 0),
+                                         ("week2_abl", "vae8std+bc_ls-1", "std", 0, 1)]),
+    ]
+    fig, axes = plt.subplots(1, 4, figsize=(21, 4.6), sharey=True)
+    for ax, (title, runs) in zip(axes, panels):
+        for root, rep, obs, hi, bc in runs:
+            _line(ax, glob.glob(R.format(root, rep, obs)), ("tab:red" if hi else "tab:blue"), "-" if bc else "--",
+                  f"init σ={'1.0' if hi else '0.37'}, {'BC init' if bc else 'no BC'}")
+        ax.set_title(title)
+    ax = axes[3]
+    for root, rep, obs, c, lab in [("week2", "vae8none", "std", "tab:purple", "VAE-8 sees nothing | std obs"),
+                                   ("week2", "vae8none", "priv", "tab:green", "VAE-8 sees nothing | priv obs"),
+                                   ("week2", "vae8std", "std", "tab:gray", "VAE-8 sees std | std obs"),
+                                   ("week2", "vae8priv", "priv", "tab:olive", "VAE-8 sees priv | priv obs")]:
+        _line(ax, glob.glob(R.format(root, rep, obs)), c, "-", lab)
+    ax.set_title("Decoder that can't act as a policy (σ=1.0, no BC)")
+    for ax in axes:
+        ax.set_xlabel("env steps (M)")
+        ax.grid(alpha=0.3)
+        ax.legend(fontsize=8, loc="upper left")
+    axes[0].set_ylabel("relocate eval success")
+    plt.tight_layout()
+    plt.savefig(out, dpi=100)
+    print("saved", out)
+
+
+def _line(ax, files, color, ls, label):
+    dfs = []
+    for i, f in enumerate(files):
+        d = pd.read_csv(f)
+        d = d[d.eval_success.notna()]
+        dfs.append(d.set_index("step").eval_success.rename(i))
+    if not dfs:
+        return
+    piv = pd.concat(dfs, axis=1).sort_index().ffill()
+    m = piv.mean(axis=1)
+    ax.plot(piv.index / 1e6, m, color=color, ls=ls, lw=2, label=f"{label} (n={piv.shape[1]})")
+    ax.fill_between(piv.index / 1e6, piv.min(axis=1), piv.max(axis=1), color=color, alpha=0.12)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["curves", "reps", "gpucpu", "week2"])
+    p.add_argument("what", choices=["curves", "reps", "gpucpu", "week2", "abl"])
     p.add_argument("--runs", default="runs/week1")
     p.add_argument("--reps", default="reps")
     p.add_argument("--filter", default=None, help="e.g. obs=std,priv")
@@ -222,6 +270,8 @@ if __name__ == "__main__":
         curves(a.runs.split(","), a.out, filt=a.filter)
     elif a.what == "reps":
         reps(a.reps, a.out)
+    elif a.what == "abl":
+        abl_curves(a.out)
     elif a.what == "week2":
         week2_bars(a.out)
     else:

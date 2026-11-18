@@ -85,3 +85,11 @@ Pen: every action space reaches 88–100%; latents give no gain there.
 Caveats: a state-conditioned VAE decoder already acts as a BC policy at z=0 (pen ~40% success at step 0),
 so "VAE cond=obs" mixes "compact action space" with "demo prior". BC-init in latent space hurt (open question).
 GPU→CPU transfer of all week-2 policies: success corr 0.995, mean |Δ| 2.4%.
+
+## Ablation: exploration noise vs BC init (relocate, std obs, 2 seeds) + unconditional VAE
+![abl](media/gpu_week2_abl_curves.png)
+- The BC pilot's latent "failure" was the exploration noise: latents need init σ=1.0 (PCA-8 53%→1%, VAE-8 std 90%→31% at σ=0.37);
+  full joints need σ=0.37 (0% at σ=1.0 even with BC). At the right σ, BC helps: full+BC 100% vs 42%; PCA-8+BC 72% vs 53%.
+- VAE-8 with an unconditioned decoder (decoder alone: 0% success) reaches 98% relocate with priv obs, 69% with std obs, 99% pen:
+  the latent-space gain is not just a policy-like decoder.
+Results page builder: `scripts/build_page.py` (videos + rollout anatomy per policy from `scripts/render_all.py`).
