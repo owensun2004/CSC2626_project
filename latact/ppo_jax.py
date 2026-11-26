@@ -24,15 +24,16 @@ from latact.mjx_env import AdroitMJX
 
 
 def jax_decoder(rep_path, act_dim):
-    """Returns (dim, cond_mode, decode(z, cond) -> a, encode_np) for a saved representation."""
+    """Returns (dim, cond_mode, decode(z, cond) -> a, chunk) for a saved representation.
+    For a chunked VAE, decode returns (B, chunk * act_dim): `chunk` consecutive actions in time order."""
     from latact.action_reps import load_rep
 
     rep = load_rep(rep_path, act_dim)
     if rep.kind == "full":
-        return rep.dim, "none", lambda z, c: z
+        return rep.dim, "none", lambda z, c: z, 1
     if rep.kind in ("pca", "dct"):
         mean, W, scale = (jnp.asarray(t.numpy()) for t in (rep.mean, rep.W, rep.scale))
-        return rep.dim, "none", lambda z, c: mean + (z * scale) @ W.T
+        return rep.dim, "none", lambda z, c: mean + (z * scale) @ W.T, 1
     v = rep.vae
     sd = {k: jnp.asarray(t.numpy()) for k, t in v.state_dict().items()}
     mods = list(v.dec)
@@ -53,7 +54,7 @@ def jax_decoder(rep_path, act_dim):
                 raise ValueError(name)
         return jnp.tanh(x)
 
-    return rep.dim, rep.cond_mode, decode
+    return rep.dim, rep.cond_mode, decode, rep.chunk
 
 
 # ---------------------------------------------------------------- networks
@@ -131,7 +132,11 @@ def main():
 
     from latact.ppo import ACT_DIM
 
-    zdim, cond_mode, decode = jax_decoder(args.rep, ACT_DIM[args.task])
+    zdim, cond_mode, decode, CH = jax_decoder(args.rep, ACT_DIM[args.task])
+    # chunked reps: one policy decision (z) per CH env steps. Episodes are fixed 200-step time limits and all envs start
+    # together, so with 200 % CH == 0 an episode always ends on the last step of a chunk.
+    assert 200 % CH == 0 and not (CH > 1 and args.bc_demos), (CH, args.bc_demos)
+    G = args.gamma**CH  # discount per decision
     ekw = dict(naccd_per_env=args.naccd_per_env, graph_mode=args.graph_mode)
     env = AdroitMJX(args.task, args.num_envs, args.obs_mode, cond_mode, **ekw)
     eval_env = AdroitMJX(args.task, args.eval_envs, args.obs_mode, cond_mode, **ekw)
@@ -171,7 +176,7 @@ def main():
         print(f"BC init: latent MSE {float(l):.4f}", flush=True)
 
     N, T = args.num_envs, args.unroll
-    n_updates = args.total_steps // (N * T)
+    n_updates = args.total_steps // (N * T * CH)  # T = decisions per env per update
     sched = optax.linear_schedule(args.lr, 0.0, n_updates * args.epochs * args.minibatches)
     opt = optax.chain(optax.clip_by_global_norm(args.max_grad_norm), optax.adam(sched, eps=1e-5))
     opt_state = opt.init(params)
@@ -194,12 +199,20 @@ def main():
             x, z, a = policy_act(params, obs_rms, obs, cond, k)
             lp = gauss_logp(z, mlp(params["pi"], x), params["logstd"])
             v = value(params, x)
-            est, (obs2, cond2), r, done, succ, final_obs = env.step(est, a)
-            disc = disc * args.gamma + r
+            def sub(c2, ak):  # one env step of the chunk; r_disc = sum_k gamma^k r_k
+                est, _, _, rd, rr, sg, gk, _, _, _ = c2
+                est, (o2, c2_), r, done, succ, fo = env.step(est, ak)
+                return (est, o2, c2_, rd + gk * r, rr + r, sg + succ, gk * args.gamma, done.astype(jnp.float32), succ, fo), None
+
+            zN_ = jnp.zeros(obs.shape[0])
+            (est, obs2, cond2, r, r_raw, succ_sum, _, done, succ, final_obs), _ = jax.lax.scan(
+                sub, (est, obs, cond, zN_, zN_, zN_, jnp.float32(1.0), zN_, zN_, obs), a.reshape(a.shape[0], CH, -1).swapaxes(0, 1))
+            done = done > 0.5  # bool, as returned by env.step (only the chunk's last step can end an episode)
+            disc = disc * G + r
             ret_rms = rms_update(ret_rms, disc)
             rn = r / jnp.sqrt(ret_rms[1] + 1e-8)
-            rn = rn + done * args.gamma * value(params, rms_norm(obs_rms, final_obs))  # truncation bootstrap
-            ep_ret, ep_goal = ep[0] + r, ep[1] + succ
+            rn = rn + done * G * value(params, rms_norm(obs_rms, final_obs))  # truncation bootstrap
+            ep_ret, ep_goal = ep[0] + r_raw, ep[1] + succ_sum
             stats = jnp.stack([done.sum(), (done * ep_ret).sum(), (done * (ep_goal > SUCCESS_STEPS[args.task])).sum(),
                                (done * (ep_goal > 0)).sum(), (done * succ).sum()])
             ep = (jnp.where(done, 0, ep_ret), jnp.where(done, 0, ep_goal))
@@ -214,8 +227,8 @@ def main():
         def gae(c, t):
             last, nextv = c
             nonterm = 1.0 - dones[t]
-            delta = rs[t] + args.gamma * nextv * nonterm - vs[t]
-            last = delta + args.gamma * args.lam * nonterm * last
+            delta = rs[t] + G * nextv * nonterm - vs[t]
+            last = delta + G * args.lam * nonterm * last
             return (last, vs[t]), last
 
         _, adv = jax.lax.scan(gae, (jnp.zeros(N), nv), jnp.arange(T), reverse=True)
@@ -260,23 +273,28 @@ def main():
         def step(c, _):
             est, obs, cond, ret, goal, last = c
             _, _, a = policy_act(params, obs_rms, obs, cond, None, deterministic=True)
-            est, (obs, cond), r, done, succ, _ = eval_env.step(est, a)
-            return (est, obs, cond, ret + r, goal + succ, succ), None
+
+            def sub(c2, ak):
+                est, _, _, ret, goal, _ = c2
+                est, (obs, cond), r, done, succ, _ = eval_env.step(est, ak)
+                return (est, obs, cond, ret + r, goal + succ, succ), None
+
+            return jax.lax.scan(sub, (est, obs, cond, ret, goal, last), a.reshape(a.shape[0], CH, -1).swapaxes(0, 1))[0], None
 
         z = jnp.zeros(args.eval_envs)
-        (_, _, _, ret, goal, last), _ = jax.lax.scan(step, (est, obs, cond, z, z, z), None, length=eval_env.horizon)
+        (_, _, _, ret, goal, last), _ = jax.lax.scan(step, (est, obs, cond, z, z, z), None, length=eval_env.horizon // CH)
         return dict(eval_return=ret.mean(), eval_success=(goal > SUCCESS_STEPS[args.task]).mean(),
                     eval_any_success=(goal > 0).mean(), eval_final_success=last.mean(), eval_goal_steps=goal.mean())
 
     zN = jnp.zeros(N)
     carry = (params, opt_state, obs_rms, ret_rms, est, obs, cond, key, (zN, zN), zN)
     print(f"task={args.task} obs={args.obs_mode}({obs_dim}) rep={args.rep} cond={cond_mode} z_dim={zdim} "
-          f"envs={N} unroll={T} updates={n_updates}", flush=True)
+          f"envs={N} unroll={T} chunk={CH} updates={n_updates}", flush=True)
     f = open(f"{args.out}/train.csv", "w", newline="")
     w, t0, next_eval, best = None, time.time(), 0, -1.0
     for u in range(n_updates):
         carry, (aux, stats) = update(carry, None)
-        step = (u + 1) * N * T
+        step = (u + 1) * N * T * CH
         row = dict(step=step, update=u)
         if step >= next_eval or u == n_updates - 1:
             aux, stats = np.asarray(aux), np.asarray(stats)

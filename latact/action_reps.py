@@ -6,6 +6,8 @@ This makes a fresh PPO policy (mean 0, std 1) explore the same region regardless
   IdentityRep : z = a (full action space baseline, no whitening; env clips to [-1, 1])
   LinearRep   : a = mean + W (scale * z)      W: orthonormal columns (PCA eigenvectors or DCT-II basis)
   VAERep      : a = tanh(Decoder(z, cond))    conditional VAE decoder, frozen
+Every rep has .chunk (default 1). A chunked VAE (chunk = H) decodes one z into H consecutive actions, returned
+flattened as (B, H * act_dim) in time order; the policy picks a new z every H env steps.
 """
 import numpy as np
 import torch
@@ -56,7 +58,7 @@ class CVAE(nn.Module):
 
 
 class IdentityRep(nn.Module):
-    kind, cond_mode = "full", "none"
+    kind, cond_mode, chunk = "full", "none", 1
 
     def __init__(self, act_dim):
         super().__init__()
@@ -70,7 +72,7 @@ class IdentityRep(nn.Module):
 
 
 class LinearRep(nn.Module):
-    cond_mode = "none"
+    cond_mode, chunk = "none", 1
 
     def __init__(self, mean, W, scale, kind):
         super().__init__()
@@ -90,10 +92,10 @@ class LinearRep(nn.Module):
 class VAERep(nn.Module):
     kind = "vae"
 
-    def __init__(self, vae: CVAE, cond_mode):
+    def __init__(self, vae: CVAE, cond_mode, chunk=1):
         super().__init__()
-        self.vae, self.cond_mode = vae, cond_mode
-        self.dim, self.act_dim = vae.z_dim, vae.act_dim
+        self.vae, self.cond_mode, self.chunk = vae, cond_mode, chunk
+        self.dim, self.act_dim = vae.z_dim, vae.act_dim // chunk  # act_dim = per-step action size
 
     def decode(self, z, c):
         return self.vae.decode(z, c)
@@ -127,7 +129,7 @@ def fit_dct(A, k):
 def save_rep(rep, path, **meta):
     if isinstance(rep, VAERep):
         v = rep.vae
-        payload = dict(kind="vae", cond_mode=rep.cond_mode, state=v.state_dict(),
+        payload = dict(kind="vae", cond_mode=rep.cond_mode, chunk=rep.chunk, state=v.state_dict(),
                        args=dict(act_dim=v.act_dim, cond_dim=v.cond_dim, z_dim=v.z_dim,
                                  hidden=v.enc[0].out_features, layers=sum(isinstance(m, nn.Linear) for m in v.enc) - 1))
     elif isinstance(rep, LinearRep):
@@ -145,7 +147,7 @@ def load_rep(path, act_dim=None):
     if p["kind"] == "vae":
         v = CVAE(**p["args"])
         v.load_state_dict(p["state"])
-        rep = VAERep(v, p["cond_mode"])
+        rep = VAERep(v, p["cond_mode"], p.get("chunk", 1))
     elif p["kind"] in ("pca", "dct"):
         rep = LinearRep(p["mean"], p["W"], p["scale"], p["kind"])
     else:

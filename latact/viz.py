@@ -91,6 +91,13 @@ def load_policy(ckpt):
     return a, rep, agent, rms
 
 
+def _acts(rep, agent, rms, o):
+    """Policy decision at obs o -> (z, list of the actions to execute: 1, or H for a chunked VAE)."""
+    z = agent.actor(torch.as_tensor(rms.norm(o["policy"][None])))
+    a = rep.decode(z, torch.as_tensor(o["cond"][None])).clamp(-1, 1)[0].numpy()
+    return z, list(a.reshape(getattr(rep, "chunk", 1), -1))
+
+
 @torch.no_grad()
 def policy_video(ckpt, out, n=4, seed=123):
     a, rep, agent, rms = load_policy(ckpt)
@@ -100,12 +107,13 @@ def policy_video(ckpt, out, n=4, seed=123):
         o, _ = env.reset(seed=seed + i)
         frames, goal, done = [env.render().copy()], 0, False
         while not done:
-            z = agent.actor(torch.as_tensor(rms.norm(o["policy"][None])))
-            act = rep.decode(z, torch.as_tensor(o["cond"][None])).clamp(-1, 1)[0].numpy()
-            o, r, te, tr, info = env.step(act)
-            goal += info["success"]
-            done = te or tr
-            frames.append(env.render().copy())
+            for act in _acts(rep, agent, rms, o)[1]:
+                o, r, te, tr, info = env.step(act)
+                goal += info["success"]
+                done = te or tr
+                frames.append(env.render().copy())
+                if done:
+                    break
         eps.append(frames)
         oks.append(goal > SUCCESS_STEPS[a["task"]])
     imageio.mimsave(out, tile(eps, oks), fps=50)
@@ -123,12 +131,13 @@ def eval_cpu(ckpt, n=50, seed=50_000):
         goal = ret = 0.0
         done = False
         while not done:
-            z = agent.actor(torch.as_tensor(rms.norm(o["policy"][None])))
-            act = rep.decode(z, torch.as_tensor(o["cond"][None])).clamp(-1, 1)[0].numpy()
-            o, r, te, tr, info = env.step(act)
-            goal += info["success"]
-            ret += r
-            done = te or tr
+            for act in _acts(rep, agent, rms, o)[1]:
+                o, r, te, tr, info = env.step(act)
+                goal += info["success"]
+                ret += r
+                done = te or tr
+                if done:
+                    break
         goals.append(goal)
         rets.append(ret)
     goals = np.array(goals)
@@ -208,15 +217,17 @@ def anatomy(ckpt, out, seed=123, title=None):
     frames, Z, A, O, S = [env.render().copy()], [], [], [], []
     done = False
     while not done:
-        z = agent.actor(torch.as_tensor(rms.norm(o["policy"][None])))
-        act = rep.decode(z, torch.as_tensor(o["cond"][None])).clamp(-1, 1)[0].numpy()
-        O.append(o["policy"][: OBS_GROUPS[task][-1][2]])
-        Z.append(z[0].numpy())
-        A.append(act)
-        o, r, te, tr, info = env.step(act)
-        S.append(info["success"])
-        frames.append(env.render().copy())
-        done = te or tr
+        z, acts = _acts(rep, agent, rms, o)
+        for act in acts:  # chunked VAE: the same z is held for its H actions
+            O.append(o["policy"][: OBS_GROUPS[task][-1][2]])
+            Z.append(z[0].numpy())
+            A.append(act)
+            o, r, te, tr, info = env.step(act)
+            S.append(info["success"])
+            frames.append(env.render().copy())
+            done = te or tr
+            if done:
+                break
     Z, A, O, T = np.array(Z), np.array(A), np.array(O), len(A)
     fig = plt.figure(figsize=(13, 11))
     gs = fig.add_gridspec(4, 6, height_ratios=[1.25, 1, 0.8, 1.1])

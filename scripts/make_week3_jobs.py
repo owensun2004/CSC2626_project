@@ -5,6 +5,7 @@
      latent size {2,4,8,16} (cond std, beta 1e-3); beta {1e-4,1e-3,1e-2,0.1} (z8, cond std);
      decoder conditioning {none, hand, std, priv} at z {4, 8, 16} (beta 1e-3)
      -> runs_gpu/week3_vae/relocate/vae<z><cond>_b<beta>/std/s<seed>
+  C) action-chunk VAEs (H 4/8) and D) VAE MLP width/depth, both at sigma 1.0
 Earlier runs whose saved args match exactly (and that started after the last code change) are symlinked
 instead of re-run; everything else goes into scripts/jobs_gpu_week3.txt.
   python scripts/make_week3_jobs.py
@@ -40,6 +41,21 @@ for z, c, b in sorted(vcfg, key=lambda t: (t[0], t[1], float(t[2]))):
     for s in SEEDS:
         jobs.append((f"runs_gpu/week3_vae/relocate/vae{z}{c}_b{b}/std/s{s}", vae(z, c, b), 0.0, False, s))
 
+# C) action chunks: one z decodes the next H actions (policy decides every H steps); unroll = 32 // H decisions per update
+#    keeps env steps per PPO update (and the number of updates) equal to the H=1 runs
+for H in [4, 8]:
+    for z in [8, 16]:
+        for c in ["none", "std"]:
+            for s in SEEDS:
+                jobs.append((f"runs_gpu/week3_chunk/relocate/vae{z}{c}_H{H}/std/s{s}", f"reps/relocate/vae_{c}_z{z}_b0.001_H{H}.pt",
+                             0.0, False, s, f" --unroll {32 // H}"))
+# D) decoder/encoder MLP size (default 3 x 256): width 128/512/1024 at 3 layers, depth 2/5 at width 256
+for tag in ["w128", "w512", "w1024", "L2", "L5"]:
+    for s in SEEDS:
+        jobs.append((f"runs_gpu/week3_arch/relocate/vae8std_{tag}/std/s{s}", f"reps/relocate/vae_std_z8_b0.001_{tag}.pt", 0.0,
+                     False, s, ""))
+jobs = [j if len(j) == 6 else j + ("",) for j in jobs]
+
 
 def run_args(d):
     if os.path.exists(f"{d}/args.json"):
@@ -65,7 +81,7 @@ for d in glob.glob("runs_gpu/week[12]*/relocate/*/std/s*"):
     old[(a["rep"], round(a["init_logstd"], 4), bool(a["bc_demos"]), a["seed"])] = d
 
 todo, linked = [], 0
-for out, rep, ls, bc, s in jobs:
+for out, rep, ls, bc, s, extra in jobs:
     src = old.get((rep, round(ls, 4), bc, s))
     if src and not os.path.exists(out):
         os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -73,7 +89,7 @@ for out, rep, ls, bc, s in jobs:
     if os.path.islink(out):
         linked += 1
         continue
-    todo.append(f"{BASE} --rep {rep} --seed {s} --init_logstd {ls:.4f}" + (f" --bc_demos {DEMOS}" if bc else "") + f" --out {out}"
+    todo.append(f"{BASE} --rep {rep} --seed {s} --init_logstd {ls:.4f}" + (f" --bc_demos {DEMOS}" if bc else "") + extra + f" --out {out}"
                 + f" && (python -m latact.viz evalcpu --ckpt {out}/best.pkl --out {out}/cpu_eval.json > {out}/cpu_eval.log 2>&1 || true)")
 for r in {j[1] for j in jobs}:
     assert r == "full" or os.path.exists(r), r

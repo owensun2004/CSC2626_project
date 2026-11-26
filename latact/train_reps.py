@@ -24,6 +24,21 @@ from latact.action_reps import CVAE, VAERep, fit_dct, fit_pca, save_rep
 from latact.demos import load_demos
 
 
+def chunkify(split, H):
+    """a_t -> [a_t, ..., a_{t+H-1}] (flattened, time order) within each episode; past the episode end the last
+    action is repeated. cond stays the state at t (what the decoder sees when the policy picks z)."""
+    if H == 1:
+        return split
+    a, ep = split["a"], split["episode"]
+    idx = np.arange(len(a))
+    last = np.zeros(len(a), int)
+    for e in np.unique(ep):
+        m = np.where(ep == e)[0]
+        last[m] = m.max()
+    win = np.minimum(idx[:, None] + np.arange(H)[None], last[:, None])
+    return {**split, "a": a[win].reshape(len(a), -1)}
+
+
 @torch.no_grad()
 def evaluate(rep, a, c, n_prior=256, device="cpu"):
     a = torch.as_tensor(a, device=device)
@@ -40,7 +55,7 @@ def evaluate(rep, a, c, n_prior=256, device="cpu"):
     return dict(recon_mse=mse, r2=1 - mse / var, prior_bestN=torch.cat(best).mean().item())
 
 
-def train_vae(tr, va, z_dim, beta, cond_mode, steps, device, seed=0, hidden=256, layers=3, bs=256, lr=1e-3):
+def train_vae(tr, va, z_dim, beta, cond_mode, steps, device, seed=0, hidden=256, layers=3, bs=256, lr=1e-3, chunk=1):
     torch.manual_seed(seed)
     A, C = (torch.as_tensor(x, device=device) for x in (tr["a"], tr["cond"]))
     Av, Cv = (torch.as_tensor(x, device=device) for x in (va["a"], va["cond"]))
@@ -72,7 +87,7 @@ def train_vae(tr, va, z_dim, beta, cond_mode, steps, device, seed=0, hidden=256,
     with torch.no_grad():
         mu, logvar = vae.encode(Av, Cv)
         kl_dim = (0.5 * (mu**2 + logvar.exp() - 1 - logvar)).mean(0)
-    return VAERep(vae, cond_mode), dict(val_kl=kl_dim.sum().item(), active_units=int((kl_dim > 0.01).sum().item()))
+    return VAERep(vae, cond_mode, chunk), dict(val_kl=kl_dim.sum().item(), active_units=int((kl_dim > 0.01).sum().item()))
 
 
 def main():
@@ -86,10 +101,16 @@ def main():
     p.add_argument("--steps", type=int, default=20000)
     p.add_argument("--linear", action="store_true", help="also fit PCA/DCT")
     p.add_argument("--device", default="cuda")
+    p.add_argument("--chunk", type=int, default=1, help="actions decoded per z (VAE only)")
+    p.add_argument("--hidden", type=int, default=256, help="VAE encoder/decoder MLP width")
+    p.add_argument("--layers", type=int, default=3, help="VAE encoder/decoder hidden layers")
     a = p.parse_args()
     os.makedirs(a.out, exist_ok=True)
     dims = [int(x) for x in a.dims.split(",")]
     rows = []
+    # non-default VAE settings go into file names, so the original grid (H1, 256 wide, 3 layers) is never overwritten
+    sfx = (f"_H{a.chunk}" if a.chunk != 1 else "") + (f"_w{a.hidden}" if a.hidden != 256 else "") + \
+          (f"_L{a.layers}" if a.layers != 3 else "")
     if a.linear:
         d = load_demos(a.demos, "none")
         for k, (name, fit) in itertools.product(dims, [("pca", fit_pca), ("dct", fit_dct)]):
@@ -100,16 +121,19 @@ def main():
             print(rows[-1], flush=True)
     for cond in [c for c in a.conds.split(",") if c]:
         d = load_demos(a.demos, cond)
+        d = {k: chunkify(v, a.chunk) for k, v in d.items()}
         for k, beta in itertools.product(dims, [float(b) for b in a.betas.split(",")]):
             t0 = time.time()
-            rep, extra = train_vae(d["train"], d["val"], k, beta, cond, a.steps, a.device)
+            rep, extra = train_vae(d["train"], d["val"], k, beta, cond, a.steps, a.device, hidden=a.hidden, layers=a.layers,
+                                   chunk=a.chunk)
             m = evaluate(rep, d["val"]["a"], d["val"]["cond"], device=a.device)
             rep = rep.cpu()
-            save_rep(rep, f"{a.out}/vae_{cond}_z{k}_b{beta:g}.pt", **m, **extra)
-            rows.append(dict(kind="vae", cond=cond, dim=k, beta=beta, **m, **extra, secs=time.time() - t0))
+            save_rep(rep, f"{a.out}/vae_{cond}_z{k}_b{beta:g}{sfx}.pt", **m, **extra)
+            rows.append(dict(kind="vae", cond=cond, dim=k, beta=beta, chunk=a.chunk, hidden=a.hidden, layers=a.layers, **m,
+                             **extra, secs=time.time() - t0))
             print(rows[-1], flush=True)
     tag = "linear_" if a.linear and not a.conds else ""
-    with open(f"{a.out}/metrics_{tag}{a.conds.replace(',', '-') or 'linear'}.json", "w") as f:
+    with open(f"{a.out}/metrics_{tag}{a.conds.replace(',', '-') or 'linear'}{sfx}.json", "w") as f:
         json.dump(rows, f, indent=1)
 
 

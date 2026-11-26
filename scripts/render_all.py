@@ -10,7 +10,7 @@ def collect():
     groups = {}
     for f in glob.glob("runs_gpu/*/*/*/*/s*/cpu_eval.json"):
         root, task, rep, obs, seed = f.split("/")[1:6]
-        if f"runs_gpu/{root}" not in ROOTS:
+        if f"runs_gpu/{root}" not in ROOTS or any(k in rep for k in os.environ.get("SKIP", "\0").split(",")):
             continue
         groups.setdefault((root, task, rep, obs), []).append((json.load(open(f)), os.path.dirname(f)))
     return groups
@@ -36,7 +36,7 @@ def render(item):
 if __name__ == "__main__":
     os.makedirs("media/w2", exist_ok=True)
     man = json.load(open("media/w2/manifest.json")) if os.path.exists("media/w2/manifest.json") else {}
-    with Pool(12) as p:
+    with Pool(int(os.environ.get("NPROC", 12))) as p:
         for name, m in p.imap_unordered(render, sorted(collect().items())):
             man[name] = m
             print(name, np.mean(m["cpu_success"]), flush=True)

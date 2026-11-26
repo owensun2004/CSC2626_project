@@ -13,7 +13,7 @@ metrics = {}
 for t in ["relocate", "pen"]:
     for f in glob.glob(f"reps/{t}/metrics_*.json"):
         for r in json.load(open(f)):
-            if r["dim"] == 8 and (r["kind"] != "vae" or abs((r.get("beta") or 0) - 0.001) < 1e-9):
+            if (r.get("chunk", 1), r.get("hidden", 256), r.get("layers", 3)) == (1, 256, 3) and r["dim"] == 8 and (r["kind"] != "vae" or abs((r.get("beta") or 0) - 0.001) < 1e-9):
                 key = r["kind"] + "8" if r["kind"] != "vae" else "vae8" + r["cond"]
                 metrics.setdefault(t, {})[key] = dict(r2=r["r2"], prior=r["prior_bestN"])
 abl = {}
@@ -34,9 +34,9 @@ for name, m in sorted(man.items()):
     v, a = (f"w2/{os.path.basename(m[k])}".replace("+", "_") for k in ("video", "anat"))
     files[v], files[a] = m["video"], m["anat"]
     cards.append(dict(name=name, task=m["task"], rep=m["rep"], obs=m["obs"], succ=m["cpu_success"], ret=m["cpu_return"],
-                      video=v, anat=a, best=m["best"], bc=m["bc"], ls=m["init_logstd"]))
+                      video=v, anat=a, best=m["best"], bc=m["bc"], ls=m["init_logstd"], root=m["root"]))
 for p in ["gpu_week2_summary.png", "gpu_week2_curves_std.png", "gpu_week2_curves_priv.png", "gpu_week2_bc_curves.png",
-          "rep_metrics.png", "traverse_relocate.png", "traverse_pen.png", "gpu_vs_cpu.png", "gpu_week2_abl_curves.png"]:
+          "rep_metrics.png", "w3_sigma_sweep.png", "w3_sigma_curves.png", "w3_vae_variants.png", "traverse_relocate.png", "traverse_pen.png", "gpu_vs_cpu.png", "gpu_week2_abl_curves.png"]:
     if os.path.exists(f"media/{p}"):
         files[f"plots/{p}"] = f"media/{p}"
 for p in ["demos_relocate.mp4", "demos_pen.mp4"]:

@@ -103,7 +103,7 @@ def vae_variants(summ):
     met = {}
     for f in glob.glob("reps/relocate/metrics_*.json"):
         for r in json.load(open(f)):
-            if r["kind"] == "vae":
+            if (r.get("chunk", 1), r.get("hidden", 256), r.get("layers", 3)) == (1, 256, 3) and r["kind"] == "vae":
                 met[(r["dim"], r["cond"], round(r["beta"], 6))] = r["r2"]
 
     def succ(z, c, b):

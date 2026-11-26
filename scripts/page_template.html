@@ -95,13 +95,24 @@ tr.used td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
 <div class="wrap">
   <header style="display:grid; gap:10px">
-    <div class="eyebrow">CSC2626 · Adroit relocate &amp; pen · weeks 1–2</div>
+    <div class="eyebrow">CSC2626 · Adroit relocate &amp; pen · weeks 1–3</div>
     <h1>Adroit Latent Actions</h1>
     <p class="lede">PPO on 4096 GPU-simulated Adroit hands. The policy either commands every joint directly, or picks a small code <i>z</i> that a frozen decoder, fit to 25 human demos, turns into joint commands.</p>
   </header>
 
   <section>
     <div class="findings" id="findings"></div>
+  </section>
+
+  <section id="w3-sec">
+    <h2>Week 3: a fair noise comparison, and which VAE works</h2>
+    <p class="lede">Relocate, std obs, 3 seeds each. Earlier results compared action spaces at one fixed exploration noise σ. Here every action space gets every σ, then VAE size, KL weight β and decoder input are varied at σ 1.0.</p>
+    <div class="findings" id="w3-findings"></div>
+    <figure class="plot" style="margin:0"><img src="plots/w3_sigma_sweep.png" alt="Success vs exploration noise for full, PCA-8 and VAE-8, with and without BC"><p>Each action space has its own best σ. Lines = mean of 3 seeds, dots = seeds.</p></figure>
+    <figure class="plot" style="margin:0"><img src="plots/w3_vae_variants.png" alt="VAE variants: latent size, beta, decoder input"><p>Top: RL success with PPO at σ 1.0. Bottom: how well the decoder rebuilds held-out demo actions (R²). Good reconstruction does not predict good RL.</p></figure>
+    <figure class="plot" style="margin:0"><img src="plots/w3_sigma_curves.png" alt="Learning curves per sigma"><p>Learning curves per σ (darker = more noise). Band = min to max over seeds.</p></figure>
+    <div class="controls"><div class="seg" id="w3-seg"></div></div>
+    <div class="gallery" id="w3-gallery"></div>
   </section>
 
   <section>
@@ -263,7 +274,7 @@ const F = [
   [pct(sm("relocate__full__std")) + "% → " + pct(sm("relocate__vae8std__std")) + "%", "Relocate success: full joint space vs VAE-8 that sees std obs (3 seeds each)."],
   [pct(sm("relocate__full+bc__std")) + "%", "Relocate with full joints + BC init at σ 0.37. Without BC at the same σ: " + pct(sm("relocate__full_ls-1__std")) + "%."],
   [pct(DATA.prior.relocate.vae8std.z0.success) + "% / " + pct(DATA.prior.pen.vae8std.z0.success) + "%", "Relocate / pen success of the VAE-8 decoder alone (z = 0, no RL). It acts like a policy on pen only."],
-  ["σ, not BC", "Why BC init seemed to hurt latents: those runs also cut exploration noise. Latents need σ 1.0; full joints need σ 0.37."],
+  ["σ, not BC", "Why BC init seemed to hurt latents: those runs also cut exploration noise. Latents need large σ; full joints need small σ (week 3 sweep below)."],
   [pct(sm("relocate__vae8none__priv")) + "%", "Relocate with a VAE decoder that sees no state (priv obs). Its decoder alone scores 0%."],
 ];
 document.getElementById("findings").innerHTML = F.map(([b, s]) => `<div class="finding"><b>${b}</b><span>${s}</span></div>`).join("");
@@ -313,7 +324,7 @@ function card(c) {
 function render() {
   const note = OBS[obs];
   document.getElementById("obs-note").textContent = `Policy observation "${obs}" = ${task === "relocate" ? note.r : note.p}-D: ${note.txt}. Video: best seed, 4 episodes; green border = success.`;
-  const cs = DATA.cards.filter((c) => c.task === task && c.obs === obs);
+  const cs = DATA.cards.filter((c) => c.task === task && c.obs === obs && !c.root.startsWith("week3"));
   const main = cs.filter((c) => !parseRep(c.rep).bc && parseRep(c.rep).ls === null).sort((a, b) => ORDER.indexOf(parseRep(a.rep).base) - ORDER.indexOf(parseRep(b.rep).base));
   const extra = cs.filter((c) => !main.includes(c)).sort((a, b) => a.rep.localeCompare(b.rep));
   let h = main.map(card).join("");
@@ -349,6 +360,80 @@ document.getElementById("lb-close").addEventListener("click", closeLb);
 document.getElementById("lb").addEventListener("click", (e) => { if (e.target.id === "lb") closeLb(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
 render();
+
+// week 3
+const W3C = { none: "sees nothing", hand: "sees hand", std: "sees std obs", priv: "sees priv obs" };
+function w3info(c) {
+  let m = c.rep.match(/^(full|pca8|vae8std)(\+bc)?_sig([\d.]+)$/);
+  if (m) return { kind: "sigma", base: m[1], bc: !!m[2], sig: m[3], label: `${REP[m[1]].label}${m[2] ? " + BC init" : ""} · σ ${m[3]}`, z: m[1] === "full" ? 0 : 8 };
+  m = c.rep.match(/^vae(\d+)(none|hand|std|priv)_b([\d.]+)$/);
+  return { kind: "vae", z: +m[1], cond: m[2], beta: m[3], sig: "1.0", label: `VAE-${m[1]} · ${W3C[m[2]]} · β ${(+m[3]).toExponential(0).replace("e-", "e-")}`, base: "vae" + m[1] + m[2] };
+}
+const W3 = DATA.cards.filter((c) => c.root.startsWith("week3"));
+const w3m = (rep) => { const c = W3.find((x) => x.rep === rep); return c ? mean(c.succ) : NaN; };
+const bestOf = (pred) => W3.filter((c) => pred(w3info(c))).reduce((a, c) => (!a || mean(c.succ) > mean(a.succ) ? c : a), null);
+{
+  const bf = bestOf((i) => i.kind === "sigma" && i.base === "full" && !i.bc), bp = bestOf((i) => i.kind === "sigma" && i.base === "pca8" && !i.bc),
+    bv = bestOf((i) => i.kind === "sigma" && i.base === "vae8std" && !i.bc), bfb = bestOf((i) => i.kind === "sigma" && i.base === "full" && i.bc),
+    bva = bestOf((i) => i.kind === "vae");
+  const t = (c) => (c ? `${pct(mean(c.succ))}%` : "–"), sg = (c) => (c ? "σ " + w3info(c).sig : "");
+  const W3F = [
+    [`${t(bf)} vs ${t(bv)}`, `Best full joints (${sg(bf)}) vs best VAE-8 · std (${sg(bv)}), no BC. At its own best σ, full joints are competitive.`],
+    [`${t(bfb)}`, `Full joints + BC init at its best σ (${sg(bfb)}): the strongest relocate recipe. Best PCA-8: ${t(bp)} (${sg(bp)}).`],
+    [`σ ↑ latent, σ ↓ joints`, "Latents need large noise, full joints small noise. One shared σ unfairly favours one side."],
+    [`${t(bva)}`, bva ? `Best VAE variant: ${w3info(bva).label}. Small latents (z ≤ 4) and large β fail.` : ""],
+  ];
+  document.getElementById("w3-findings").innerHTML = W3F.map(([b, s]) => `<div class="finding"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+let w3g = "sigma";
+function w3card(c) {
+  const i = w3info(c), s = mean(c.succ);
+  const dots = c.succ.map((x) => `<i style="left:${100 * x}%" title="seed: ${pct(x)}%"></i>`).join("");
+  const chips = [`<span class="tag">σ ${i.sig}</span>`, `<span class="tag lat">${i.z ? `out: ${i.z}-D z` : "out: joints"}</span>`];
+  if (i.bc) chips.push(`<span class="tag">BC init</span>`);
+  return `<article class="card"><video data-src="${c.video}" muted loop playsinline preload="none"></video>
+    <div class="meta"><div class="name">${i.label}</div><div class="chips">${chips.join("")}</div>
+    <div class="score"><b style="color:${col(s)}">${pct(s)}%</b><div class="track"><u style="width:${100 * s}%; background:${col(s)}"></u>${dots}</div></div>
+    <div class="desc">Success on CPU MuJoCo, ${c.succ.length} seeds (ticks), 50 eps each.</div>
+    <button type="button" data-n="${c.name}">Inputs, latent and joint commands →</button></div></article>`;
+}
+function w3render() {
+  const cs = W3.filter((c) => w3info(c).kind === w3g);
+  const groups = {};
+  for (const c of cs) {
+    const i = w3info(c);
+    const g = w3g === "sigma" ? (REP[i.base].label + (i.bc ? " + BC init" : "")) : (i.cond === "std" && i.z === 8 ? "VAE-8 · sees std obs: β sweep" : `latent size z = ${i.z}`);
+    (groups[g] = groups[g] || []).push(c);
+  }
+  const key = (c) => { const i = w3info(c); return w3g === "sigma" ? +i.sig : ["none", "hand", "std", "priv"].indexOf(i.cond) * 10 + +i.beta; };
+  const g = document.getElementById("w3-gallery");
+  g.querySelectorAll("video").forEach((v) => io.unobserve(v));
+  g.innerHTML = Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }))
+    .map(([n, l]) => `<div class="group-h">${n}</div>` + l.sort((a, b) => key(a) - key(b)).map(w3card).join("")).join("");
+  g.querySelectorAll("video").forEach((v) => { v.src = v.dataset.src; io.observe(v); });
+}
+seg("w3-seg", [["sigma", "Noise sweep"], ["vae", "VAE variants"]], () => w3g, (v) => { w3g = v; });
+document.getElementById("w3-seg").addEventListener("click", () => w3render());
+w3render();
+document.getElementById("w3-gallery").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-n]"); if (!b) return;
+  const c = byName[b.dataset.n], i = w3info(c), o = OBS.std;
+  document.getElementById("lb-eyebrow").textContent = `${c.task} · ${c.best.replace("runs_gpu/", "")}`;
+  document.getElementById("lb-title").textContent = i.label;
+  document.getElementById("lb-video").src = c.video;
+  document.getElementById("lb-img").src = c.anat;
+  const items = [
+    ["Policy input", `std, ${o.r}-D: ${o.txt}`],
+    ["Policy output", i.z ? `${i.z}-D latent z (Gaussian mean + learned σ)` : "30 joint targets (Gaussian mean + learned σ)"],
+    ["Decoder", i.base === "full" ? "none" : i.base === "pca8" ? "PCA-8 (linear), frozen" : `VAE, frozen; also sees: ${i.cond || "std"}${i.beta ? ", β " + i.beta : ""}`],
+    ["Sent to simulator", "30 joint position targets in [−1, 1]"],
+    ["Training", `PPO, 50M env steps, 4096 GPU envs${i.bc ? ", actor pre-trained by BC on 25 demos" : ""}, initial σ ${i.sig}`],
+    ["CPU success per seed", c.succ.map(pct).join("%, ") + "%"],
+  ];
+  document.getElementById("lb-io").innerHTML = items.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  document.getElementById("lb").hidden = false;
+  document.getElementById("lb-close").focus();
+});
 
 // ablation
 const ABL = [
