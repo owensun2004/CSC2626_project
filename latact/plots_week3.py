@@ -1,0 +1,170 @@
+"""Week 3 figures (relocate, std obs).
+  python -m latact.plots_week3          -> media/w3_sigma_sweep.png, media/w3_sigma_curves.png, media/w3_vae_variants.png,
+                                           media/w3_summary.json
+Success = CPU MuJoCo eval (50 deterministic episodes) of the best GPU checkpoint; dots = seeds.
+"""
+import glob
+import json
+import os
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+BLUE, ORANGE, AQUA, YELLOW = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
+INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
+SIG = ["0.2", "0.37", "0.6", "1.0", "1.6", "2.7"]
+REPS = [("full", "Full joints (30-D)", BLUE), ("pca8", "PCA-8", ORANGE), ("vae8std", "VAE-8 (decoder sees std obs)", AQUA)]
+CONDS = [("none", "none", BLUE), ("hand", "hand joints", ORANGE), ("std", "std obs", AQUA), ("priv", "privileged", YELLOW)]
+plt.rcParams.update({"axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
+                     "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
+                     "font.size": 10, "axes.titlesize": 11, "axes.titleweight": "bold", "legend.frameon": False})
+
+
+def runs(pattern):
+    """seed -> dict(cpu, gpu, csv) for finished runs matching the glob of run dirs."""
+    out = {}
+    for d in sorted(glob.glob(pattern)):
+        if not os.path.exists(f"{d}/cpu_eval.json"):
+            continue
+        e = pd.read_csv(f"{d}/train.csv")
+        e = e[e.eval_success.notna()]
+        out[d] = dict(cpu=json.load(open(f"{d}/cpu_eval.json"))["cpu_success"], gpu=float(e.eval_success.iloc[-3:].mean()),
+                      csv=f"{d}/train.csv")
+    return out
+
+
+def pts(ax, x, vals, color, label, jitter=0.0):
+    vals = np.asarray(vals)
+    if len(vals) == 0:
+        return np.nan
+    ax.scatter(np.full(len(vals), x) * (1 + jitter), vals * 100, s=22, color=color, alpha=0.55, lw=0, zorder=3)
+    return vals.mean() * 100
+
+
+def sigma_sweep(summ):
+    fig, axs = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
+    xs = [float(s) for s in SIG]
+    for ax, bc in zip(axs, ["", "+bc"]):
+        for k, (rep, lab, col) in enumerate(REPS):
+            means = []
+            for s, x in zip(SIG, xs):
+                r = runs(f"runs_gpu/week3_sigma/relocate/{rep}{bc}_sig{s}/std/s*")
+                v = [q["cpu"] for q in r.values()]
+                summ.setdefault("sigma", {})[f"{rep}{bc}_sig{s}"] = v
+                means.append(pts(ax, x, v, col, lab, jitter=(k - 1) * 0.03))
+            ax.plot(np.array(xs) * (1 + (k - 1) * 0.03), means, "-", color=col, lw=2, label=lab, zorder=2)
+            ax.scatter(np.array(xs) * (1 + (k - 1) * 0.03), means, s=60, color=col, edgecolor="white", lw=1.5, zorder=4)
+        ax.set_xscale("log")
+        ax.set_xticks(xs, [f"σ={s}" for s in SIG])
+        ax.minorticks_off()
+        ax.set_ylim(-3, 103)
+        ax.set_title("PPO from scratch" if not bc else "PPO initialised with BC on demos")
+        ax.set_xlabel("initial exploration noise σ (std of the Gaussian over the policy output)")
+    axs[0].set_ylabel("relocate success (%)  — CPU eval")
+    axs[0].legend(loc="upper left")
+    fig.suptitle("Fair comparison: each action space at every exploration noise  (line = mean, dots = seeds)", x=0.01,
+                 ha="left", fontsize=12, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig("media/w3_sigma_sweep.png", dpi=130)
+
+
+def sigma_curves():
+    cmap = plt.get_cmap("Blues")
+    shades = {s: cmap(0.3 + 0.7 * i / (len(SIG) - 1)) for i, s in enumerate(SIG)}
+    fig, axs = plt.subplots(2, 3, figsize=(13, 6.4), sharex=True, sharey=True)
+    for i, bc in enumerate(["", "+bc"]):
+        for j, (rep, lab, _) in enumerate(REPS):
+            ax = axs[i, j]
+            for s in SIG:
+                r = runs(f"runs_gpu/week3_sigma/relocate/{rep}{bc}_sig{s}/std/s*")
+                if not r:
+                    continue
+                piv = pd.concat([pd.read_csv(q["csv"]).dropna(subset=["eval_success"]).set_index("step").eval_success
+                                 for q in r.values()], axis=1).sort_index().interpolate(limit_area="inside")
+                ax.plot(piv.index / 1e6, piv.mean(axis=1) * 100, color=shades[s], lw=2, label=f"σ={s} (n={piv.shape[1]})")
+                ax.fill_between(piv.index / 1e6, piv.min(axis=1) * 100, piv.max(axis=1) * 100, color=shades[s], alpha=0.12)
+            ax.set_title(f"{lab}{'  + BC' if bc else ''}")
+            ax.legend(loc="upper left", fontsize=8)
+            if i == 1:
+                ax.set_xlabel("env steps (M)")
+            if j == 0:
+                ax.set_ylabel("GPU eval success (%)")
+    fig.suptitle("Learning curves per noise level (line = mean, band = min–max over seeds)", x=0.01, ha="left",
+                 fontsize=12, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig("media/w3_sigma_curves.png", dpi=120)
+
+
+def vae_variants(summ):
+    met = {}
+    for f in glob.glob("reps/relocate/metrics_*.json"):
+        for r in json.load(open(f)):
+            if r["kind"] == "vae":
+                met[(r["dim"], r["cond"], round(r["beta"], 6))] = r["r2"]
+
+    def succ(z, c, b):
+        r = runs(f"runs_gpu/week3_vae/relocate/vae{z}{c}_b{b}/std/s*")
+        v = [q["cpu"] for q in r.values()]
+        summ.setdefault("vae", {})[f"vae{z}{c}_b{b}"] = v
+        return v
+
+    fig, axs = plt.subplots(2, 3, figsize=(13, 6.6), gridspec_kw=dict(height_ratios=[2.2, 1]))
+    # (a) latent size
+    Z = [2, 4, 8, 16]
+    for row, getter, ylab in [(0, None, "relocate success (%)"), (1, "r2", "demo recon. R²")]:
+        ax = axs[row, 0]
+        if row == 0:
+            m = [pts(ax, i, succ(z, "std", "0.001"), AQUA, "") for i, z in enumerate(Z)]
+            ax.plot(range(4), m, "-o", color=AQUA, lw=2, ms=7, mec="white", mew=1.5)
+        else:
+            ax.plot(range(4), [met.get((z, "std", 0.001), np.nan) for z in Z], "-o", color=INK2, lw=2, ms=6)
+        ax.set_xticks(range(4), [f"z={z}" for z in Z])
+        ax.set_ylabel(ylab)
+    axs[0, 0].set_title("(a) latent size  (decoder sees std obs, β=1e-3)")
+    # (b) beta
+    B = ["0.0001", "0.001", "0.01", "0.1"]
+    m = [pts(axs[0, 1], i, succ(8, "std", b), AQUA, "") for i, b in enumerate(B)]
+    axs[0, 1].plot(range(4), m, "-o", color=AQUA, lw=2, ms=7, mec="white", mew=1.5)
+    axs[1, 1].plot(range(4), [met.get((8, "std", float(b)), np.nan) for b in B], "-o", color=INK2, lw=2, ms=6)
+    for ax in axs[:, 1]:
+        ax.set_xticks(range(4), [f"β={float(b):g}" for b in B])
+    axs[0, 1].set_title("(b) KL weight β  (z=8, std obs)")
+    # (c) decoder conditioning x size
+    for k, (c, lab, col) in enumerate(CONDS):
+        for row in [0, 1]:
+            ax = axs[row, 2]
+            xs = np.arange(3) + (k - 1.5) * 0.2
+            if row == 0:
+                vals = [succ(z, c, "0.001") for z in [4, 8, 16]]
+                mean = [np.mean(v) * 100 if v else np.nan for v in vals]
+                ax.bar(xs, mean, 0.18, color=col, label=lab, zorder=2)
+                for x, v in zip(xs, vals):
+                    ax.scatter([x] * len(v), np.array(v) * 100, s=12, color=INK, zorder=3, lw=0)
+            else:
+                ax.bar(xs, [met.get((z, c, 0.001), np.nan) for z in [4, 8, 16]], 0.18, color=col, zorder=2)
+            ax.set_xticks(range(3), ["z=4", "z=8", "z=16"])
+            ax.set_xlim(-0.5, 2.5)
+    axs[0, 2].set_title("(c) what the decoder sees  (β=1e-3)")
+    axs[0, 2].legend(title="decoder input", fontsize=8, title_fontsize=8, loc="upper left")
+    for ax in axs[0]:
+        ax.set_ylim(-3, 103)
+    for ax in axs[1]:
+        ax.set_ylim(0.85, 1.0)
+    axs[0, 0].set_ylabel("relocate success (%)  — CPU eval")
+    fig.suptitle("VAE variants  (PPO at σ=1, top: RL success, dots = seeds;  bottom: how well the decoder rebuilds held-out demo actions)",
+                 x=0.01, ha="left", fontsize=12, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig("media/w3_vae_variants.png", dpi=120)
+
+
+if __name__ == "__main__":
+    summ = {}
+    sigma_sweep(summ)
+    sigma_curves()
+    vae_variants(summ)
+    json.dump(summ, open("media/w3_summary.json", "w"), indent=1)
+    print("ok")
