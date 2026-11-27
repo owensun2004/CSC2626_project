@@ -20,7 +20,7 @@ import time
 import numpy as np
 import torch
 
-from latact.action_reps import CVAE, VAERep, fit_dct, fit_pca, save_rep
+from latact.action_reps import CVAE, SAE, VAERep, fit_dct, fit_pca, save_rep
 from latact.demos import load_demos
 
 
@@ -90,6 +90,53 @@ def train_vae(tr, va, z_dim, beta, cond_mode, steps, device, seed=0, hidden=256,
     return VAERep(vae, cond_mode, chunk), dict(val_kl=kl_dim.sum().item(), active_units=int((kl_dim > 0.01).sum().item()))
 
 
+def train_sae(tr, va, z_dim, lam, cond_mode, steps, device, seed=0, hidden=256, layers=3, bs=256, lr=1e-3, chunk=1):
+    """loss = ||a - dec(h, c)||^2 + lam * ||h||_1, h = ReLU(enc(a, c)). The decoder's input weights for h are kept at unit
+    column norm (standard SAE trick), so the L1 term cannot be undone by shrinking h and rescaling the decoder."""
+    torch.manual_seed(seed)
+    A, C = (torch.as_tensor(x, device=device) for x in (tr["a"], tr["cond"]))
+    Av, Cv = (torch.as_tensor(x, device=device) for x in (va["a"], va["cond"]))
+    m = SAE(A.shape[1], C.shape[1], z_dim, hidden, layers).to(device)
+    m.set_cond_stats(C)
+    opt = torch.optim.AdamW(m.parameters(), lr=lr, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
+    W = m.dec[0].weight  # (hidden, z_dim + cond_dim); first z_dim columns read h
+
+    def renorm():
+        with torch.no_grad():
+            W[:, :z_dim] /= W[:, :z_dim].norm(dim=0, keepdim=True).clamp_min(1e-8)
+
+    renorm()
+    best, best_state = 1e9, None
+    for it in range(steps):
+        idx = torch.randint(0, len(A), (bs,), device=device)
+        rec, h = m(A[idx], C[idx])
+        loss = ((rec - A[idx]) ** 2).sum(-1).mean() + lam * h.sum(-1).mean()
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        sched.step()
+        renorm()
+        if it % 250 == 0 or it == steps - 1:
+            with torch.no_grad():
+                m.eval()
+                rec, h = m(Av, Cv)
+                vl = ((rec - Av) ** 2).sum(-1).mean() + lam * h.sum(-1).mean()
+                m.train()
+            if vl.item() < best:
+                best, best_state = vl.item(), {k: v.clone() for k, v in m.state_dict().items()}
+    m.load_state_dict(best_state)
+    m.eval()
+    with torch.no_grad():  # whiten codes with training-set statistics (PPO explores z ~ N(0, I))
+        h = m.code(A, C)
+        m.z_mean.copy_(h.mean(0))
+        m.z_std.copy_(h.std(0).clamp_min(1e-3))
+        hv = m.code(Av, Cv)
+        frac_zero = (hv <= 0).float().mean().item()
+        alive = int(((hv > 0).float().mean(0) > 0.01).sum().item())
+    return VAERep(m, cond_mode, chunk), dict(frac_zero=frac_zero, active_units=alive)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--task", required=True)
@@ -102,6 +149,7 @@ def main():
     p.add_argument("--linear", action="store_true", help="also fit PCA/DCT")
     p.add_argument("--device", default="cuda")
     p.add_argument("--chunk", type=int, default=1, help="actions decoded per z (VAE only)")
+    p.add_argument("--model", default="vae", choices=["vae", "sae"], help="sae: --betas are the L1 sparsity weights")
     p.add_argument("--hidden", type=int, default=256, help="VAE encoder/decoder MLP width")
     p.add_argument("--layers", type=int, default=3, help="VAE encoder/decoder hidden layers")
     a = p.parse_args()
@@ -124,16 +172,17 @@ def main():
         d = {k: chunkify(v, a.chunk) for k, v in d.items()}
         for k, beta in itertools.product(dims, [float(b) for b in a.betas.split(",")]):
             t0 = time.time()
-            rep, extra = train_vae(d["train"], d["val"], k, beta, cond, a.steps, a.device, hidden=a.hidden, layers=a.layers,
-                                   chunk=a.chunk)
+            fit = train_sae if a.model == "sae" else train_vae
+            rep, extra = fit(d["train"], d["val"], k, beta, cond, a.steps, a.device, hidden=a.hidden, layers=a.layers,
+                             chunk=a.chunk)
             m = evaluate(rep, d["val"]["a"], d["val"]["cond"], device=a.device)
             rep = rep.cpu()
-            save_rep(rep, f"{a.out}/vae_{cond}_z{k}_b{beta:g}{sfx}.pt", **m, **extra)
-            rows.append(dict(kind="vae", cond=cond, dim=k, beta=beta, chunk=a.chunk, hidden=a.hidden, layers=a.layers, **m,
+            save_rep(rep, f"{a.out}/{a.model}_{cond}_z{k}_b{beta:g}{sfx}.pt", **m, **extra)
+            rows.append(dict(kind=a.model, cond=cond, dim=k, beta=beta, chunk=a.chunk, hidden=a.hidden, layers=a.layers, **m,
                              **extra, secs=time.time() - t0))
             print(rows[-1], flush=True)
     tag = "linear_" if a.linear and not a.conds else ""
-    with open(f"{a.out}/metrics_{tag}{a.conds.replace(',', '-') or 'linear'}{sfx}.json", "w") as f:
+    with open(f"{a.out}/metrics_{tag}{a.conds.replace(',', '-') or 'linear'}{sfx}{'_sae' if a.model == 'sae' else ''}.json", "w") as f:
         json.dump(rows, f, indent=1)
 
 

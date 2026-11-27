@@ -5,7 +5,7 @@
      latent size {2,4,8,16} (cond std, beta 1e-3); beta {1e-4,1e-3,1e-2,0.1} (z8, cond std);
      decoder conditioning {none, hand, std, priv} at z {4, 8, 16} (beta 1e-3)
      -> runs_gpu/week3_vae/relocate/vae<z><cond>_b<beta>/std/s<seed>
-  C) action-chunk VAEs (H 4/8) and D) VAE MLP width/depth, both at sigma 1.0
+  C) action-chunk VAEs (H 4/8), D) VAE MLP width/depth, E) sparse autoencoder z8 std (L1 0/1e-4/1e-3/1e-2), all at sigma 1.0
 Earlier runs whose saved args match exactly (and that started after the last code change) are symlinked
 instead of re-run; everything else goes into scripts/jobs_gpu_week3.txt.
   python scripts/make_week3_jobs.py
@@ -54,6 +54,11 @@ for tag in ["w128", "w512", "w1024", "L2", "L5"]:
     for s in SEEDS:
         jobs.append((f"runs_gpu/week3_arch/relocate/vae8std_{tag}/std/s{s}", f"reps/relocate/vae_std_z8_b0.001_{tag}.pt", 0.0,
                      False, s, ""))
+# E) sparse autoencoder (z=8, decoder sees std obs, same MLPs as the VAE; L1 weight lam replaces the KL weight; 0 = plain AE)
+for lam in ["0", "0.0001", "0.001", "0.01"]:
+    for s in SEEDS:
+        jobs.append((f"runs_gpu/week3_sae/relocate/sae8std_b{lam}/std/s{s}", f"reps/relocate/sae_std_z8_b{lam}.pt", 0.0, False, s,
+                     ""))
 jobs = [j if len(j) == 6 else j + ("",) for j in jobs]
 
 

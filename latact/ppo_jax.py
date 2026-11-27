@@ -39,8 +39,10 @@ def jax_decoder(rep_path, act_dim):
     mods = list(v.dec)
     cm, cs = sd["c_mean"], sd["c_std"]
 
+    zm, zs = sd.get("z_mean", 0.0), sd.get("z_std", 1.0)  # SAE: undo code whitening (identity for VAEs)
+
     def decode(z, c):
-        x = jnp.concatenate([z, jnp.clip((c - cm) / cs, -10, 10)], -1)
+        x = jnp.concatenate([z * zs + zm, jnp.clip((c - cm) / cs, -10, 10)], -1)
         for i, mod in enumerate(mods):
             name = type(mod).__name__
             if name == "Linear":

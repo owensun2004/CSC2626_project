@@ -57,6 +57,31 @@ class CVAE(nn.Module):
         return self.decode(z, c), mu, logvar
 
 
+class SAE(CVAE):
+    """Sparse autoencoder with the same MLPs as CVAE: h = ReLU(enc(a, c)) (8-D, pushed to sparsity by an L1 penalty),
+    a = tanh(dec(h, c)). No KL / sampling. For PPO the code is whitened after training: z = (h - z_mean) / z_std, so
+    unit-Gaussian exploration covers the demo codes like the other reps; decode() undoes the whitening."""
+
+    def __init__(self, act_dim, cond_dim, z_dim, hidden=256, layers=3):
+        super().__init__(act_dim, cond_dim, z_dim, hidden, layers)
+        self.enc = mlp(act_dim + cond_dim, z_dim, hidden, layers)
+        self.register_buffer("z_mean", torch.zeros(z_dim))
+        self.register_buffer("z_std", torch.ones(z_dim))
+
+    def code(self, a, c):  # raw sparse code h >= 0
+        return torch.relu(self.enc(torch.cat([a, self.nc(c)], -1)))
+
+    def encode(self, a, c):
+        return (self.code(a, c) - self.z_mean) / self.z_std, None
+
+    def decode(self, z, c):
+        return torch.tanh(self.dec(torch.cat([z * self.z_std + self.z_mean, self.nc(c)], -1)))
+
+    def forward(self, a, c):
+        h = self.code(a, c)
+        return torch.tanh(self.dec(torch.cat([h, self.nc(c)], -1))), h
+
+
 class IdentityRep(nn.Module):
     kind, cond_mode, chunk = "full", "none", 1
 
@@ -129,7 +154,7 @@ def fit_dct(A, k):
 def save_rep(rep, path, **meta):
     if isinstance(rep, VAERep):
         v = rep.vae
-        payload = dict(kind="vae", cond_mode=rep.cond_mode, chunk=rep.chunk, state=v.state_dict(),
+        payload = dict(kind="sae" if isinstance(v, SAE) else "vae", cond_mode=rep.cond_mode, chunk=rep.chunk, state=v.state_dict(),
                        args=dict(act_dim=v.act_dim, cond_dim=v.cond_dim, z_dim=v.z_dim,
                                  hidden=v.enc[0].out_features, layers=sum(isinstance(m, nn.Linear) for m in v.enc) - 1))
     elif isinstance(rep, LinearRep):
@@ -144,8 +169,8 @@ def load_rep(path, act_dim=None):
     if path in (None, "", "full"):
         return IdentityRep(act_dim)
     p = torch.load(path, map_location="cpu", weights_only=False)
-    if p["kind"] == "vae":
-        v = CVAE(**p["args"])
+    if p["kind"] in ("vae", "sae"):
+        v = (SAE if p["kind"] == "sae" else CVAE)(**p["args"])
         v.load_state_dict(p["state"])
         rep = VAERep(v, p["cond_mode"], p.get("chunk", 1))
     elif p["kind"] in ("pca", "dct"):
