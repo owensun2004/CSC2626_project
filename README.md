@@ -15,6 +15,11 @@ for t in relocate pen; do python -m latact.demos --task $t --src raw_d4rl/$t-hum
 Envs: `AdroitHandRelocate-v1`, `AdroitHandPen-v1` (dense reward, 200-step episodes).
 Success = goal achieved for >25 (relocate) / >20 (pen) steps in an episode (DAPG criterion); we also log any-step and final-step success.
 
+## Checkpoints (Hugging Face)
+All finished PPO checkpoints (`best.pkl` + `train.csv`, `cpu_eval.json`, `args.json`), every decoder in `reps/` and the
+processed demos in `data/` are on https://huggingface.co/theOman/CSC2626_Project (same paths as here). From the repo root:
+`hf download theOman/CSC2626_Project --local-dir .`
+
 ## State variants (`latact/envs.py`)
 | name | contents | dim (reloc / pen) |
 |---|---|---|
