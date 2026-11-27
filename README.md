@@ -17,8 +17,9 @@ Success = goal achieved for >25 (relocate) / >20 (pen) steps in an episode (DAPG
 
 ## Checkpoints (Hugging Face)
 All finished PPO checkpoints (`best.pkl` + `train.csv`, `cpu_eval.json`, `args.json`), every decoder in `reps/` and the
-processed demos in `data/` are on https://huggingface.co/theOman/CSC2626_Project (same paths as here). From the repo root:
-`hf download theOman/CSC2626_Project --local-dir .`
+processed demos in `data/` are on https://huggingface.co/theOman/CSC2626_Project under `Owen_checkpoints/` (same paths as
+here below that folder). From the repo root:
+`hf download theOman/CSC2626_Project --include "Owen_checkpoints/*" --local-dir hf_ckpt && cp -r hf_ckpt/Owen_checkpoints/. . && rm -rf hf_ckpt`
 
 ## State variants (`latact/envs.py`)
 | name | contents | dim (reloc / pen) |
