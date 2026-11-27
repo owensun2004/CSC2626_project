@@ -100,7 +100,7 @@ GPU→CPU transfer of all week-2 policies: success corr 0.995, mean |Δ| 2.4%.
   the latent-space gain is not just a policy-like decoder.
 Results page builder: `scripts/build_page.py` (videos + rollout anatomy per policy from `scripts/render_all.py`).
 
-## Week 3: fair exploration-noise comparison + VAE variants (relocate, std obs, 50M steps, 3 seeds, CPU eval)
+## Week 3: fair exploration-noise comparison + VAE variants, chunks, MLP size, sparse AE (relocate, std obs, 50M steps, 3 seeds, CPU eval)
 Jobs: `scripts/make_week3_jobs.py` (reuses matching earlier runs via symlinks), plots: `python -m latact.plots_week3`.
 σ = initial std of PPO's Gaussian over the policy output (exploration noise), learned afterwards.
 
@@ -116,5 +116,8 @@ Jobs: `scripts/make_week3_jobs.py` (reuses matching earlier runs via symlinks), 
 - Each action space needs its own σ (joints: small, latents: large). At its best σ, full joints match VAE-8 on final success.
 - VAE variants at σ=1 (`media/w3_vae_variants.png`): z=2/4 fail (5–9%), z=8 88%, z=16 94%; β 1e-4/1e-3 ≈ 90%, 1e-2 29%, 0.1 3%;
   decoder input: none z16 **100%**, std z16 94%, hand 3–42%, priv 0–10%. Held-out R² (0.88–0.98) does not predict RL success.
-- Queued (week 3c): action-chunk VAEs (one z → next 4/8 actions; `train_reps --chunk`, PPO decides every H steps) and
-  VAE MLP width/depth (`--hidden`, `--layers`).
+- Action chunks (`media/w3_chunk_arch_sae.png`; `train_reps --chunk H`, PPO decides every H steps, `--unroll 32//H`):
+  every z8/z16 × none/std VAE reaches 99–100% at H=4 and H=8 (H=1: 70–100%); z8-none H=4 hits ~97% by 10M steps vs ~80% at 50M for H=1.
+- VAE MLP size (z8, std, one VAE per size): width 128 86%, 256 (default) 88%, 512 42%, 1024 35%; depth 2 31%, 3 88%, 5 59%.
+- Sparse autoencoder (`train_reps --model sae`, z8, decoder sees std obs, L1 λ): λ 0 49%, 1e-4 23%, 1e-3 42%, 1e-2 5%
+  (78% zero codes) — all well below VAE-8 (88%) despite similar held-out R² (0.91–0.94).
