@@ -1,0 +1,91 @@
+{
+ "A_geometry_err": {
+  "median": 1.6431236538050342e-08,
+  "p99": 1.1668272935833061e-07,
+  "max": 1.5899306060607188e-07
+ },
+ "A_state_load_feature_err": {
+  "hand": {
+   "median": 0.0,
+   "p99": 0.0,
+   "max": 0.0
+  },
+  "proprio": {
+   "median": 0.0,
+   "p99": 0.0,
+   "max": 0.0
+  },
+  "std": {
+   "median": 0.0,
+   "p99": 1.0244548320770264e-07,
+   "max": 1.6763806343078613e-07
+  },
+  "priv_approx": {
+   "median": 0.0,
+   "p99": 8.071959200606216e-06,
+   "max": 1.6763806343078613e-05
+  },
+  "priv": {
+   "median": 0.0,
+   "p99": 6.67572021484375e-06,
+   "max": 0.7215070724487305
+  }
+ },
+ "B_one_step": {
+  "std_obs_err": {
+   "median": 1.4901161193847656e-08,
+   "p99": 0.00030964016332291067,
+   "max": 0.0076649002730846405
+  },
+  "reward_err": {
+   "median": 3.085295616211958e-08,
+   "p99": 3.397604146428539e-05,
+   "max": 5.44852956032571e-05
+  },
+  "success_agree": 1.0,
+  "cpu_reward_scale": 5.2878122291670175,
+  "touch_after_step_err": {
+   "median": 0.0,
+   "p99": 0.00610687854647977,
+   "max": 0.8482694081978006
+  },
+  "touch_after_step_active_agree": 0.9992559523809523,
+  "touch_scale": 0.8437147136561207
+ },
+ "C_open_loop_replay": {
+  "cpu_success": 0.24,
+  "gpu_success": 0.24,
+  "cpu_return": 795.949427138217,
+  "gpu_return": 796.0730590820312,
+  "per_episode_return_corr": 0.9999463564916081
+ },
+ "D_random_rollouts": {
+  "cpu_return_mean": -56.537952109514556,
+  "gpu_return_mean": -56.41171646118164,
+  "cpu_return_std": 0.5852392495270871,
+  "gpu_return_std": 0.4612210988998413
+ },
+ "checks": {
+  "collision_geometry": true,
+  "loaded_standard_obs": true,
+  "one_step_obs": true,
+  "one_step_reward": true,
+  "one_step_success": true,
+  "demo_replay_success": true
+ },
+ "checks_passed": true,
+ "source_hashes": {
+  "envs.py": "dce4c06202cce1009a1d85fc6c38c776a86253b16ade84f245f51c2a7de6cefa",
+  "mjx_env.py": "b25c5b9d296c6ace6f4d8909a55609f79bd311dd3be5a2da138d8244a03e4b14",
+  "demos.py": "ebcd2f06fcba6ad3b1d61996037a07c0e396bda1f1005516ab3acf67f0f0d39b"
+ },
+ "task": "door",
+ "validation_args": {
+  "task": "door",
+  "n": 128,
+  "n_episodes": 25,
+  "rollouts": 8,
+  "strict": true,
+  "out": "runs_gpu/extension_v1/validation/door.json"
+ }
+}

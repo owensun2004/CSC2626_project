@@ -1,0 +1,98 @@
+{
+ "A_geometry_err": {
+  "median": 6.3804654476529166e-09,
+  "p99": 7.85825143533037e-08,
+  "max": 1.0615790013712711e-07
+ },
+ "A_geometry_rotation_err": {
+  "median": 3.476542420610684e-08,
+  "p99": 2.378335020236653e-07,
+  "max": 4.15921401319963e-07
+ },
+ "A_state_load_feature_err": {
+  "hand": {
+   "median": 0.0,
+   "p99": 0.0,
+   "max": 0.0
+  },
+  "proprio": {
+   "median": 0.0,
+   "p99": 5.960464477539063e-08,
+   "max": 5.960464477539063e-08
+  },
+  "std": {
+   "median": 0.0,
+   "p99": 1.7881393432617188e-07,
+   "max": 3.5762786865234375e-07
+  },
+  "priv_approx": {
+   "median": 0.0,
+   "p99": 1.4901161193847656e-05,
+   "max": 3.5762786865234375e-05
+  },
+  "priv": {
+   "median": 0.0,
+   "p99": 0.00016733407392166555,
+   "max": 0.029581546783447266
+  }
+ },
+ "B_one_step": {
+  "std_obs_err": {
+   "median": 1.1920928955078125e-07,
+   "p99": 0.0013515105238184333,
+   "max": 0.010309398174285889
+  },
+  "reward_err": {
+   "median": 8.456052948135895e-07,
+   "p99": 1.0253410882674635e-05,
+   "max": 2.0699484270081392e-05
+  },
+  "success_agree": 1.0,
+  "cpu_reward_scale": 28.537394957587818,
+  "touch_after_step_err": {
+   "median": 0.0,
+   "p99": 0.002110138424832856,
+   "max": 2.528682231903076
+  },
+  "touch_after_step_active_agree": 0.9996279761904762,
+  "touch_scale": 0.49942386114411963
+ },
+ "C_open_loop_replay": {
+  "cpu_success": 0.8,
+  "gpu_success": 0.8,
+  "cpu_return": 7878.754776831305,
+  "gpu_return": 7990.1630859375,
+  "per_episode_return_corr": 0.988376408807759
+ },
+ "D_random_rollouts": {
+  "cpu_return_mean": -623.4596019828894,
+  "gpu_return_mean": -669.816650390625,
+  "cpu_return_std": 261.68005769224897,
+  "gpu_return_std": 82.49201202392578
+ },
+ "E_target_pen_contact_frac_in_demos": 0.0,
+ "checks": {
+  "collision_geometry": true,
+  "loaded_standard_obs": true,
+  "one_step_obs": true,
+  "one_step_reward": true,
+  "one_step_success": true,
+  "demo_replay_success": true
+ },
+ "checks_passed": true,
+ "source_hashes": {
+  "envs.py": "dce4c06202cce1009a1d85fc6c38c776a86253b16ade84f245f51c2a7de6cefa",
+  "mjx_env.py": "8c9506cf3f506b00113912c5082010cab1a5d1f4e10006da07ce4d026c5a1f53",
+  "demos.py": "ebcd2f06fcba6ad3b1d61996037a07c0e396bda1f1005516ab3acf67f0f0d39b"
+ },
+ "task": "pen",
+ "validation_args": {
+  "task": "pen",
+  "src": null,
+  "n": 128,
+  "n_episodes": 25,
+  "rollouts": 8,
+  "strict": true,
+  "out": "runs_gpu/transfer_pen_v1/validation/pen.json"
+ }
+}

@@ -1,0 +1,2 @@
+python -m latact.train_reps --task door --demos data/door_human.npz --out reps/door/extension_v1 --dims 8 --linear --conds none,hand,std,priv --betas 0.001 --steps 20000 --device cpu --seed 0 --val_episodes 5 --split_seed 0 --threads 1
+python -m latact.train_reps --task hammer --demos data/hammer_human.npz --out reps/hammer/extension_v1 --dims 8 --linear --conds none,hand,std,priv --betas 0.001 --steps 20000 --device cpu --seed 0 --val_episodes 5 --split_seed 0 --threads 1
