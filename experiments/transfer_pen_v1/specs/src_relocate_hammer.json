@@ -1,0 +1,174 @@
+{
+  "label": "src_relocate_hammer",
+  "target": "pen",
+  "sources": [
+    "relocate",
+    "hammer"
+  ],
+  "target_trained_control": false,
+  "dataset": "data/transfer_pen_v1/src_relocate_hammer.npz",
+  "dataset_sha256": "e459806d42b7084c0b79dbd7a63cb7350afb8d5156604c4531b9b43c16a70782",
+  "out": "reps/transfer_pen_v1/src_relocate_hammer",
+  "source_demo_sha256": {
+    "relocate": "4a56a16599b325b877a4cd01937674c91d15a79f320a6d946dcd337b9160baa1",
+    "hammer": "6794ced76c99e529a3de0abde657aecf44da201f7a3a9184ab3a82b64d0b8cef"
+  },
+  "train": {
+    "relocate": {
+      "available_episodes": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24
+      ],
+      "selected_episodes": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24
+      ],
+      "examples": 2000
+    },
+    "hammer": {
+      "available_episodes": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24
+      ],
+      "selected_episodes": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24
+      ],
+      "examples": 2000
+    }
+  },
+  "validation": {
+    "relocate": {
+      "available_episodes": [
+        0,
+        3,
+        12,
+        15,
+        21
+      ],
+      "selected_episodes": [
+        0,
+        3,
+        12,
+        15,
+        21
+      ],
+      "examples": 500
+    },
+    "hammer": {
+      "available_episodes": [
+        0,
+        3,
+        12,
+        15,
+        21
+      ],
+      "selected_episodes": [
+        0,
+        3,
+        12,
+        15,
+        21
+      ],
+      "examples": 500
+    }
+  },
+  "canonical_actuators": [
+    "A_WRJ1",
+    "A_WRJ0",
+    "A_FFJ3",
+    "A_FFJ2",
+    "A_FFJ1",
+    "A_FFJ0",
+    "A_MFJ3",
+    "A_MFJ2",
+    "A_MFJ1",
+    "A_MFJ0",
+    "A_RFJ3",
+    "A_RFJ2",
+    "A_RFJ1",
+    "A_RFJ0",
+    "A_LFJ4",
+    "A_LFJ3",
+    "A_LFJ2",
+    "A_LFJ1",
+    "A_LFJ0",
+    "A_THJ4",
+    "A_THJ3",
+    "A_THJ2",
+    "A_THJ1",
+    "A_THJ0"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "task": "door",
+  "demos": "data/door_human.npz",
+  "out": "reps/door/extension_v1",
+  "dims": "8",
+  "conds": "none,hand,std,priv",
+  "betas": "0.001",
+  "steps": 20000,
+  "linear": true,
+  "device": "cpu",
+  "seed": 0,
+  "split_seed": 0,
+  "val_episodes": 5,
+  "threads": 1
+}

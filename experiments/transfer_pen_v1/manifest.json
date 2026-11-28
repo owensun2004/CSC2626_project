@@ -1,0 +1,39 @@
+{
+  "group": "transfer_pen_v1",
+  "target": "pen",
+  "transfer_conditions": 7,
+  "representation_models": 8,
+  "ppo_runs": 27,
+  "specs": {
+    "src_relocate": "experiments/transfer_pen_v1/specs/src_relocate.json",
+    "src_door": "experiments/transfer_pen_v1/specs/src_door.json",
+    "src_hammer": "experiments/transfer_pen_v1/specs/src_hammer.json",
+    "src_relocate_door": "experiments/transfer_pen_v1/specs/src_relocate_door.json",
+    "src_relocate_hammer": "experiments/transfer_pen_v1/specs/src_relocate_hammer.json",
+    "src_door_hammer": "experiments/transfer_pen_v1/specs/src_door_hammer.json",
+    "src_relocate_door_hammer": "experiments/transfer_pen_v1/specs/src_relocate_door_hammer.json",
+    "target_pen": "experiments/transfer_pen_v1/specs/target_pen.json"
+  },
+  "target_test": "data/transfer_pen_v1/target_test.npz",
+  "target_test_sha256": "dd4ffee1ecee1a4ec140a041434e269b9292c10eef15e0dca7d74e3ef7c73835",
+  "original_demo_sha256": {
+    "relocate": "4a56a16599b325b877a4cd01937674c91d15a79f320a6d946dcd337b9160baa1",
+    "pen": "f641707bb8e6b17125094a31e58635c58e4e597d2e079990f67e3bea1901b45a",
+    "door": "5cde41ce8cbb6575491b8e843256f7fe3257787318c7206dc0b879e49c6a462a",
+    "hammer": "6794ced76c99e529a3de0abde657aecf44da201f7a3a9184ab3a82b64d0b8cef"
+  },
+  "representation_seed": 0,
+  "rl_seeds": [
+    0,
+    1,
+    2
+  ],
+  "controls": [
+    "target_pen",
+    "full"
+  ],
+  "target_demos_used_by_transferred_vaes": false,
+  "policy_bc": false,
+  "fixed_total_train_examples": 4000,
+  "fixed_vae_updates": 20000
+}

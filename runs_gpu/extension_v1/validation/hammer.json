@@ -1,0 +1,91 @@
+{
+ "A_geometry_err": {
+  "median": 1.2874603272372553e-08,
+  "p99": 1.071322884846351e-07,
+  "max": 1.8380520989957905e-07
+ },
+ "A_state_load_feature_err": {
+  "hand": {
+   "median": 0.0,
+   "p99": 0.0,
+   "max": 0.0
+  },
+  "proprio": {
+   "median": 0.0,
+   "p99": 0.0,
+   "max": 0.0
+  },
+  "std": {
+   "median": 0.0,
+   "p99": 1.1920928955078125e-07,
+   "max": 2.384185791015625e-07
+  },
+  "priv_approx": {
+   "median": 0.0,
+   "p99": 6.232410669326782e-06,
+   "max": 2.384185791015625e-05
+  },
+  "priv": {
+   "median": 0.0,
+   "p99": 6.630718871747376e-06,
+   "max": 0.5968523025512695
+  }
+ },
+ "B_one_step": {
+  "std_obs_err": {
+   "median": 1.0728836059570312e-06,
+   "p99": 0.006471491418778896,
+   "max": 0.05789918825030327
+  },
+  "reward_err": {
+   "median": 9.134938391053282e-06,
+   "p99": 0.00014444813241829119,
+   "max": 0.00029216103027218665
+  },
+  "success_agree": 1.0,
+  "cpu_reward_scale": 16.852262567045575,
+  "touch_after_step_err": {
+   "median": 0.0,
+   "p99": 0.00996522247657074,
+   "max": 0.6221146985402846
+  },
+  "touch_after_step_active_agree": 1.0,
+  "touch_scale": 1.0013102502767113
+ },
+ "C_open_loop_replay": {
+  "cpu_success": 0.32,
+  "gpu_success": 0.32,
+  "cpu_return": 6747.863997484253,
+  "gpu_return": 6649.71240234375,
+  "per_episode_return_corr": 0.9948578275394285
+ },
+ "D_random_rollouts": {
+  "cpu_return_mean": -277.09431649076396,
+  "gpu_return_mean": -277.09259033203125,
+  "cpu_return_std": 6.217451760975992,
+  "gpu_return_std": 6.220437526702881
+ },
+ "checks": {
+  "collision_geometry": true,
+  "loaded_standard_obs": true,
+  "one_step_obs": true,
+  "one_step_reward": true,
+  "one_step_success": true,
+  "demo_replay_success": true
+ },
+ "checks_passed": true,
+ "source_hashes": {
+  "envs.py": "dce4c06202cce1009a1d85fc6c38c776a86253b16ade84f245f51c2a7de6cefa",
+  "mjx_env.py": "b25c5b9d296c6ace6f4d8909a55609f79bd311dd3be5a2da138d8244a03e4b14",
+  "demos.py": "ebcd2f06fcba6ad3b1d61996037a07c0e396bda1f1005516ab3acf67f0f0d39b"
+ },
+ "task": "hammer",
+ "validation_args": {
+  "task": "hammer",
+  "n": 128,
+  "n_episodes": 25,
+  "rollouts": 8,
+  "strict": true,
+  "out": "runs_gpu/extension_v1/validation/hammer.json"
+ }
+}

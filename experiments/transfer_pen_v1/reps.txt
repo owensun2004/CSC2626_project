@@ -1,0 +1,8 @@
+python -m latact.transfer train --plan experiments/transfer_pen_v1 --label src_relocate --out reps/transfer_pen_v1/src_relocate
+python -m latact.transfer train --plan experiments/transfer_pen_v1 --label src_door --out reps/transfer_pen_v1/src_door
+python -m latact.transfer train --plan experiments/transfer_pen_v1 --label src_hammer --out reps/transfer_pen_v1/src_hammer
+python -m latact.transfer train --plan experiments/transfer_pen_v1 --label src_relocate_door --out reps/transfer_pen_v1/src_relocate_door
+python -m latact.transfer train --plan experiments/transfer_pen_v1 --label src_relocate_hammer --out reps/transfer_pen_v1/src_relocate_hammer
+python -m latact.transfer train --plan experiments/transfer_pen_v1 --label src_door_hammer --out reps/transfer_pen_v1/src_door_hammer
+python -m latact.transfer train --plan experiments/transfer_pen_v1 --label src_relocate_door_hammer --out reps/transfer_pen_v1/src_relocate_door_hammer
+python -m latact.transfer train --plan experiments/transfer_pen_v1 --label target_pen --out reps/transfer_pen_v1/target_pen
