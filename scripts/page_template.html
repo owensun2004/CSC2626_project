@@ -106,11 +106,12 @@ tr.used td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
   <section id="w3-sec">
     <h2>Week 3: a fair noise comparison, and which VAE works</h2>
-    <p class="lede">Relocate, std obs, 3 seeds each. Earlier results compared action spaces at one fixed exploration noise σ. Here every action space gets every σ, then VAE latent size, KL weight β, decoder input, action chunks, MLP size and a sparse autoencoder are varied at σ 1.0.</p>
+    <p class="lede">Relocate, std obs, 3 seeds each. Earlier results compared action spaces at one fixed exploration noise σ. Here every action space gets every σ, then VAE latent size, KL weight β, decoder input, action chunks, MLP size, a sparse autoencoder and a VQ-VAE are varied at σ 1.0, plus an action-repeat control.</p>
     <div class="findings" id="w3-findings"></div>
     <figure class="plot" style="margin:0"><img src="plots/w3_sigma_sweep.png" alt="Success vs exploration noise for full, PCA-8 and VAE-8, with and without BC"><p>Each action space has its own best σ. Lines = mean of 3 seeds, dots = seeds.</p></figure>
     <figure class="plot" style="margin:0"><img src="plots/w3_vae_variants.png" alt="VAE variants: latent size, beta, decoder input"><p>Top: RL success with PPO at σ 1.0. Bottom: how well the decoder rebuilds held-out demo actions (R²). Good reconstruction does not predict good RL.</p></figure>
     <figure class="plot" style="margin:0"><img src="plots/w3_chunk_arch_sae.png" alt="Action chunks, VAE MLP size, sparse autoencoder"><p>(a, b) Decoding several actions per z helps every VAE and speeds learning ~4×. (c) MLP size of the VAE. (d) Sparse autoencoder vs the VAE.</p></figure>
+    <figure class="plot" style="margin:0" id="w3-rvq"><img src="plots/w3_repeat_vq.png" alt="Action repeat control and VQ-VAE" onerror="this.closest('figure').hidden=true"><p>(a) Is the chunk gain just deciding less often? Simple action repeat vs chunked VAE. (b) VQ-VAE: discrete codes vs continuous z through the same decoder.</p></figure>
     <figure class="plot" style="margin:0"><img src="plots/w3_sigma_curves.png" alt="Learning curves per sigma"><p>Learning curves per σ (darker = more noise). Band = min to max over seeds.</p></figure>
     <div class="controls"><div class="seg" id="w3-seg"></div></div>
     <div class="gallery" id="w3-gallery"></div>
@@ -373,6 +374,11 @@ function w3info(c) {
   if (m) return { kind: "arch", z: 8, cond: "std", sig: "1.0", arch: m[1] === "w" ? `width ${m[2]}, 3 layers` : `width 256, ${m[2]} layers`, label: `VAE-8 · sees std obs · MLP ${m[1] === "w" ? "width " + m[2] : m[2] + " layers"}`, base: "vae8std", ord: m[1] === "w" ? +m[2] : 10000 + +m[2] };
   m = c.rep.match(/^sae8std_b([\d.]+)$/);
   if (m) return { kind: "sae", z: 8, cond: "std", lam: m[1], sig: "1.0", label: `Sparse AE-8 · sees std obs · L1 λ ${m[1] === "0" ? "0 (plain AE)" : (+m[1]).toExponential(0)}`, base: "sae8std" };
+  m = c.rep.match(/^(full|pca8|vae8std|vae8none)_R(\d+)$/);
+  if (m) { const L = { full: ["Full joints", 0, "0.2"], pca8: ["PCA-8", 8, "1.6"], vae8std: ["VAE-8 · sees std obs", 8, "1.0"], vae8none: ["VAE-8 · sees nothing", 8, "1.0"] }[m[1]];
+    return { kind: "repeat", base: m[1], R: +m[2], z: L[1], sig: L[2], cond: m[1].startsWith("vae") ? m[1].slice(4) : null, label: `${L[0]} · each action repeated ${m[2]}×`, ord: ["full", "pca8", "vae8std", "vae8none"].indexOf(m[1]) }; }
+  m = c.rep.match(/^vq8std_K(\d+)(cont)?$/);
+  if (m) return { kind: "vq", z: 8, cond: "std", K: +m[1], snap: !m[2], sig: "1.0", label: `VQ-VAE-8 · sees std obs · ${m[1]} codes · ${m[2] ? "continuous z" : "z snapped to nearest code"}`, base: "vq8std", ord: +m[1] + (m[2] ? 0.5 : 0) };
   m = c.rep.match(/^vae(\d+)(none|hand|std|priv)_b([\d.]+)$/);
   return { kind: "vae", z: +m[1], cond: m[2], beta: m[3], sig: "1.0", label: `VAE-${m[1]} · ${W3C[m[2]]} · β ${(+m[3]).toExponential(0).replace("e-", "e-")}`, base: "vae" + m[1] + m[2] };
 }
@@ -397,6 +403,12 @@ const bestOf = (pred) => W3.filter((c) => pred(w3info(c))).reduce((a, c) => (!a 
     W3F.push(["3×256 best", "VAE MLP size: the default (88%) beats every other width or depth (31–86%). One VAE per size, so VAE-training luck is mixed in."]);
   const sae = W3.filter((c) => w3info(c).kind === "sae");
   if (sae.length) { const b = sae.reduce((a, c) => (mean(c.succ) > mean(a.succ) ? c : a)); W3F.push([`${t(b)}`, `Best sparse autoencoder (${w3info(b).label.split("· ").pop()}) vs VAE-8 at 88%, same z and decoder input.`]); }
+  const rp = W3.filter((c) => w3info(c).kind === "repeat");
+  if (rp.length) W3F.push([rp.sort((a, b) => w3info(a).ord - w3info(b).ord).map((c) => `${pct(mean(c.succ))}%`).join(" · "),
+    `Same action repeated 4× (full joints · PCA-8 · VAE-8 std · VAE-8 none). One action per step: ${pct(w3m("full_sig0.2"))} · ${pct(w3m("pca8_sig1.6"))} · ${pct(w3m("vae8std_b0.001"))} · ${pct(w3m("vae8none_b0.001"))}%. VAE chunks: ${pct(ch("vae8std_H4"))} · ${pct(ch("vae8none_H4"))}%. Deciding less often explains most of the chunk gain.`]);
+  const vq = W3.filter((c) => w3info(c).kind === "vq");
+  if (vq.length) W3F.push([vq.sort((a, b) => w3info(b).ord - w3info(a).ord).map((c) => `${pct(mean(c.succ))}%`).join(" · "),
+    `VQ-VAE-8 (${vq.map((c) => { const i = w3info(c); return `${i.K} codes ${i.snap ? "snapped" : "continuous z"}`; }).join(" · ")}) vs VAE-8 88%. A discrete latent breaks Gaussian exploration.`]);
   document.getElementById("w3-findings").innerHTML = W3F.map(([b, s]) => `<div class="finding"><b>${b}</b><span>${s}</span></div>`).join("");
 }
 let w3g = "sigma";
@@ -406,6 +418,8 @@ function w3card(c) {
   const chips = [`<span class="tag">σ ${i.sig}</span>`, `<span class="tag lat">${i.z ? `out: ${i.z}-D z` : "out: joints"}</span>`];
   if (i.bc) chips.push(`<span class="tag">BC init</span>`);
   if (i.H) chips.push(`<span class="tag">chunk ${i.H}</span>`);
+  if (i.R) chips.push(`<span class="tag">repeat ${i.R}×</span>`);
+  if (i.K) chips.push(`<span class="tag">${i.snap ? "discrete" : "continuous"}</span>`);
   return `<article class="card"><video data-src="${c.video}" muted loop playsinline preload="none"></video>
     <div class="meta"><div class="name">${i.label}</div><div class="chips">${chips.join("")}</div>
     <div class="score"><b style="color:${col(s)}">${pct(s)}%</b><div class="track"><u style="width:${100 * s}%; background:${col(s)}"></u>${dots}</div></div>
@@ -419,17 +433,19 @@ function w3render() {
     const i = w3info(c);
     const g = w3g === "sigma" ? (REP[i.base].label + (i.bc ? " + BC init" : "")) : w3g === "chunk" ? `z = ${i.z}, decoder ${W3C[i.cond]}` :
       w3g === "arch" ? "VAE MLP size (default: width 256, 3 layers = 88%)" : w3g === "sae" ? "Sparse autoencoder, L1 weight sweep" :
+      w3g === "repeat" ? "Each per-step action executed 4× (policy decides every 4 steps), at each action space's best σ" :
+      w3g === "vq" ? "VQ-VAE, z = 8, decoder sees std obs" :
       (i.cond === "std" && i.z === 8 ? "VAE-8 · sees std obs: β sweep" : `latent size z = ${i.z}`);
     (groups[g] = groups[g] || []).push(c);
   }
-  const key = (c) => { const i = w3info(c); return w3g === "sigma" ? +i.sig : w3g === "chunk" ? i.H : w3g === "arch" ? i.ord : w3g === "sae" ? +i.lam : ["none", "hand", "std", "priv"].indexOf(i.cond) * 10 + +i.beta; };
+  const key = (c) => { const i = w3info(c); return w3g === "sigma" ? +i.sig : w3g === "chunk" ? i.H : w3g === "arch" ? i.ord : w3g === "sae" ? +i.lam : w3g === "repeat" || w3g === "vq" ? i.ord : ["none", "hand", "std", "priv"].indexOf(i.cond) * 10 + +i.beta; };
   const g = document.getElementById("w3-gallery");
   g.querySelectorAll("video").forEach((v) => io.unobserve(v));
   g.innerHTML = Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }))
     .map(([n, l]) => `<div class="group-h">${n}</div>` + l.sort((a, b) => key(a) - key(b)).map(w3card).join("")).join("");
   g.querySelectorAll("video").forEach((v) => { v.src = v.dataset.src; io.observe(v); });
 }
-seg("w3-seg", [["sigma", "Noise sweep"], ["vae", "VAE variants"], ["chunk", "Action chunks"], ["arch", "VAE size"], ["sae", "Sparse AE"]].filter(([k]) => k === "sigma" || W3.some((c) => w3info(c).kind === k)), () => w3g, (v) => { w3g = v; });
+seg("w3-seg", [["sigma", "Noise sweep"], ["vae", "VAE variants"], ["chunk", "Action chunks"], ["arch", "VAE size"], ["sae", "Sparse AE"], ["repeat", "Action repeat"], ["vq", "VQ-VAE"]].filter(([k]) => k === "sigma" || W3.some((c) => w3info(c).kind === k)), () => w3g, (v) => { w3g = v; });
 document.getElementById("w3-seg").addEventListener("click", () => w3render());
 w3render();
 document.getElementById("w3-gallery").addEventListener("click", (e) => {
@@ -442,8 +458,8 @@ document.getElementById("w3-gallery").addEventListener("click", (e) => {
   const items = [
     ["Policy input", `std, ${o.r}-D: ${o.txt}`],
     ["Policy output", i.z ? `${i.z}-D latent z (Gaussian mean + learned σ)` : "30 joint targets (Gaussian mean + learned σ)"],
-    ["Decoder", i.base === "full" ? "none" : i.base === "pca8" ? "PCA-8 (linear), frozen" : i.kind === "sae" ? `sparse autoencoder, frozen; also sees: std obs; L1 λ ${i.lam}` :
-      `VAE, frozen; also sees: ${i.cond || "std"}${i.beta ? ", β " + i.beta : ""}${i.H ? `; each z → next ${i.H} actions (policy decides every ${i.H} steps)` : ""}${i.arch ? "; MLP " + i.arch : ""}`],
+    ["Decoder", (i.base === "full" ? "none" : i.base === "pca8" ? "PCA-8 (linear), frozen" : i.kind === "vq" ? `VQ-VAE (${i.K}-code codebook), frozen; also sees: std obs; ${i.snap ? "z snapped to the nearest code" : "z decoded as is (no snapping)"}` : i.kind === "sae" ? `sparse autoencoder, frozen; also sees: std obs; L1 λ ${i.lam}` :
+      `VAE, frozen; also sees: ${i.cond || "std"}${i.beta ? ", β " + i.beta : ""}${i.H ? `; each z → next ${i.H} actions (policy decides every ${i.H} steps)` : ""}${i.arch ? "; MLP " + i.arch : ""}`) + (i.R ? `; each action executed ${i.R}× (policy decides every ${i.R} steps)` : "")],
     ["Sent to simulator", "30 joint position targets in [−1, 1]"],
     ["Training", `PPO, 50M env steps, 4096 GPU envs${i.bc ? ", actor pre-trained by BC on 25 demos" : ""}, initial σ ${i.sig}`],
     ["CPU success per seed", c.succ.map(pct).join("%, ") + "%"],

@@ -39,10 +39,14 @@ def jax_decoder(rep_path, act_dim):
     mods = list(v.dec)
     cm, cs = sd["c_mean"], sd["c_std"]
 
-    zm, zs = sd.get("z_mean", 0.0), sd.get("z_std", 1.0)  # SAE: undo code whitening (identity for VAEs)
+    zm, zs = sd.get("z_mean", 0.0), sd.get("z_std", 1.0)  # SAE / VQ: undo code whitening (identity for VAEs)
+    cb = sd["codebook"] if getattr(v, "snap", False) else None  # VQ with snap: nearest codebook vector
 
     def decode(z, c):
-        x = jnp.concatenate([z * zs + zm, jnp.clip((c - cm) / cs, -10, 10)], -1)
+        u = z * zs + zm
+        if cb is not None:
+            u = cb[jnp.argmin(((u[:, None, :] - cb[None]) ** 2).sum(-1), -1)]
+        x = jnp.concatenate([u, jnp.clip((c - cm) / cs, -10, 10)], -1)
         for i, mod in enumerate(mods):
             name = type(mod).__name__
             if name == "Linear":
@@ -121,6 +125,7 @@ def main():
     p.add_argument("--max_grad_norm", type=float, default=1.0)
     p.add_argument("--init_logstd", type=float, default=0.0)
     p.add_argument("--hidden", default="512,256,128")
+    p.add_argument("--repeat", type=int, default=1, help="execute each decoded action R times (action-repeat control)")
     p.add_argument("--bc_demos", default=None)
     p.add_argument("--bc_steps", type=int, default=5000)
     p.add_argument("--eval_every", type=int, default=5_000_000)
@@ -135,6 +140,10 @@ def main():
     from latact.ppo import ACT_DIM
 
     zdim, cond_mode, decode, CH = jax_decoder(args.rep, ACT_DIM[args.task])
+    if args.repeat > 1:  # each of the CH decoded actions is executed R times -> one decision per CH * R env steps
+        base_decode, R, CH0 = decode, args.repeat, CH
+        decode = lambda z, c: jnp.repeat(base_decode(z, c).reshape(z.shape[0], CH0, -1), R, axis=1).reshape(z.shape[0], -1)
+        CH = CH0 * R
     # chunked reps: one policy decision (z) per CH env steps. Episodes are fixed 200-step time limits and all envs start
     # together, so with 200 % CH == 0 an episode always ends on the last step of a chunk.
     assert 200 % CH == 0 and not (CH > 1 and args.bc_demos), (CH, args.bc_demos)

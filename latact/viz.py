@@ -15,7 +15,7 @@ import mujoco
 import numpy as np
 import torch
 
-from latact.action_reps import load_rep
+from latact.action_reps import RepeatRep, load_rep
 from latact.envs import SUCCESS_STEPS, make_env
 
 W = 320
@@ -78,7 +78,10 @@ def load_policy(ckpt):
 
         ck = pickle.load(open(ckpt, "rb"))
         a = ck["args"]
-        return a, load_rep(a["rep"], ACT_DIM[a["task"]]), _NumpyPolicy(ck["params"]), _NpRMS(ck["obs_rms"])
+        rep = load_rep(a["rep"], ACT_DIM[a["task"]])
+        if a.get("repeat", 1) > 1:
+            rep = RepeatRep(rep, a["repeat"])
+        return a, rep, _NumpyPolicy(ck["params"]), _NpRMS(ck["obs_rms"])
 
     ck = torch.load(ckpt, map_location="cpu", weights_only=False)
     a = ck["args"]

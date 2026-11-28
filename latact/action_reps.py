@@ -5,7 +5,8 @@ This makes a fresh PPO policy (mean 0, std 1) explore the same region regardless
 
   IdentityRep : z = a (full action space baseline, no whitening; env clips to [-1, 1])
   LinearRep   : a = mean + W (scale * z)      W: orthonormal columns (PCA eigenvectors or DCT-II basis)
-  VAERep      : a = tanh(Decoder(z, cond))    conditional VAE decoder, frozen
+  VAERep      : a = tanh(Decoder(z, cond))    conditional VAE decoder, frozen (also wraps SAE / VQ-VAE decoders)
+  RepeatRep   : any rep, each action executed R times (action-repeat control)
 Every rep has .chunk (default 1). A chunked VAE (chunk = H) decodes one z into H consecutive actions, returned
 flattened as (B, H * act_dim) in time order; the policy picks a new z every H env steps.
 """
@@ -82,6 +83,60 @@ class SAE(CVAE):
         return torch.tanh(self.dec(torch.cat([h, self.nc(c)], -1))), h
 
 
+class VQ(CVAE):
+    """VQ-VAE with the same MLPs as CVAE: e = enc(a, c) (z_dim), q = nearest of K codebook vectors, a = tanh(dec(q, c)).
+    For PPO, z is whitened with the training-code statistics: u = z * z_std + z_mean. snap=True: u is snapped to the
+    nearest code before decoding (a discrete action space explored by a Gaussian); snap=False: u is decoded as is
+    (continuous inputs between codes, which the decoder never saw in training)."""
+
+    def __init__(self, act_dim, cond_dim, z_dim, hidden=256, layers=3, K=512):
+        super().__init__(act_dim, cond_dim, z_dim, hidden, layers)
+        self.K, self.snap = K, True
+        self.enc = mlp(act_dim + cond_dim, z_dim, hidden, layers)
+        self.codebook = nn.Parameter(torch.randn(K, z_dim))
+        self.register_buffer("z_mean", torch.zeros(z_dim))
+        self.register_buffer("z_std", torch.ones(z_dim))
+
+    def code(self, a, c):
+        return self.enc(torch.cat([a, self.nc(c)], -1))
+
+    def quantize(self, e):
+        i = torch.cdist(e, self.codebook).argmin(-1)
+        return self.codebook[i], i
+
+    def encode(self, a, c):
+        return (self.quantize(self.code(a, c))[0] - self.z_mean) / self.z_std, None
+
+    def decode(self, z, c):
+        u = z * self.z_std + self.z_mean
+        if self.snap:
+            u = self.quantize(u)[0]
+        return torch.tanh(self.dec(torch.cat([u, self.nc(c)], -1)))
+
+    def forward(self, a, c):
+        e = self.code(a, c)
+        q, i = self.quantize(e)
+        return torch.tanh(self.dec(torch.cat([e + (q - e).detach(), self.nc(c)], -1))), e, q, i
+
+
+class RepeatRep(nn.Module):
+    """Action repeat (control for chunked VAEs): every decoded action is executed R times; the policy decides every
+    base.chunk * R env steps. Set by ppo_jax --repeat R (saved in the checkpoint args), not stored in the rep file."""
+
+    def __init__(self, base, R):
+        super().__init__()
+        self.base, self.R = base, R
+        self.kind, self.cond_mode, self.dim, self.act_dim = base.kind, base.cond_mode, base.dim, base.act_dim
+        self.chunk = base.chunk * R
+
+    def decode(self, z, c=None):
+        a = self.base.decode(z, c)
+        return a.reshape(len(a), self.base.chunk, -1).repeat_interleave(self.R, 1).reshape(len(a), -1)
+
+    def encode(self, a, c=None):
+        return self.base.encode(a, c)
+
+
 class IdentityRep(nn.Module):
     kind, cond_mode, chunk = "full", "none", 1
 
@@ -154,9 +209,12 @@ def fit_dct(A, k):
 def save_rep(rep, path, **meta):
     if isinstance(rep, VAERep):
         v = rep.vae
-        payload = dict(kind="sae" if isinstance(v, SAE) else "vae", cond_mode=rep.cond_mode, chunk=rep.chunk, state=v.state_dict(),
+        kind = "sae" if isinstance(v, SAE) else "vq" if isinstance(v, VQ) else "vae"
+        payload = dict(kind=kind, cond_mode=rep.cond_mode, chunk=rep.chunk, state=v.state_dict(),
                        args=dict(act_dim=v.act_dim, cond_dim=v.cond_dim, z_dim=v.z_dim,
                                  hidden=v.enc[0].out_features, layers=sum(isinstance(m, nn.Linear) for m in v.enc) - 1))
+        if kind == "vq":
+            payload["args"]["K"], payload["snap"] = v.K, v.snap
     elif isinstance(rep, LinearRep):
         payload = dict(kind=rep.kind, cond_mode="none", mean=rep.mean, W=rep.W, scale=rep.scale)
     else:
@@ -169,9 +227,11 @@ def load_rep(path, act_dim=None):
     if path in (None, "", "full"):
         return IdentityRep(act_dim)
     p = torch.load(path, map_location="cpu", weights_only=False)
-    if p["kind"] in ("vae", "sae"):
-        v = (SAE if p["kind"] == "sae" else CVAE)(**p["args"])
+    if p["kind"] in ("vae", "sae", "vq"):
+        v = {"sae": SAE, "vq": VQ, "vae": CVAE}[p["kind"]](**p["args"])
         v.load_state_dict(p["state"])
+        if p["kind"] == "vq":
+            v.snap = p["snap"]
         rep = VAERep(v, p["cond_mode"], p.get("chunk", 1))
     elif p["kind"] in ("pca", "dct"):
         rep = LinearRep(p["mean"], p["W"], p["scale"], p["kind"])

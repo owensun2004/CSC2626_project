@@ -6,6 +6,7 @@
      decoder conditioning {none, hand, std, priv} at z {4, 8, 16} (beta 1e-3)
      -> runs_gpu/week3_vae/relocate/vae<z><cond>_b<beta>/std/s<seed>
   C) action-chunk VAEs (H 4/8), D) VAE MLP width/depth, E) sparse autoencoder z8 std (L1 0/1e-4/1e-3/1e-2), all at sigma 1.0
+  F) action repeat R=4 control (full/pca8/vae8std/vae8none at their best sigma), G) VQ-VAE z8 std (K 512/64, snap vs continuous)
 Earlier runs whose saved args match exactly (and that started after the last code change) are symlinked
 instead of re-run; everything else goes into scripts/jobs_gpu_week3.txt.
   python scripts/make_week3_jobs.py
@@ -59,6 +60,17 @@ for lam in ["0", "0.0001", "0.001", "0.01"]:
     for s in SEEDS:
         jobs.append((f"runs_gpu/week3_sae/relocate/sae8std_b{lam}/std/s{s}", f"reps/relocate/sae_std_z8_b{lam}.pt", 0.0, False, s,
                      ""))
+# F) action-repeat control for C: each per-step action executed R=4 times (policy decides every 4 steps, same unroll as
+#    H=4), each action space at its best per-step sigma -> is the chunk gain learned multi-step structure or just fewer decisions?
+for name, rep, ls in [("full", "full", math.log(0.2)), ("pca8", "reps/relocate/pca_k8.pt", math.log(1.6)),
+                      ("vae8std", vae(8, "std"), 0.0), ("vae8none", vae(8, "none"), 0.0)]:
+    for s in SEEDS:
+        jobs.append((f"runs_gpu/week3_repeat/relocate/{name}_R4/std/s{s}", rep, ls, False, s, " --repeat 4 --unroll 8"))
+# G) VQ-VAE (TA): z8 std, commitment 0.25; codebook K 512 / 64; snap = z snapped to the nearest code (discrete action
+#    space explored by a Gaussian) vs cont = the same decoder fed continuous z
+for tag, f in [("K512", "K512"), ("K512cont", "K512_cont"), ("K64", "K64")]:
+    for s in SEEDS:
+        jobs.append((f"runs_gpu/week3_vq/relocate/vq8std_{tag}/std/s{s}", f"reps/relocate/vq_std_z8_b0.25_{f}.pt", 0.0, False, s, ""))
 jobs = [j if len(j) == 6 else j + ("",) for j in jobs]
 
 
@@ -87,7 +99,7 @@ for d in glob.glob("runs_gpu/week[12]*/relocate/*/std/s*"):
 
 todo, linked = [], 0
 for out, rep, ls, bc, s, extra in jobs:
-    src = old.get((rep, round(ls, 4), bc, s))
+    src = None if extra else old.get((rep, round(ls, 4), bc, s))  # extra flags (unroll/repeat) never match old runs
     if src and not os.path.exists(out):
         os.makedirs(os.path.dirname(out), exist_ok=True)
         os.symlink(os.path.relpath(src, os.path.dirname(out)), out)

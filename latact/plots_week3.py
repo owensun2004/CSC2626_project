@@ -1,5 +1,6 @@
 """Week 3 figures (relocate, std obs).
   python -m latact.plots_week3          -> media/w3_sigma_sweep.png, media/w3_sigma_curves.png, media/w3_vae_variants.png,
+                                           media/w3_chunk_arch_sae.png, media/w3_repeat_vq.png,
                                            media/w3_summary.json
 Success = CPU MuJoCo eval (50 deterministic episodes) of the best GPU checkpoint; dots = seeds.
 """
@@ -239,11 +240,75 @@ def chunk_arch(summ):
     fig.savefig("media/w3_chunk_arch_sae.png", dpi=120)
 
 
+def _bars(ax, x, v, col, w):
+    ax.bar(x, np.mean(v) * 100 if v else 0, w, color=col, zorder=2, edgecolor="white", lw=1)
+    ax.scatter([x] * len(v), np.array(v) * 100, s=14, color=INK, zorder=3, lw=0)
+    if not v:
+        ax.text(x, 3, "queued", ha="center", fontsize=7, color=INK2, rotation=90, va="bottom")
+
+
+def repeat_vq(summ):
+    """(a) action repeat x4 vs per-step vs chunked VAE (H=4), (b) learning curves for VAE-8 sees nothing, (c) VQ-VAE."""
+    fig, axs = plt.subplots(1, 3, figsize=(16, 5.2), gridspec_kw=dict(width_ratios=[1.35, 1, 1]))
+    R = "runs_gpu/week3_{}/relocate/{}/std/s*"
+    spaces = [("Full joints\n(σ 0.2)", "full", ("sigma", "full_sig0.2"), None),
+              ("PCA-8\n(σ 1.6)", "pca8", ("sigma", "pca8_sig1.6"), None),
+              ("VAE-8 sees std obs\n(σ 1)", "vae8std", ("vae", "vae8std_b0.001"), ("chunk", "vae8std_H4")),
+              ("VAE-8 sees nothing\n(σ 1)", "vae8none", ("vae", "vae8none_b0.001"), ("chunk", "vae8none_H4"))]
+    kinds = [("one action per decision", BLUE), ("same action repeated 4×", ORANGE), ("VAE chunk: 4 different actions per z", AQUA)]
+    ax = axs[0]
+    for i, (lab, name, per, chk) in enumerate(spaces):
+        srcs = [per, ("repeat", f"{name}_R4"), chk]
+        for k, src in enumerate(srcs):
+            if src is None:
+                continue
+            v = [q["cpu"] for q in runs(R.format(*src)).values()]
+            summ.setdefault("repeat", {})[f"{name}:{['step', 'repeat4', 'chunk4'][k]}"] = v
+            _bars(ax, i + (k - 1) * 0.26, v, kinds[k][1], 0.25)
+    for lab, col in kinds:
+        ax.bar([0], [0], color=col, label=lab)
+    ax.set_xticks(range(len(spaces)), [s[0] for s in spaces], fontsize=8)
+    ax.set_ylim(-3, 103)
+    ax.set_ylabel("relocate success (%)  — CPU eval")
+    ax.set_title("(a) is the chunk gain just deciding less often?")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=8, ncol=3)
+    ax = axs[1]
+    for lab, pat, col in [("one action per decision", R.format("vae", "vae8none_b0.001"), BLUE),
+                          ("repeated 4×", R.format("repeat", "vae8none_R4"), ORANGE), ("VAE chunk H=4", R.format("chunk", "vae8none_H4"), AQUA)]:
+        piv = _curve(pat)
+        if piv is not None:
+            ax.plot(piv.index / 1e6, piv.mean(axis=1) * 100, color=col, lw=2, label=lab)
+            ax.fill_between(piv.index / 1e6, piv.min(axis=1) * 100, piv.max(axis=1) * 100, color=col, alpha=0.12)
+    ax.set_xlabel("env steps (M)")
+    ax.set_ylabel("GPU eval success (%)")
+    ax.set_ylim(-3, 103)
+    ax.set_title("(b) learning curves, VAE-8 sees nothing")
+    ax.legend(loc="lower right", fontsize=8)
+    ax = axs[2]
+    vq = [("512 codes\nsnapped", "vq8std_K512", BLUE), ("512 codes\ncontinuous z", "vq8std_K512cont", ORANGE), ("64 codes\nsnapped", "vq8std_K64", BLUE)]
+    for i, (lab, name, col) in enumerate(vq):
+        v = [q["cpu"] for q in runs(R.format("vq", name)).values()]
+        summ.setdefault("vq", {})[name] = v
+        _bars(ax, i, v, col, 0.6)
+    ref = [q["cpu"] for q in runs(R.format("vae", "vae8std_b0.001")).values()]
+    if ref:
+        ax.axhline(np.mean(ref) * 100, color=AQUA, lw=2, ls="--", zorder=1)
+        ax.text(2.45, np.mean(ref) * 100 + 2, f"VAE-8 (Gaussian latent): {np.mean(ref) * 100:.0f}%", ha="right", fontsize=8, color=INK2)
+    ax.set_xticks(range(3), [v[0] for v in vq], fontsize=8)
+    ax.set_ylim(-3, 103)
+    ax.set_title("(c) VQ-VAE  (z=8, decoder sees std obs, σ=1)")
+    fig.suptitle("Action-repeat control and VQ-VAE  (relocate, std obs, 3 seeds; dots = seeds)", x=0.01, ha="left", fontsize=12,
+                 fontweight="bold")
+    fig.tight_layout()
+    fig.savefig("media/w3_repeat_vq.png", dpi=120)
+
+
 if __name__ == "__main__":
     summ = {}
     sigma_sweep(summ)
     sigma_curves()
     vae_variants(summ)
     chunk_arch(summ)
+    repeat_vq(summ)
     json.dump(summ, open("media/w3_summary.json", "w"), indent=1)
     print("ok")

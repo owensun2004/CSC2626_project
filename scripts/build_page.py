@@ -36,7 +36,7 @@ for name, m in sorted(man.items()):
     cards.append(dict(name=name, task=m["task"], rep=m["rep"], obs=m["obs"], succ=m["cpu_success"], ret=m["cpu_return"],
                       video=v, anat=a, best=m["best"], bc=m["bc"], ls=m["init_logstd"], root=m["root"]))
 for p in ["gpu_week2_summary.png", "gpu_week2_curves_std.png", "gpu_week2_curves_priv.png", "gpu_week2_bc_curves.png",
-          "rep_metrics.png", "w3_sigma_sweep.png", "w3_sigma_curves.png", "w3_vae_variants.png", "w3_chunk_arch_sae.png", "traverse_relocate.png", "traverse_pen.png", "gpu_vs_cpu.png", "gpu_week2_abl_curves.png"]:
+          "rep_metrics.png", "w3_sigma_sweep.png", "w3_sigma_curves.png", "w3_vae_variants.png", "w3_chunk_arch_sae.png", "w3_repeat_vq.png", "traverse_relocate.png", "traverse_pen.png", "gpu_vs_cpu.png", "gpu_week2_abl_curves.png"]:
     if os.path.exists(f"media/{p}"):
         files[f"plots/{p}"] = f"media/{p}"
 for p in ["demos_relocate.mp4", "demos_pen.mp4"]:

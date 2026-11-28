@@ -20,7 +20,7 @@ import time
 import numpy as np
 import torch
 
-from latact.action_reps import CVAE, SAE, VAERep, fit_dct, fit_pca, save_rep
+from latact.action_reps import CVAE, SAE, VQ, VAERep, fit_dct, fit_pca, save_rep
 from latact.demos import load_demos
 
 
@@ -137,6 +137,56 @@ def train_sae(tr, va, z_dim, lam, cond_mode, steps, device, seed=0, hidden=256, 
     return VAERep(m, cond_mode, chunk), dict(frac_zero=frac_zero, active_units=alive)
 
 
+def train_vq(tr, va, z_dim, beta, cond_mode, steps, device, seed=0, hidden=256, layers=3, bs=256, lr=1e-3, chunk=1, K=512):
+    """VQ-VAE: loss = ||a - dec(q, c)||^2 + ||sg(e) - q||^2 + beta * ||e - sg(q)||^2 (straight-through gradient to the
+    encoder). Codebook initialised from encoder outputs; codes unused for 250 steps are reset to random batch encodings."""
+    torch.manual_seed(seed)
+    A, C = (torch.as_tensor(x, device=device) for x in (tr["a"], tr["cond"]))
+    Av, Cv = (torch.as_tensor(x, device=device) for x in (va["a"], va["cond"]))
+    m = VQ(A.shape[1], C.shape[1], z_dim, hidden, layers, K).to(device)
+    m.set_cond_stats(C)
+    with torch.no_grad():
+        j0 = torch.randint(0, len(A), (K,), device=device)
+        m.codebook.copy_(m.code(A[j0], C[j0]))
+    opt = torch.optim.AdamW(m.parameters(), lr=lr, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
+    use = torch.zeros(K, device=device)
+    best, best_state = 1e9, None
+    for it in range(steps):
+        idx = torch.randint(0, len(A), (bs,), device=device)
+        rec, e, q, i = m(A[idx], C[idx])
+        loss = ((rec - A[idx]) ** 2).sum(-1).mean() + ((e.detach() - q) ** 2).sum(-1).mean() + beta * ((e - q.detach()) ** 2).sum(-1).mean()
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        sched.step()
+        use += torch.bincount(i, minlength=K)
+        if (it + 1) % 250 == 0 and it < steps * 0.8:
+            with torch.no_grad():
+                dead = (use == 0).nonzero()[:, 0]
+                if len(dead):
+                    j = torch.randint(0, len(A), (len(dead),), device=device)
+                    m.codebook[dead] = m.code(A[j], C[j]) + 0.01 * torch.randn(len(dead), z_dim, device=device)
+            use.zero_()
+        if it % 250 == 0 or it == steps - 1:
+            with torch.no_grad():
+                m.eval()
+                vl = ((m(Av, Cv)[0] - Av) ** 2).sum(-1).mean()
+                m.train()
+            if vl.item() < best:
+                best, best_state = vl.item(), {k: v.clone() for k, v in m.state_dict().items()}
+    m.load_state_dict(best_state)
+    m.eval()
+    with torch.no_grad():  # whiten with the training-set quantized codes (PPO explores z ~ N(0, I))
+        q, i = m.quantize(m.code(A, C))
+        m.z_mean.copy_(q.mean(0))
+        m.z_std.copy_(q.std(0).clamp_min(1e-3))
+        n = torch.bincount(i, minlength=K).float()
+        pr = n / n.sum()
+        perplexity = torch.exp(-(pr[pr > 0] * pr[pr > 0].log()).sum()).item()
+    return VAERep(m, cond_mode, chunk), dict(codes_used=int((n > 0).sum().item()), perplexity=perplexity)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--task", required=True)
@@ -149,7 +199,9 @@ def main():
     p.add_argument("--linear", action="store_true", help="also fit PCA/DCT")
     p.add_argument("--device", default="cuda")
     p.add_argument("--chunk", type=int, default=1, help="actions decoded per z (VAE only)")
-    p.add_argument("--model", default="vae", choices=["vae", "sae"], help="sae: --betas are the L1 sparsity weights")
+    p.add_argument("--model", default="vae", choices=["vae", "sae", "vq"],
+                   help="sae: --betas are the L1 sparsity weights; vq: --betas are the commitment weights")
+    p.add_argument("--codebook", type=int, default=512, help="VQ codebook size K")
     p.add_argument("--hidden", type=int, default=256, help="VAE encoder/decoder MLP width")
     p.add_argument("--layers", type=int, default=3, help="VAE encoder/decoder hidden layers")
     a = p.parse_args()
@@ -158,7 +210,7 @@ def main():
     rows = []
     # non-default VAE settings go into file names, so the original grid (H1, 256 wide, 3 layers) is never overwritten
     sfx = (f"_H{a.chunk}" if a.chunk != 1 else "") + (f"_w{a.hidden}" if a.hidden != 256 else "") + \
-          (f"_L{a.layers}" if a.layers != 3 else "")
+          (f"_L{a.layers}" if a.layers != 3 else "") + (f"_K{a.codebook}" if a.model == "vq" else "")
     if a.linear:
         d = load_demos(a.demos, "none")
         for k, (name, fit) in itertools.product(dims, [("pca", fit_pca), ("dct", fit_dct)]):
@@ -172,17 +224,23 @@ def main():
         d = {k: chunkify(v, a.chunk) for k, v in d.items()}
         for k, beta in itertools.product(dims, [float(b) for b in a.betas.split(",")]):
             t0 = time.time()
-            fit = train_sae if a.model == "sae" else train_vae
+            fit = {"sae": train_sae, "vae": train_vae, "vq": train_vq}[a.model]
+            kw = dict(K=a.codebook) if a.model == "vq" else {}
             rep, extra = fit(d["train"], d["val"], k, beta, cond, a.steps, a.device, hidden=a.hidden, layers=a.layers,
-                             chunk=a.chunk)
+                             chunk=a.chunk, **kw)
             m = evaluate(rep, d["val"]["a"], d["val"]["cond"], device=a.device)
+            if a.model == "vq":  # continuous variant: same weights, z decoded without snapping to the codebook
+                rep.vae.snap = False
+                extra["prior_bestN_cont"] = evaluate(rep, d["val"]["a"], d["val"]["cond"], device=a.device)["prior_bestN"]
+                save_rep(rep.cpu(), f"{a.out}/{a.model}_{cond}_z{k}_b{beta:g}{sfx}_cont.pt", **m, **extra)
+                rep.vae.snap = True
             rep = rep.cpu()
             save_rep(rep, f"{a.out}/{a.model}_{cond}_z{k}_b{beta:g}{sfx}.pt", **m, **extra)
             rows.append(dict(kind=a.model, cond=cond, dim=k, beta=beta, chunk=a.chunk, hidden=a.hidden, layers=a.layers, **m,
                              **extra, secs=time.time() - t0))
             print(rows[-1], flush=True)
     tag = "linear_" if a.linear and not a.conds else ""
-    with open(f"{a.out}/metrics_{tag}{a.conds.replace(',', '-') or 'linear'}{sfx}{'_sae' if a.model == 'sae' else ''}.json", "w") as f:
+    with open(f"{a.out}/metrics_{tag}{a.conds.replace(',', '-') or 'linear'}{sfx}{'_' + a.model if a.model != 'vae' else ''}.json", "w") as f:
         json.dump(rows, f, indent=1)
 
 

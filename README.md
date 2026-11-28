@@ -100,7 +100,7 @@ GPU→CPU transfer of all week-2 policies: success corr 0.995, mean |Δ| 2.4%.
   the latent-space gain is not just a policy-like decoder.
 Results page builder: `scripts/build_page.py` (videos + rollout anatomy per policy from `scripts/render_all.py`).
 
-## Week 3: fair exploration-noise comparison + VAE variants, chunks, MLP size, sparse AE (relocate, std obs, 50M steps, 3 seeds, CPU eval)
+## Week 3: fair exploration-noise comparison + VAE variants, chunks, MLP size, sparse AE, action repeat, VQ-VAE (relocate, std obs, 50M steps, 3 seeds, CPU eval)
 Jobs: `scripts/make_week3_jobs.py` (reuses matching earlier runs via symlinks), plots: `python -m latact.plots_week3`.
 σ = initial std of PPO's Gaussian over the policy output (exploration noise), learned afterwards.
 
@@ -121,3 +121,8 @@ Jobs: `scripts/make_week3_jobs.py` (reuses matching earlier runs via symlinks), 
 - VAE MLP size (z8, std, one VAE per size): width 128 86%, 256 (default) 88%, 512 42%, 1024 35%; depth 2 31%, 3 88%, 5 59%.
 - Sparse autoencoder (`train_reps --model sae`, z8, decoder sees std obs, L1 λ): λ 0 49%, 1e-4 23%, 1e-3 42%, 1e-2 5%
   (78% zero codes) — all well below VAE-8 (88%) despite similar held-out R² (0.91–0.94).
+- Action-repeat control (`ppo_jax --repeat 4 --unroll 8`, `media/w3_repeat_vq.png`): repeating each action 4× at each space's
+  best σ gives full 99% (per-step 96), PCA-8 86% (67), VAE-8 std 96% (88), VAE-8 none 94% (70) vs VAE chunks H=4 99/100%.
+  Deciding less often explains most of the chunk gain; learned chunks add a little and learn ~2× faster (≈97% by 10M vs 20M).
+- VQ-VAE (`train_reps --model vq --codebook K`, z8 std, commitment 0.25; R² 0.90–0.91): z snapped to nearest code K=512 9%,
+  K=64 1%; same K=512 decoder with continuous z 52%; VAE-8 88%. A discrete latent explored by a Gaussian fails.
