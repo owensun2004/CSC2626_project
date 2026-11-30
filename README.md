@@ -68,6 +68,24 @@ python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/vae_hand_z8_b0
 Defaults: 4096 envs × 32-step unroll, 4 epochs × 32 minibatches, policy/value MLP 512-256-128 (SiLU), ~85-110k env steps/s per GPU.
 Notes: pen needs MuJoCo-Warp (plain MJX lacks cylinder-box collisions); keep `naccdmax` small (8/env) or Warp OOMs inside CUDA-graph capture.
 
+## LLM agent in latent action space (`latact/llm_agent.py`)
+An LLM (Claude via the Anthropic API, or Codex via `codex exec`) drives the hand by emitting latent actions z that a
+frozen decoder from `reps/` turns into joint targets. Each call it gets the current camera image + proprio state,
+sparsely sampled past images, a subsampled (state, z) history, its own notes from the last call, and optionally a human
+demo encoded into the same latent space (in-context example). Everything is configured in `latact/configs/llm_agent.yaml`
+(decoders and demos can be `hf://theOman/CSC2626_Project/...` paths).
+```bash
+pip install anthropic          # claude backend; credentials from ANTHROPIC_API_KEY or `ant auth login`
+python -m latact.llm_agent --config latact/configs/llm_agent.yaml
+python -m latact.llm_agent --set agent.backend=claude_code   # Claude subscription via `claude -p` (no API key)
+python -m latact.llm_agent --set agent.backend=codex agent.model=null env.episodes=1   # Codex CLI login
+python -m latact.llm_agent --set agent.backend=file    # you (or any agent) answer runs_llm/.../pending/call_XXX.answer.json
+python -m latact.llm_agent --set agent.backend=zero    # z = 0 decoder-prior baseline, no LLM
+```
+Outputs in `runs_llm/<task>_<backend>_<time>/`: `demo/` (the in-context demo as the agent saw it, its encoded latents and a
+replay video), and per episode `ep_XXX/trace.md` (Claude's summarized reasoning, observation, plan and latents for every
+call), `calls.jsonl`, `rollout.npz` (per-step state, z, action, reward), `video.mp4`, `prompts/`.
+
 ## Bug in gymnasium-robotics 1.4.2 relocate reward
 `AdroitHandRelocate-v1` uses `+0.1*||palm-obj||` (rewards moving away from the ball). We use the original DAPG `-0.1` on both CPU and GPU.
 CPU runs in `runs/week1/relocate` used the buggy reward.
