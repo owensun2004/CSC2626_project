@@ -14,7 +14,7 @@ from latact.envs import SUCCESS_STEPS, make_env
 
 REPS = {"full": "full", "pca8": "reps/{t}/pca_k8.pt", "dct8": "reps/{t}/dct_k8.pt"}
 REPS.update({f"vae8{c}": f"reps/{{t}}/vae_{c}_z8_b0.001.pt" for c in ["none", "hand", "proprio", "std", "priv_approx", "priv"]})
-ACT = {"relocate": 30, "pen": 24}
+ACT = {"relocate": 30, "pen": 24, "door": 28, "hammer": 26}
 
 
 @torch.no_grad()

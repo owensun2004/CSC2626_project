@@ -20,7 +20,7 @@ import torch.nn as nn
 from latact.action_reps import load_rep
 from latact.envs import HAND_DIM, SUCCESS_STEPS, make_env
 
-ACT_DIM = {"relocate": 30, "pen": 24}
+ACT_DIM = {"relocate": 30, "pen": 24, "door": 28, "hammer": 26}
 
 
 class VecEnv:

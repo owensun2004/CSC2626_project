@@ -227,6 +227,43 @@ Jobs: `scripts/make_week3_jobs.py` (reuses matching earlier runs via symlinks), 
 - VQ-VAE (`train_reps --model vq --codebook K`, z8 std, commitment 0.25; R² 0.90–0.91): z snapped to nearest code K=512 9%,
   K=64 1%; same K=512 decoder with continuous z 52%; VAE-8 88%. A discrete latent explored by a Gaussian fails.
 
+## Week 3b: all four tasks, six action spaces (slide 3; std obs, 50M steps, 3 seeds)
+
+![slide 3 curves](presentation/figs/fig_results.png)
+
+**All curves in one file: [`media/slide3_curves.csv`](media/slide3_curves.csv)** — columns `task, method, seed, env_steps,
+eval_success, eval_return, init_sigma, final_cpu_success, run_dir` (GPU eval every ~5M steps on 256 episodes; final success
+= 50-episode CPU MuJoCo eval of `best.pkl`). Checkpoints: Hugging Face `Owen_checkpoints/runs_gpu/<run_dir>/best.pkl`.
+
+| method (`method` column) | what the policy outputs | runs |
+|---|---|---|
+| `full` | one raw joint action per step | relocate `week3_sigma/full_sig0.2`, pen `week1/full`, door/hammer `week3_dh/*/full` |
+| `full_repeat4` | one raw action, executed 4× (`--repeat 4`) | `*/full_R4` |
+| `full_chunk4` | 4 raw actions at once (`--rep full_H4`, 4×act_dim outputs) | `week3_fullchunk/*/full_H4` |
+| `pca8` / `vae8` | 8-D latent → 1 action (VAE decoder sees std obs) | `pca8*`, `vae8std*` |
+| `vae8_chunk4_ours` | 8-D latent → next 4 actions (unconditioned decoder) | `*/vae8none_H4` |
+
+σ (initial policy std) = 1 everywhere except relocate, where each action space uses its tuned σ (full 0.2, PCA 1.6, VAE 2.7).
+
+Steps to 80% success (median of 3 seeds; "–" = never):
+
+| | relocate | pen | door | hammer |
+|---|---|---|---|---|
+| full | 30M | 20M | 15M | 25M |
+| full, repeat ×4 | 20M | 30M | **5M** | 10M |
+| full, chunk of 4 | 48M | 45M | 40M | 20M |
+| PCA-8 | 38M | 25M | – | – |
+| VAE-8 | 25M | 30M | 38M | 20M |
+| **VAE-8 chunk of 4 (ours)** | **10M** | **20M** | 20M | **5M** |
+
+Door and hammer here are **our own re-implementation** (not the extension_v1 runs below): same MJX stack as relocate/pen;
+the randomized door frame / nail board becomes a mocap body on the GPU model so all envs share one model. DAPG dense rewards
+with the same palm-distance sign fix as relocate (`envs.door_reward`, `envs.hammer_reward`). GPU↔CPU check
+(`scripts/validate_door_hammer.py`, `media/validate_{door,hammer}.json`): one-step obs/reward error ≤1e-5 (median),
+open-loop demo replay success identical (door 24%, hammer 32%), return correlation ≥0.999.
+Demos: `python -m latact.demos --task {door,hammer} --src raw_d4rl/{door,hammer}-human-v1.hdf5 --out data/{door,hammer}_human.npz`.
+Jobs: `scripts/make_door_hammer_jobs.py` (+ the full-chunk runs), queue `scripts/queue_week3_dh_capped.sh` (16 GB RAM cap).
+
 ## Door/Hammer experiments
 
 **Completed 2026-11-26:** 72 BC fits and 176 PPO runs, using original D4RL human

@@ -30,7 +30,7 @@ def jax_decoder(rep_path, act_dim):
 
     rep = load_rep(rep_path, act_dim)
     if rep.kind == "full":
-        return rep.dim, "none", lambda z, c: z, 1
+        return rep.dim, "none", lambda z, c: z, rep.chunk
     if rep.kind in ("pca", "dct"):
         mean, W, scale = (jnp.asarray(t.numpy()) for t in (rep.mean, rep.W, rep.scale))
         return rep.dim, "none", lambda z, c: mean + (z * scale) @ W.T, 1

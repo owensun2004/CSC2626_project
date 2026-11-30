@@ -140,9 +140,10 @@ class RepeatRep(nn.Module):
 class IdentityRep(nn.Module):
     kind, cond_mode, chunk = "full", "none", 1
 
-    def __init__(self, act_dim):
+    def __init__(self, act_dim, chunk=1):
         super().__init__()
-        self.dim = self.act_dim = act_dim
+        self.act_dim, self.chunk = act_dim, chunk  # chunk > 1: the policy outputs H raw full-joint actions at once
+        self.dim = act_dim * chunk
 
     def decode(self, z, c=None):
         return z
@@ -226,6 +227,8 @@ def save_rep(rep, path, **meta):
 def load_rep(path, act_dim=None):
     if path in (None, "", "full"):
         return IdentityRep(act_dim)
+    if path.startswith("full_H"):  # raw full-joint action chunk: "full_H4" = 4 x act_dim policy output
+        return IdentityRep(act_dim, int(path[len("full_H"):]))
     p = torch.load(path, map_location="cpu", weights_only=False)
     if p["kind"] in ("vae", "sae", "vq"):
         v = {"sae": SAE, "vq": VQ, "vae": CVAE}[p["kind"]](**p["args"])

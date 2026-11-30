@@ -5,6 +5,7 @@ Writes: fig_task.png, fig_method.png, fig_curves.png, fig_ablation.png
 """
 import glob
 import json
+import os
 import sys
 
 import matplotlib
@@ -220,35 +221,44 @@ def fig_ablation():
     fig.savefig(f"{OUT}/fig_ablation.png", dpi=250, facecolor="white")
 
 
+C_FULLH = "#cc79a7"  # full-joint 4-action chunk (Okabe-Ito reddish purple)
+
+
 def fig_results():
-    R = "runs_gpu/{}/{}/{}/std/s*"
-    rel = [("Full joints (30-D)", R.format("week3_sigma", "relocate", "full_sig0.2"), C_FULL, "-"),
-           ("Full joints, same action ×4", R.format("week3_repeat", "relocate", "full_R4"), C_FULLR, "--"),
-           ("PCA-8", R.format("week3_sigma", "relocate", "pca8_sig1.6"), C_PCA, "-"),
-           ("VAE-8", R.format("week3_sigma", "relocate", "vae8std_sig2.7"), C_VAE, "-"),
-           ("VAE-8, chunk of 4 actions (ours)", R.format("week3_chunk", "relocate", "vae8none_H4"), C_OURS, "-")]
-    pen = [("Full joints (30-D)", R.format("week1", "pen", "full"), C_FULL, "-"),
-           ("PCA-8", R.format("week2", "pen", "pca8"), C_PCA, "-"),
-           ("VAE-8", R.format("week2", "pen", "vae8std"), C_VAE, "-")]
-    fig, axs = plt.subplots(1, 2, figsize=(6.4, 3.6), gridspec_kw=dict(wspace=0.12))
+    """Slide 3: success vs env steps on all four tasks, same six action spaces everywhere (mean +- std, 3 seeds)."""
+    R = "runs_gpu/{}/std/s*"
+    paths = {
+        "relocate": ["week3_sigma/relocate/full_sig0.2", "week3_repeat/relocate/full_R4", "week3_fullchunk/relocate/full_H4",
+                     "week3_sigma/relocate/pca8_sig1.6", "week3_sigma/relocate/vae8std_sig2.7", "week3_chunk/relocate/vae8none_H4"],
+        "pen": ["week1/pen/full", "week3_pen/pen/full_R4", "week3_fullchunk/pen/full_H4", "week2/pen/pca8", "week2/pen/vae8std",
+                "week3_pen/pen/vae8none_H4"]}
+    for t in ["door", "hammer"]:
+        paths[t] = [f"week3_dh/{t}/full", f"week3_dh/{t}/full_R4", f"week3_fullchunk/{t}/full_H4", f"week3_dh/{t}/pca8",
+                    f"week3_dh/{t}/vae8std", f"week3_dh/{t}/vae8none_H4"]
+    style = [("Full joints", C_FULL, "-"), ("Full joints, same action ×4", C_FULLR, "--"),
+             ("Full joints, chunk of 4 actions", C_FULLH, "-"), ("PCA-8", C_PCA, "-"), ("VAE-8", C_VAE, "-"),
+             ("VAE-8, chunk of 4 actions (ours)", C_OURS, "-")]
+    fig, axs = plt.subplots(1, 4, figsize=(10.0, 3.3), gridspec_kw=dict(wspace=0.1))
     handles = {}
-    for ax, lines, name in [(axs[0], rel, "Relocate"), (axs[1], pen, "Pen")]:
-        for lab, pat, col, ls in lines:
-            x, y = curves(pat)
+    for ax, task in zip(axs, ["relocate", "pen", "door", "hammer"]):
+        for (lab, col, ls), pat in zip(style, paths[task]):
+            x, y = curves(R.format(pat))
             m, sd = np.nanmean(y, 1), np.nanstd(y, 1)
-            h, = ax.plot(x, m, color=col, lw=2.4 if "ours" in lab else 1.7, ls=ls, zorder=3 if "ours" in lab else 2)
-            ax.fill_between(x, np.clip(m - sd, 0, 100), np.clip(m + sd, 0, 100), color=col, alpha=0.15, lw=0)
+            ours = "ours" in lab
+            h, = ax.plot(x, m, color=col, lw=2.6 if ours else 1.6, ls=ls, zorder=3 if ours else 2)
+            ax.fill_between(x, np.clip(m - sd, 0, 100), np.clip(m + sd, 0, 100), color=col, alpha=0.12, lw=0)
             handles[lab] = h
         ax.set_xlim(0, 50), ax.set_ylim(0, 102), ax.set_yticks([0, 25, 50, 75, 100]), ax.set_xticks([0, 25, 50])
-        ax.set_title(name, loc="left", fontweight="bold", fontsize=11.5)
+        ax.set_title(task.capitalize(), loc="left", fontweight="bold", fontsize=12)
         ax.set_xlabel("env steps (M)", fontsize=10)
         ax.tick_params(labelsize=9.5)
+        if task != "relocate":
+            ax.set_yticklabels([])
     axs[0].set_ylabel("success rate (%)", fontsize=10)
-    axs[1].set_yticklabels([])
-    order = [l[0] for l in rel]
-    fig.legend([handles[k] for k in order], order, loc="lower center", ncol=2, fontsize=9.5, bbox_to_anchor=(0.5, 0.0),
-               handlelength=2.2, columnspacing=1.2)
-    fig.subplots_adjust(left=0.1, right=0.98, top=0.92, bottom=0.36)
+    order = [s[0] for s in style]
+    fig.legend([handles[k] for k in order], order, loc="lower center", ncol=3, fontsize=9.5, frameon=False,
+               bbox_to_anchor=(0.5, 0.0), handlelength=2.4, columnspacing=1.6)
+    fig.subplots_adjust(left=0.065, right=0.99, top=0.91, bottom=0.33)
     fig.savefig(f"{OUT}/fig_results.png", dpi=300, facecolor="white")
 
 

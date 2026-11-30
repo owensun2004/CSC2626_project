@@ -27,7 +27,8 @@ def iter_demo_states(task, src, env, max_episodes=None):
     """Yields (episode, step_index, stored_obs, action) after loading the exact demo state into `env`."""
     f = h5py.File(src, "r")
     O, A = f["observations"][:], f["actions"][:]
-    I = {k: f["infos"][k][:] for k in ["qpos", "qvel"] + (["desired_orien"] if task == "pen" else [])}
+    extra = {"pen": ["desired_orien"], "door": ["door_body_pos"], "hammer": ["board_pos"]}.get(task, [])
+    I = {k: f["infos"][k][:] for k in ["qpos", "qvel"] + extra}
     starts, ends = episode_bounds(f)
     if max_episodes:
         starts, ends = starts[:max_episodes], ends[:max_episodes]
@@ -40,7 +41,7 @@ def iter_demo_states(task, src, env, max_episodes=None):
             target = palm - O[s, 33:36]
             sd = lambda i: dict(qpos=I["qpos"][i], qvel=I["qvel"][i], obj_pos=anchor, target_pos=target)
         else:
-            sd = lambda i: dict(qpos=I["qpos"][i], qvel=I["qvel"][i], desired_orien=I["desired_orien"][i])
+            sd = lambda i: {"qpos": I["qpos"][i], "qvel": I["qvel"][i], **{k: I[k][i] for k in extra}}
         for i in range(s, t_end + 1):
             u.set_env_state(sd(i))
             yield e, i - s, O[i], A[i]
