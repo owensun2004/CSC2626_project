@@ -1,19 +1,76 @@
-# Learning Compact Latent Actions for Dexterous Manipulation — Owen's branch
+# Learning Compact Latent Actions for Dexterous Manipulation
 
-Original experiments: **ADROIT relocate** (pick-and-place, 30-D action) and **ADROIT pen** (in-hand reorientation, 24-D action).
-Completed **Door** (28-D) and **Hammer** (26-D) results are included below alongside the original plots; see [Door/Hammer experiments](#doorhammer-experiments) and the [cross-task Pen pilot](#cross-task-vae-transfer--pen-pilot).
+CSC2626 final project (Natasha Yang, Kirill Utyashev, Shengxiang Sun, Chang Liu). **Report: [`report/main.pdf`](report/main.pdf)**
+(LaTeX source in `report/`).
 
-## Setup
+PPO learns to control a 24–30-actuator ADROIT hand through a **frozen decoder learned from 25 human demonstrations**. We
+compare full joints, PCA, DCT, (chunked) VAEs, sparse AEs and VQ-VAEs on relocate, pen, door and hammer. Main result: decoding
+one 8-D latent into a chunk of 4 actions reaches 80% success 3× (relocate) to 5× (hammer) faster than full-joint PPO.
+
+![four-task results](report/figs/fig_results.png)
+
+This README documents the shared code base (`latact/`, `scripts/`) and the relocate / pen / four-task experiments. Teammates'
+experiments live in `experiments/` and in their sections further below.
+
+## Repository map
+| path | contents |
+|---|---|
+| `latact/envs.py` | CPU environments (gymnasium-robotics ADROIT) with the DAPG reward sign fix, state variants used as decoder context |
+| `latact/mjx_env.py` | GPU port of all four tasks (MuJoCo-Warp / MJX), 4096 envs share one model |
+| `latact/demos.py` | converts the D4RL `*-human-v1.hdf5` demos into `data/<task>_human.npz` (every state variant recomputed in the simulator) |
+| `latact/action_reps.py`, `latact/train_reps.py` | PCA, DCT, CVAE, chunked CVAE, sparse AE, VQ-VAE, raw full-joint chunks; training + held-out metrics |
+| `latact/ppo_jax.py` | GPU PPO through a frozen decoder (`--rep`), action chunks, `--repeat`, BC init, per-5M-step GPU evaluation |
+| `latact/viz.py` | CPU-simulator evaluation (`evalcpu`), videos, latent traversals, rollout anatomy |
+| `latact/validate_mjx.py`, `scripts/validate_door_hammer.py` | GPU-vs-CPU equivalence checks (report Table I) |
+| `latact/ppo.py` | first-week CPU PyTorch PPO (kept for the week-1 runs; the policy loader in `viz.py` reuses its classes) |
+| `latact/plots.py`, `latact/plots_week3.py`, `scripts/build_page.py` | weekly result plots and the results web page |
+| `scripts/make_figures.py` | **every figure and table of the report** (+ `--slides` for the deck) |
+| `scripts/train_all_reps.sh` | every decoder used in the report |
+| `scripts/make_week3_jobs.py`, `make_pen_ablation_jobs.py`, `make_four_task_jobs.py` | job lists in `scripts/jobs/` |
+| `scripts/run_queue.py`, `scripts/queue.sh` | run a job list on the GPU (skips finished runs; RAM-capped) |
+| `runs_gpu/<group>/<task>/<run>/<obs>/s<seed>/` | per run: `args.json`, `train.csv` (learning curve), `cpu_eval.json`; checkpoints on Hugging Face |
+| `media/slide3_curves.csv` | all learning curves of the four-task comparison in one table |
+
+## Installation
 ```bash
-conda create -n latact python=3.11 && conda activate latact
-pip install torch "gymnasium-robotics==1.4.2" "minari[hdf5,hf]" mujoco scipy h5py imageio imageio-ffmpeg matplotlib pandas
-# demos: original D4RL v1 files (they contain exact per-step qpos/qvel, unlike the Minari v2 versions)
-mkdir raw_d4rl && cd raw_d4rl
-for t in relocate pen; do wget http://rail.eecs.berkeley.edu/datasets/offline_rl/hand_dapg_v1/${t}-human-v1.hdf5; done; cd ..
-for t in relocate pen; do python -m latact.demos --task $t --src raw_d4rl/$t-human-v1.hdf5 --out data/${t}_human.npz; done
+conda create -n latact_mjx python=3.11 && conda activate latact_mjx
+pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+export PYTHONPATH=$PWD PYTHONWARNINGS=ignore
 ```
-Envs: `AdroitHandRelocate-v1`, `AdroitHandPen-v1` (dense reward, 200-step episodes).
-Success = goal achieved for >25 (relocate) / >20 (pen) steps in an episode (DAPG criterion); we also log any-step and final-step success.
+Tested on Linux with one RTX 3090 (CUDA 12 driver). Pen needs MuJoCo-Warp (plain MJX lacks cylinder–box collisions).
+
+## Data
+Original D4RL v1 demos (they store exact per-step qpos/qvel, unlike the Minari v2 versions):
+```bash
+mkdir -p raw_d4rl data
+for t in relocate pen door hammer; do
+  wget -P raw_d4rl http://rail.eecs.berkeley.edu/datasets/offline_rl/hand_dapg_v1/${t}-human-v1.hdf5
+  python -m latact.demos --task $t --src raw_d4rl/$t-human-v1.hdf5 --out data/${t}_human.npz
+done
+```
+
+## Reproducing the report
+```bash
+bash scripts/train_all_reps.sh                                   # 1. decoders -> reps/<task>/ (CPU)
+python scripts/make_week3_jobs.py                                # 2. job lists -> scripts/jobs/
+python scripts/make_pen_ablation_jobs.py
+python scripts/make_four_task_jobs.py
+for j in jobs_gpu_week1 jobs_gpu_week2 jobs_gpu_week2b jobs_gpu_week3 jobs_gpu_week3_pen jobs_gpu_week3_dh; do
+  bash scripts/queue.sh scripts/jobs/$j.txt                      # 3. ~300 PPO runs, 15-30 min each on one RTX 3090
+done                                                             #    (each job also writes cpu_eval.json)
+python scripts/make_figures.py                                   # 4. report/figs, report/tables, report/stats.json
+cd report && tectonic main.tex                                   # 5. PDF (any LaTeX with IEEEtran works)
+```
+To skip training, download the checkpoints instead (below); `make_figures.py` only needs `train.csv` / `cpu_eval.json`, which
+are in the repository. Single run, e.g. our method on hammer:
+```bash
+python -m latact.ppo_jax --task hammer --rep reps/hammer/vae_none_z8_b0.001_H4.pt --unroll 8 --seed 0 --total_steps 50000000 --out runs_gpu/x
+python -m latact.viz evalcpu --ckpt runs_gpu/x/best.pkl --out runs_gpu/x/cpu_eval.json      # 50 CPU-simulator episodes
+MUJOCO_GL=egl python -m latact.viz policy --ckpt runs_gpu/x/best.pkl --out x.mp4             # video
+```
+`--rep` takes `full`, `full_H4` (raw 4-action chunks) or a decoder file; `--repeat 4` executes each action 4 times; chunked
+decoders and `--repeat` need `--unroll 32/H` to keep the same batch size; `--init_logstd` sets the exploration noise σ.
 
 ## Checkpoints (Hugging Face)
 All finished PPO checkpoints (`best.pkl` + `train.csv`, `cpu_eval.json`, `args.json`), every decoder in `reps/` and the
@@ -21,56 +78,47 @@ processed demos in `data/` are on https://huggingface.co/theOman/CSC2626_Project
 here below that folder). From the repo root:
 `hf download theOman/CSC2626_Project --include "Owen_checkpoints/*" --local-dir hf_ckpt && cp -r hf_ckpt/Owen_checkpoints/. . && rm -rf hf_ckpt`
 
-## State variants (`latact/envs.py`)
+## Implementation notes
+**Tasks.** `AdroitHand{Relocate,Pen,Door,Hammer}-v1`, dense DAPG reward, 200-step episodes. Success = goal achieved for >25
+steps (>20 for pen) in an episode (DAPG criterion); any-step and final-step success are logged too.
+
+**Reward sign bug in gymnasium-robotics 1.4.2.** Relocate, door and hammer reward `+0.1*||palm - object||` (moving *away* from
+the ball / handle / hammer). We use the original DAPG `-0.1` on both CPU and GPU (`envs.relocate_reward`, `door_reward`,
+`hammer_reward`). The CPU runs in `runs/week1/relocate` still used the buggy reward.
+
+**State variants** (`latact/envs.py`), used as policy input (`--obs_mode`) or decoder context (`--conds`):
 | name | contents | dim (reloc / pen) |
 |---|---|---|
-| `priv` | std obs + full MuJoCo qpos & qvel (hand + object) + 6 fingertip/palm–object contact flags | 117 / 111 |
+| `priv` | std obs + full MuJoCo qpos & qvel (hand + object) + log(1 + hand touch sensors) | 117 / 111 |
 | `priv_approx` | std obs + finite-difference velocity of std obs | 78 / 90 |
 | `std` | standard Adroit observation | 39 / 45 |
 | `proprio` | hand joint angles + goal only (no object info) | 33 / 27 |
-| `hand` (decoder cond only) | hand joint angles (the proposal's s_r) | 30 / 24 |
+| `hand` (decoder only) | hand joint angles (the proposal's s_r) | 30 / 24 |
+| `none` (decoder only) | nothing (unconditional decoder) | 0 |
 
-Demo states are exact: we load each stored qpos/qvel into the sim and recompute every feature.
-**Gotcha:** in `relocate-human-v1` the stored `infos/obj_pos|palm_pos|target_pos` don't match the stored observations
-(up to 0.48 m off). We recover object anchor + target from the obs instead; this reproduces observations to <3 mm.
-Open-loop replay of the demo actions from the recovered initial states succeeds 25/25 for relocate.
+Demo states are exact: we load each stored qpos/qvel into the simulator and recompute every feature. **Gotcha:** in
+`relocate-human-v1` the stored `infos/obj_pos|palm_pos|target_pos` don't match the stored observations (up to 0.48 m off); we
+recover object anchor and target from the observation instead, which reproduces observations to <3 mm.
 
-## Action representations (`latact/action_reps.py`)
-All latent spaces are **whitened** so z ~ N(0, I) covers the demo action distribution, which means a fresh PPO policy explores the same region whatever the representation.
-- `full`: identity (baseline)
-- `pca_k`: top-k principal components of demo actions
-- `dct_k`: k lowest-frequency DCT-II components across the actuator index (data-independent basis)
-- `vae_<cond>_z<k>_b<beta>`: conditional VAE (proposal Eq. 6), decoder `a = tanh(f(z, cond))`, frozen during RL
+**Action representations** (`latact/action_reps.py`) are **whitened** so that z ~ N(0, I) covers the demo actions, i.e. a fresh
+PPO policy explores the same region of action space whatever the representation: `full` (identity), `full_H4` (4 raw actions
+per decision), `pca_k`, `dct_k` (k lowest-frequency DCT-II components across the actuator index), `vae_<cond>_z<k>_b<beta>[_H<h>]`
+(CVAE, decoder `a = tanh(f(z, cond))`, `_H` = chunk length), `sae_*` (sparse AE), `vq_*` (VQ-VAE; `_cont` = no snapping).
+Held-out metrics use 5 whole demo episodes: reconstruction R² and prior coverage (best of 256 decoded z ~ N(0, I) samples).
 
-Held-out evaluation uses 5 whole demo episodes: reconstruction R², plus **prior coverage**. Prior coverage samples 256 z ~ N(0, I) at each held-out state and takes the best-matching decoded action's MSE, i.e. whether unit-Gaussian exploration can reach the demo action.
+**GPU port** (`latact/mjx_env.py`). Same MjModel and actuator gains, frame skip 5, reset distributions, observations, rewards
+and success as the CPU envs. Randomization that gymnasium-robotics applies by editing the model lives in the state instead: the
+relocate object offset in its slide joints, the door frame and nail board as mocap bodies. PPO defaults: 4096 envs × 32-step
+unroll, 4 epochs × 32 minibatches, policy/value MLP 512-256-128 (SiLU), 30–110k env steps/s. Keep `naccdmax` small (8/env) or
+Warp runs out of memory inside CUDA-graph capture. GPU vs CPU (`media/validate_<task>.json`): one-step errors ~1e-7 (median),
+identical open-loop demo replay success, and every reported success rate is re-measured on the CPU simulator.
 
-## Training
-```bash
-python -m latact.train_reps --task relocate --demos data/relocate_human.npz --out reps/relocate --linear --conds ''
-python -m latact.train_reps --task relocate --demos data/relocate_human.npz --out reps/relocate --conds hand,std,priv
-python -m latact.ppo --task relocate --obs_mode std --rep reps/relocate/vae_hand_z8_b0.001.pt --seed 0 --out runs/x
-#   --bc_demos data/relocate_human.npz   -> BC-initialize policy mean in the latent space (TA suggestion)
-python scripts/run_queue.py scripts/jobs_week1.txt --jobs 24     # batch runner
-python -m latact.plots curves --runs runs/week1 --out media/week1_curves.png
-python -m latact.viz policy --ckpt runs/.../best.pt --out media/x.mp4
-```
-PPO: 16 envs × 256 steps, 10 epochs, minibatch 512, lr 3e-4 (linear decay), γ=0.99, λ=0.95, obs + reward normalization, truncation bootstrapping.
+**Older CPU pipeline** (week 1): `python -m latact.ppo --task relocate --rep <decoder> --out runs/x` (16 envs × 256 steps,
+10 epochs, minibatch 512), batch runner `python scripts/run_queue.py scripts/jobs/jobs_week1.txt --jobs 24`.
 
-## GPU training (MJX / MuJoCo-Warp) — default from now on
-`latact/mjx_env.py` is a GPU port of both tasks (same model, reset distribution, obs, reward, success, feature variants).
-`latact/validate_mjx.py` checks it against CPU MuJoCo; see `media/gpu_vs_cpu.png`:
-one-step obs/reward error ~1e-7 median, demo replay success identical (relocate 25/25, pen 20/25), and GPU-trained policies
-score the same when evaluated on the CPU simulator (`python -m latact.viz evalcpu --ckpt run/best.pkl --out x.json`).
-```bash
-conda activate latact_mjx   # jax[cuda12], mujoco 4.0.1, mujoco-warp 4.0.1, warp-lang (cu12 build on CUDA-12 drivers)
-python -m latact.ppo_jax --task pen --obs_mode std --rep reps/pen/vae_hand_z8_b0.001.pt --seed 0 --out runs_gpu/x
-```
-Defaults: 4096 envs × 32-step unroll, 4 epochs × 32 minibatches, policy/value MLP 512-256-128 (SiLU), ~85-110k env steps/s per GPU.
-Notes: pen needs MuJoCo-Warp (plain MJX lacks cylinder-box collisions); keep `naccdmax` small (8/env) or Warp OOMs inside CUDA-graph capture.
-
-## Bug in gymnasium-robotics 1.4.2 relocate reward
-`AdroitHandRelocate-v1` uses `+0.1*||palm-obj||` (rewards moving away from the ball). We use the original DAPG `-0.1` on both CPU and GPU.
-CPU runs in `runs/week1/relocate` used the buggy reward.
+# Experiment log
+The sections below are the week-by-week record of results (Owen = Shengxiang Sun: relocate, pen, four-task comparison;
+Extension = Kirill Utyashev: door/hammer with BC initialization and cross-task transfer).
 
 ## Week 2 results (GPU PPO, 50M steps, 3 seeds; BC pilot 2 seeds)
 
@@ -262,7 +310,7 @@ with the same palm-distance sign fix as relocate (`envs.door_reward`, `envs.hamm
 (`scripts/validate_door_hammer.py`, `media/validate_{door,hammer}.json`): one-step obs/reward error ≤1e-5 (median),
 open-loop demo replay success identical (door 24%, hammer 32%), return correlation ≥0.999.
 Demos: `python -m latact.demos --task {door,hammer} --src raw_d4rl/{door,hammer}-human-v1.hdf5 --out data/{door,hammer}_human.npz`.
-Jobs: `scripts/make_door_hammer_jobs.py` (+ the full-chunk runs), queue `scripts/queue_week3_dh_capped.sh` (16 GB RAM cap).
+Jobs: `scripts/make_four_task_jobs.py`, queue `scripts/queue.sh scripts/jobs/jobs_gpu_week3_dh.txt` (16 GB RAM cap).
 
 ## Door/Hammer experiments
 

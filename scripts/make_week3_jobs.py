@@ -8,7 +8,7 @@
   C) action-chunk VAEs (H 4/8), D) VAE MLP width/depth, E) sparse autoencoder z8 std (L1 0/1e-4/1e-3/1e-2), all at sigma 1.0
   F) action repeat R=4 control (full/pca8/vae8std/vae8none at their best sigma), G) VQ-VAE z8 std (K 512/64, snap vs continuous)
 Earlier runs whose saved args match exactly (and that started after the last code change) are symlinked
-instead of re-run; everything else goes into scripts/jobs_gpu_week3.txt.
+instead of re-run; everything else goes into scripts/jobs/jobs_gpu_week3.txt.
   python scripts/make_week3_jobs.py
 """
 import glob
@@ -111,5 +111,5 @@ for out, rep, ls, bc, s, extra in jobs:
 for r in {j[1] for j in jobs}:
     assert r == "full" or os.path.exists(r), r
 todo.sort(key=lambda c: c.split("--out ")[1].split()[0].endswith("/s2"))  # stable: all seeds 0-1 first (sigma sweep, then VAE), then seed 2
-open("scripts/jobs_gpu_week3.txt", "w").write("\n".join(todo) + "\n")
+open("scripts/jobs/jobs_gpu_week3.txt", "w").write("\n".join(todo) + "\n")
 print(f"{len(jobs)} runs: {linked} reused, {len(todo)} to train")

@@ -1,5 +1,5 @@
 """Pen versions of the relocate action-chunk / action-repeat ablations (std obs, sigma 1 = the pen baselines' setting,
-50M steps, seeds 0-2) -> runs_gpu/week3_pen/pen/<name>/std/s<seed>; writes scripts/jobs_gpu_week3_pen.txt
+50M steps, seeds 0-2) -> runs_gpu/week3_pen/pen/<name>/std/s<seed>; writes scripts/jobs/jobs_gpu_week3_pen.txt
   chunk  : VAE decodes the next 4 actions per z (decoder sees nothing / std obs)
   repeat : each per-step action executed 4x (full joints, PCA-8, VAE-8 nothing / std obs)
   + seed 2 of the per-step VAE-8 (decoder sees nothing), which week 2 only ran with 2 seeds
@@ -22,5 +22,5 @@ for name, rep, s, extra in jobs:
     out = f"runs_gpu/week3_pen/pen/{name}/std/s{s}"
     lines.append(f"{BASE} --rep {rep} --seed {s}{extra} --out {out} && (python -m latact.viz evalcpu --ckpt {out}/best.pkl "
                  f"--out {out}/cpu_eval.json > {out}/cpu_eval.log 2>&1 || true)")
-open("scripts/jobs_gpu_week3_pen.txt", "w").write("\n".join(lines) + "\n")
+open("scripts/jobs/jobs_gpu_week3_pen.txt", "w").write("\n".join(lines) + "\n")
 print(len(lines), "runs")

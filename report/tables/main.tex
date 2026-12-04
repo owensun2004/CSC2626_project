@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Relocate} & \multicolumn{3}{c}{Pen} & \multicolumn{3}{c}{Door} & \multicolumn{3}{c}{Hammer} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10} \cmidrule(lr){11-13}
+ Action space & final & AUC & $T_{80}$ & final & AUC & $T_{80}$ & final & AUC & $T_{80}$ & final & AUC & $T_{80}$ \\
+\midrule
+Full joints & 96\,$\pm$\,4 & 42\,$\pm$\,15 & 30 & 100\,$\pm$\,0 & 72\,$\pm$\,3 & 20 & 100\,$\pm$\,0 & 79\,$\pm$\,0 & 15 & 93\,$\pm$\,10 & 42\,$\pm$\,25 & 25$^\dagger$ \\
+Full joints, same action $\times$4 & 99\,$\pm$\,1 & 69\,$\pm$\,4 & 20 & 97\,$\pm$\,2 & 63\,$\pm$\,3 & 30 & 100\,$\pm$\,0 & \textbf{91}\,$\pm$\,2 & 5 & 100\,$\pm$\,0 & 82\,$\pm$\,4 & 10 \\
+Full joints, chunk of 4 actions & 79\,$\pm$\,19 & 14\,$\pm$\,4 & 48$^\dagger$ & 91\,$\pm$\,2 & 52\,$\pm$\,2 & 45 & 97\,$\pm$\,1 & 55\,$\pm$\,3 & 40 & 100\,$\pm$\,0 & 69\,$\pm$\,2 & 20 \\
+PCA-8 & 67\,$\pm$\,31 & 34\,$\pm$\,19 & 38$^\dagger$ & 100\,$\pm$\,0 & 70\,$\pm$\,6 & 25 & 22\,$\pm$\,16 & 5\,$\pm$\,4 & -- & 0\,$\pm$\,0 & 0\,$\pm$\,0 & -- \\
+VAE-8 & 97\,$\pm$\,1 & 64\,$\pm$\,2 & 25 & 93\,$\pm$\,2 & 73\,$\pm$\,0 & 30 & 81\,$\pm$\,13 & 32\,$\pm$\,22 & 38$^\dagger$ & 100\,$\pm$\,0 & 69\,$\pm$\,11 & 20 \\
+VAE-8, chunk of 4 actions (ours) & 100\,$\pm$\,0 & \textbf{86}\,$\pm$\,0 & 10 & 100\,$\pm$\,0 & \textbf{74}\,$\pm$\,3 & 20 & 100\,$\pm$\,0 & 64\,$\pm$\,8 & 20 & 100\,$\pm$\,0 & \textbf{94}\,$\pm$\,0 & 5 \\
+\bottomrule
+\end{tabular}

@@ -2,7 +2,7 @@ raw_d4rl/
 minari_data/
 data/
 runs/
-reps/
+reps/**/*.pt
 *.pdf
 __pycache__/
 *.pyc
@@ -12,3 +12,6 @@ queue*.log
 logs/
 runs_gpu/**/cpu_eval.log
 runs_gpu/**/CLAIM
+!report/**/*.pdf
+!report/*.pdf
+logs_reps/
