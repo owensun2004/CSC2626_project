@@ -357,6 +357,57 @@ def fig_recon(out):
                 spearman_p_r2_gt_0_85=float(pv_h), points=[dict(label=p[0], family=p[1], r2=p[2], success=p[3]) for p in pts])
 
 
+def task_r2(task, kind, cond, dim, chunk=1, beta=0.001):
+    """Held-out R^2 of one representation from reps/<task>/metrics_*.json."""
+    for f in sorted(glob.glob(f"reps/{task}/metrics_*.json")):
+        if any(k in f for k in ["_w", "_L", "_sae", "_vq"]):  # architecture / latent-type ablations
+            continue
+        for m in json.load(open(f)):
+            if m["kind"] == kind and m["cond"] == cond and m["dim"] == dim and (m.get("chunk") or 1) == chunk \
+                    and (kind != "vae" or abs(m["beta"] - beta) < 1e-12):
+                return m["r2"]
+    return float("nan")
+
+
+def fig_recon_dims(out):
+    """Held-out R^2 vs latent size for PCA, DCT and VAEs on relocate and pen (the tasks with full sweeps)."""
+    fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.4), sharey=True)
+    for ax, t in zip(axs, ["relocate", "pen"]):
+        lin = json.load(open(f"reps/{t}/metrics_linear_linear.json"))
+        for kind, lab, col, ls in [("pca", "PCA", C_PCA, "-"), ("dct", "DCT", "#009e73", "-")]:
+            P = sorted((m["dim"], m["r2"]) for m in lin if m["kind"] == kind)
+            ax.plot(*zip(*P), color=col, ls=ls, lw=1.5, marker="o", ms=2.5, label=lab)
+        for cond, lab, col, ls in [("none", "VAE, unconditional", C_VAE, "--"), ("std", "VAE, std-conditioned", C_VAE, "-")]:
+            P = [(z, task_r2(t, "vae", cond, z)) for z in [2, 4, 6, 8, 12, 16]]
+            ax.plot(*zip(*P), color=col, ls=ls, lw=1.5, marker="s", ms=3, mfc="white" if cond == "none" else col, label=lab)
+        Z = [z for z in [8, 16] if not math.isnan(task_r2(t, "vae", "none", z, chunk=4))]
+        ax.plot(Z, [task_r2(t, "vae", "none", z, chunk=4) for z in Z], ls="none", marker="*", ms=9, color=C_OURS,
+                label="chunked VAE ($H$=4, ours)")
+        ax.axvline(8, color=GRAY, lw=0.8, zorder=0)
+        ax.set_title(t.capitalize(), loc="left", fontweight="bold", fontsize=10.5)
+        ax.set_xlabel("latent size $d_z$ (PCA/DCT: $k$)", fontsize=9), ax.set_xticks([1, 2, 4, 8, 12, 16, 20])
+        ax.set_ylim(0, 1.0), ax.tick_params(labelsize=8.5)
+    axs[0].set_ylabel("held-out $R^2$", fontsize=9.5)
+    axs[1].legend(fontsize=7.5, loc="center left", bbox_to_anchor=(1.0, 0.5))
+    save(fig, out, "fig_recon_dims")
+
+
+def table_tasks(out):
+    """Task summary and held-out R^2 of the three learned/linear 8-D representations of the main comparison."""
+    ACTS, OBS, SUCC = dict(relocate=30, pen=24, door=28, hammer=26), dict(relocate=39, pen=45, door=39, hammer=46), \
+        dict(relocate=25, pen=20, door=25, hammer=25)
+    rows = []
+    for t in TASKS:
+        n = len(np.load(f"data/{t}_human.npz")["actions"])
+        r = [task_r2(t, "pca", "none", 8), task_r2(t, "vae", "std", 8), task_r2(t, "vae", "none", 8, chunk=4)]
+        rows.append(f"{t.capitalize()} & {ACTS[t]} & {OBS[t]} & {n/1000:.1f}k & $>${SUCC[t]} & " + " & ".join(f"{v:.3f}" for v in r) + r" \\")
+    tex = "\n".join([r"\begin{tabular}{lrrrrrrr}", r"\toprule",
+                     r" & & & demo & success & \multicolumn{3}{c}{held-out $R^2$} \\ \cmidrule(lr){6-8}",
+                     r"Task & act. & obs. & trans. & steps & PCA-8 & VAE-8 & ours \\", r"\midrule", *rows, r"\bottomrule",
+                     r"\end{tabular}"])
+    open(f"{out}/tasks.tex", "w").write(tex + "\n")
+
+
 # ---------------------------------------------------------------------------------------------- tables / stats
 def fmt(v, d=0):
     return f"{np.mean(v):.{d}f}\\,$\\pm$\\,{np.std(v):.{d}f}"
@@ -452,6 +503,8 @@ def main():
     fig_ablation(figs, report=True)
     fig_sigma(figs)
     st = dict(recon_vs_success=fig_recon(figs))
+    fig_recon_dims(figs)
+    table_tasks(tabs)
     st.update(table_main(tabs))
     table_validation(tabs)
     json.dump(st, open(f"{a.out}/stats.json", "w"), indent=1, default=float)
