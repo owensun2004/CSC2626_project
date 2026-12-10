@@ -6,6 +6,16 @@ Written for an agent or person starting with **no context**. Last updated 2026-1
 
 Kirill’s transfer modules, optional PPO flags, results and report figures are now included. See [reproducibility/transfer/README.md](reproducibility/transfer/README.md) for the exact scope, checkpoint restoration and seed-protocol notes. The earlier status notes below describe the pre-merge snapshot.
 
+## Post-merge check of Owen's part (2026-12-10, after Kirill's transfer release)
+- Kirill changed shared files (`latact/mjx_env.py`, `ppo_jax.py`, `envs.py`, `action_reps.py`, `train_reps.py`, ...). Re-checked:
+  `scripts/make_figures.py` still reproduces every table byte-identically; a 3M-step PPO smoke run of our chunked VAE on
+  hammer runs at the usual speed (~24k env steps/s).
+- **Simulator change:** door / hammer no longer use mocap bodies; the door frame / nail board position is now a per-env
+  model input (`AdroitMJX._model(anchor)`), and the pen target geometry is rotated per env. `scripts/validate_door_hammer.py`
+  now passes the anchor to `physics` and the new simulator still matches the CPU reference (door: replay 24/24 %, return
+  corr 0.99993; hammer: 32/32 %, corr 0.995; one-step errors 1e-8 to 1e-6). The tracked `media/validate_{door,hammer}.json`
+  (report Table III) are from the original mocap version that produced our runs.
+
 ## 1. The project in three lines
 CSC2626 final project "Learning Compact Latent Actions for Dexterous Manipulation", team: Natasha Yang, Kirill Utyashev,
 Shengxiang (Owen) Sun, Chang Liu. Owen's part = the simulated RL study (PPO through frozen PCA / VAE / chunked-VAE decoders on

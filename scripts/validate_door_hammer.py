@@ -1,4 +1,4 @@
-"""CPU (gymnasium-robotics + sign-fixed reward) vs GPU (MJX-Warp, mocap-randomized body) checks for door / hammer.
+"""CPU (gymnasium-robotics + sign-fixed reward) vs GPU (MJX-Warp, per-env door-frame / nail-board position) checks for door / hammer.
   A. same demo state -> std obs + reward + success
   B. same demo state + demo action -> next std obs / reward
   C. open-loop replay of all 25 demos from their initial state: per-episode success (DAPG criterion) and return
@@ -42,7 +42,7 @@ st = lambda k: jnp.asarray(np.stack([r[k] for r in R]))
 d = jax.jit(g.init_data)(st("qpos"), st("qvel"), st("anchor"))
 z = jnp.zeros((len(R), 3))
 go0, (gr0, _) = np.asarray(g.std_obs(d, z)), g.reward(d, z)
-d1 = jax.jit(g.physics)(d, st("act"))
+d1 = jax.jit(g.physics)(d, st("act"), st("anchor"))
 go1, (gr1, _) = np.asarray(g.std_obs(d1, z)), g.reward(d1, z)
 mask = np.ones(go0.shape[1], bool)
 if task == "hammer":
@@ -74,10 +74,11 @@ alive = np.zeros((T, E), bool)
 for j, e in enumerate(eps):
     for i, r in enumerate(eps[e]):
         acts[i, j], alive[i, j] = r["act"], True
+anc = jnp.asarray(np.stack([r["anchor"] for r in v0]))
 phys, rw = jax.jit(g2.physics), jax.jit(lambda d: g2.reward(d, jnp.zeros((E, 3))))
 G, ret = np.zeros(E), np.zeros(E)
 for i in range(T):
-    d = phys(d, jnp.asarray(acts[i]))
+    d = phys(d, jnp.asarray(acts[i]), anc)
     rr, s = rw(d)
     G += np.asarray(s) * alive[i]; ret += np.asarray(rr) * alive[i]
 out["C_success_cpu"], out["C_success_gpu"] = float(np.mean(cpu_s)), float(np.mean(G > SUCCESS_STEPS[task]))
