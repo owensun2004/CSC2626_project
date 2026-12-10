@@ -18,9 +18,8 @@ import torch
 import torch.nn as nn
 
 from latact.action_reps import load_rep
-from latact.envs import SUCCESS_STEPS, make_env
+from latact.envs import ACT_DIM, REWARD_VERSION, SUCCESS_STEPS, make_env
 
-ACT_DIM = {"relocate": 30, "pen": 24, "door": 28, "hammer": 26}
 
 
 class VecEnv:
@@ -89,9 +88,10 @@ class Agent(nn.Module):
         return torch.distributions.Normal(self.actor(x), self.logstd.exp().expand(x.shape[0], -1))
 
 
-def bc_init(agent, rep, obs_rms, demos_path, obs_mode, epochs, device):
-    d = np.load(demos_path)
-    obs, a, c = d[f"feat_{obs_mode}"], d["actions"], d[f"feat_{rep.cond_mode}"]
+def bc_init(agent, rep, obs_rms, demos_path, obs_mode, epochs, device, val_episodes=0, split_seed=0):
+    from latact.demos import load_demos
+    d = load_demos(demos_path, rep.cond_mode, obs_mode, val_episodes=val_episodes, seed=split_seed)["train"]
+    obs, a, c = d["obs"], d["a"], d["cond"]
     obs_rms.update(obs)
     with torch.no_grad():
         z = rep.encode(torch.as_tensor(a), torch.as_tensor(c)).numpy()
@@ -149,10 +149,13 @@ def main():
     p.add_argument("--init_logstd", type=float, default=0.0)
     p.add_argument("--bc_demos", default=None)
     p.add_argument("--bc_epochs", type=int, default=200)
+    p.add_argument("--bc_val_episodes", type=int, default=0)
+    p.add_argument("--demo_split_seed", type=int, default=0)
     p.add_argument("--eval_every", type=int, default=500_000)
     p.add_argument("--eval_episodes", type=int, default=20)
     p.add_argument("--out", required=True)
     args = p.parse_args()
+    args.reward_version = REWARD_VERSION
 
     torch.set_num_threads(1)
     os.makedirs(args.out, exist_ok=True)
@@ -170,7 +173,8 @@ def main():
     agent = Agent(obs_dim, rep.dim, init_logstd=args.init_logstd).to(device)
     obs_rms, ret_rms = RunningMeanStd(obs_dim), RunningMeanStd(())
     if args.bc_demos:
-        bc_init(agent, rep, obs_rms, args.bc_demos, args.obs_mode, args.bc_epochs, device)
+        bc_init(agent, rep, obs_rms, args.bc_demos, args.obs_mode, args.bc_epochs, device,
+                args.bc_val_episodes, args.demo_split_seed)
     opt = torch.optim.Adam(agent.parameters(), lr=args.lr, eps=1e-5)
     print(f"task={args.task} obs={args.obs_mode}({obs_dim}) rep={rep.kind}/{rep.cond_mode} z_dim={rep.dim}", flush=True)
 

@@ -1,0 +1,16 @@
+Cross-task action-prior transfer with four-step action chunks ($H=4$).
+Each policy trains for approximately 50M physical environment steps.
+Points show the mean success rate over three seeds; whiskers show sample standard
+deviation, truncated at $[0,100]\%$ for display. Dashed lines and gray bands show
+raw-action PPO references ($H=1$, mean $\pm$ sample standard deviation).
+At zero target demonstrations, scratch uses an untrained frozen VAE and
+pretrained uses a frozen source-only VAE. Positive budgets count training
+demonstrations; five additional demonstrations are held out for VAE selection.
+Pen, Door and Hammer decode all native controls through the VAE; Relocate uses
+a 24-action hand/wrist decoder with six additional controls produced directly
+by PPO. Scratch points at $N=20$ for Pen, Door and Hammer use Owen's fixed-VAE
+cohort; other scratch points vary both VAE and PPO seeds.
+Success is averaged over each run's last three GPU evaluations; Owen's
+evaluations are spaced by 5M steps versus 1M in the transfer study.
+The Door/Hammer reference and transfer cohorts also use different simulator
+implementations for the randomized fixtures.

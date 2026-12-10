@@ -1,4 +1,9 @@
 raw_d4rl/
+.venv/
+*.egg-info/
+build/
+dist/
+.cache/
 minari_data/
 data/
 runs/
@@ -10,8 +15,34 @@ runs_gpu/**/*.pkl
 runs_gpu/**/log.txt
 queue*.log
 logs/
+.tools/
+/runs_gpu/fir_quick_test/
+/runs_gpu/extension_v1/smoke/
+/runs_gpu/extension_v1/benchmark*/
 runs_gpu/**/cpu_eval.log
 runs_gpu/**/CLAIM
 !report/**/*.pdf
 !report/*.pdf
 logs_reps/
+
+/runs_gpu/extension_v1/monitor/
+/runs_gpu/transfer_pen_v1/monitor/
+/runs_gpu/transfer_suite_v1/monitor/
+/runs_gpu/transfer_suite_v1/smoke/
+runs_gpu/**/*.pt
+/runs_gpu/temporal_v1/monitor/
+/runs_gpu/temporal_v1/smoke/
+/runs_gpu/random_vae_pen_v1/monitor/
+/runs_gpu/pen_vae_selection_v1/monitor/
+/runs_gpu/pen_vae_selection_v1/smoke/
+/runs_gpu/pen_chunk_transfer_v1/monitor/
+/runs_gpu/pen_chunk_transfer_v1/smoke/
+/runs_gpu/transfer_h1_all_v1/monitor/
+/runs_gpu/transfer_h1_all_v1/smoke/
+
+# Generated LaTeX build products.
+/report/plots/**/*.log
+/report/plots/**/*.aux
+
+# Also ignore a local data symlink used for validation.
+/data

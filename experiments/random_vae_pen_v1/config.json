@@ -1,0 +1,40 @@
+{
+  "group": "random_vae_pen_v1",
+  "task": "pen",
+  "latent_dim": 8,
+  "conditioning": "none",
+  "hidden": 256,
+  "layers": 3,
+  "chunk": 1,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "supervised_updates": 0,
+  "source_demonstrations": 0,
+  "target_training_demonstrations": 0,
+  "frozen_encoder_decoder": true,
+  "policy_observations": "std",
+  "policy_bc": false,
+  "initial_sigma": 1.0,
+  "total_steps": 50000000,
+  "num_envs": 4096,
+  "unroll": 32,
+  "epochs": 4,
+  "minibatches": 32,
+  "lr": 0.0003,
+  "policy_hidden": "512,256,128",
+  "eval_every": 1000000,
+  "eval_envs": 256,
+  "target_test_episodes": [
+    0,
+    3,
+    12,
+    15,
+    21
+  ],
+  "target_test_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+  "encoder_used": "Reconstruction metrics only; PPO uses the decoder",
+  "gpu_scheduling": "after existing local temporal batch; two concurrent PPO workers"
+}

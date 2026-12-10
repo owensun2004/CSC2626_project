@@ -1,0 +1,22 @@
+\providecommand{\transferhammerdata}{hammer.csv}
+\definecolor{hammerblue}{HTML}{0072B2}
+\begin{tikzpicture}
+\begin{axis}[
+  width=6.6cm,height=2.8cm,scale only axis,
+  xmin=-0.4,xmax=2.4,ymin=-5,ymax=105,
+  xtick={0,1,2},xticklabels={Pen,Relocate,Door},ytick={0,50,100},
+  xlabel={Source task},ylabel={Success rate (\%)},
+  tick label style={font=\fontsize{7.5}{9}\selectfont},
+  label style={font=\fontsize{8.5}{10}\selectfont},
+  axis lines*=left,axis line style={black!55,line width=0.35pt},
+  tick align=outside,tick style={black!55,line width=0.35pt},major tick length=2pt,
+  ymajorgrids,grid style={black!9,line width=0.3pt},clip=false,
+]
+\addplot[only marks,mark=square*,mark size=2.5pt,hammerblue,
+  error bars/.cd,y dir=both,y explicit,error bar style={line width=0.6pt}]
+  table[col sep=comma,x=source_index,y=success_percent,y error=sd_percent]{\transferhammerdata};
+\node[above,font=\fontsize{8}{10}\selectfont] at (axis cs:0,6) {0\%};
+\node[above,font=\fontsize{8}{10}\selectfont] at (axis cs:1,6) {0\%};
+\node[above,font=\fontsize{8}{10}\selectfont] at (axis cs:2,6) {0\%};
+\end{axis}
+\end{tikzpicture}

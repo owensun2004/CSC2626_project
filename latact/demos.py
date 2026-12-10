@@ -27,7 +27,7 @@ def iter_demo_states(task, src, env, max_episodes=None):
     """Yields (episode, step_index, stored_obs, action) after loading the exact demo state into `env`."""
     f = h5py.File(src, "r")
     O, A = f["observations"][:], f["actions"][:]
-    extra = {"pen": ["desired_orien"], "door": ["door_body_pos"], "hammer": ["board_pos"]}.get(task, [])
+    extra = {"relocate": [], "pen": ["desired_orien"], "door": ["door_body_pos"], "hammer": ["board_pos"]}[task]
     I = {k: f["infos"][k][:] for k in ["qpos", "qvel"] + extra}
     starts, ends = episode_bounds(f)
     if max_episodes:
@@ -40,11 +40,14 @@ def iter_demo_states(task, src, env, max_episodes=None):
             anchor = palm - O[s, 30:33] - I["qpos"][s][30:33]
             target = palm - O[s, 33:36]
             sd = lambda i: dict(qpos=I["qpos"][i], qvel=I["qvel"][i], obj_pos=anchor, target_pos=target)
+        elif task == "pen":
+            sd = lambda i: dict(qpos=I["qpos"][i], qvel=I["qvel"][i], desired_orien=I["desired_orien"][i])
         else:
-            sd = lambda i: {"qpos": I["qpos"][i], "qvel": I["qvel"][i], **{k: I[k][i] for k in extra}}
+            sd = lambda i: dict(qpos=I["qpos"][i], qvel=I["qvel"][i], **{k: I[k][i] for k in extra})
         for i in range(s, t_end + 1):
             u.set_env_state(sd(i))
             yield e, i - s, O[i], A[i]
+    f.close()
 
 
 def convert(task, src, out, max_episodes=None):
@@ -75,7 +78,9 @@ def convert(task, src, out, max_episodes=None):
         episode=np.asarray(ep_id),
         t=np.asarray(t_id),
         **{f"feat_{k}": np.asarray(v, np.float32) for k, v in feats.items()},
+        reconstruction_max_error=np.max(rec_err),
     )
+    env.close()
 
 
 def load_demos(path, cond_mode="none", obs_mode=None, val_episodes=5, seed=0):
@@ -83,6 +88,8 @@ def load_demos(path, cond_mode="none", obs_mode=None, val_episodes=5, seed=0):
     Held-out split is by whole episode (last `val_episodes` of a fixed permutation)."""
     d = np.load(path)
     eps = np.unique(d["episode"])
+    if val_episodes < 0 or (val_episodes and val_episodes >= len(eps)):
+        raise ValueError("val_episodes must leave at least one training episode")
     perm = np.random.RandomState(seed).permutation(eps)
     val = set(perm[-val_episodes:].tolist()) if val_episodes else set()
     m = np.array([e in val for e in d["episode"]])

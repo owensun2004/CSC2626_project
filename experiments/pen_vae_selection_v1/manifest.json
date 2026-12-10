@@ -1,0 +1,1879 @@
+{
+  "group": "pen_vae_selection_v1",
+  "config": "experiments/pen_vae_selection_v1/config.json",
+  "counts": {
+    "adapt_vae": 30,
+    "ppo": 30
+  },
+  "total_training_jobs": 60,
+  "original_demo_sha256": {
+    "relocate": "4a56a16599b325b877a4cd01937674c91d15a79f320a6d946dcd337b9160baa1",
+    "pen": "f641707bb8e6b17125094a31e58635c58e4e597d2e079990f67e3bea1901b45a",
+    "door": "5cde41ce8cbb6575491b8e843256f7fe3257787318c7206dc0b879e49c6a462a",
+    "hammer": "6794ced76c99e529a3de0abde657aecf44da201f7a3a9184ab3a82b64d0b8cef"
+  },
+  "reused_bc": [
+    {
+      "id": "ppo_pen_bc_scratch_n2_s0",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n2/std/s0",
+      "train_sha256": "1dc45716ef73785ece91456d293e3a128706337235c0d89d67dc733b185484fc"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n2_s0",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n2/std/s0",
+      "train_sha256": "c74b7aa1014fdf608dca1e5f41067726edad193b960b9f4d5b24d6a6484f1d2c"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n4_s0",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n4/std/s0",
+      "train_sha256": "2c20151e526a6ae3830d1297c333334b96253d882178a5ede545d96827505ef8"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n4_s0",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n4/std/s0",
+      "train_sha256": "2efaba3a9e8330b1839ce747b88ebc7128967abaabd3010a72b3bbe094f13c3b"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n8_s0",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n8/std/s0",
+      "train_sha256": "22ad2dfeadbb858b657e39b4ae28e91d5d5667eb4f074739673ea85268879dad"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n8_s0",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n8/std/s0",
+      "train_sha256": "f0c37e34dc118a41c12c7527b2f8bd65094a2e8dd321a188b72185901e322e28"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n16_s0",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n16/std/s0",
+      "train_sha256": "cf80ec8d7b795501b74ff96cbfa1f3504206f1ed9291f872f18eee192c0cb92b"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n16_s0",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n16/std/s0",
+      "train_sha256": "c7fa92309809fe9f80f78be1ef484f76420d34ae086702335d71fa9728b7b5e4"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n20_s0",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n20/std/s0",
+      "train_sha256": "930ed7a6d47d224397a89633bace41bf50edf050f64d2d618421cbc3cb7ed793"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n20_s0",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n20/std/s0",
+      "train_sha256": "4641a82dc76b51ab7e6e9c5800a315c9429f0c4ea05215d927d3fe6fc3b8703f"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n2_s1",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n2/std/s1",
+      "train_sha256": "e0143f20b70713f41ee9f3a4eabeb477f83e7614d3a85e059c5d42b9d4876136"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n2_s1",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n2/std/s1",
+      "train_sha256": "71724a2ba7d4e4241515c7054f0a51dddcdb1bb4b9da17fdc810ad2a2e346bb6"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n4_s1",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n4/std/s1",
+      "train_sha256": "449fe663c2bab793c99c4b7b04b821ccf0d5967d6db82dd1613838ad8ac99b41"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n4_s1",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n4/std/s1",
+      "train_sha256": "94bc1cd49d90da92b7b318220dbaba8354bfd021f804cc42eceb036745f5a5f1"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n8_s1",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n8/std/s1",
+      "train_sha256": "727b6a8b647ccc682470bb8b499b87efc92e8ca7091608aebb54c37f58929e76"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n8_s1",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n8/std/s1",
+      "train_sha256": "91f35a142f9b738e7175c53284c3afc47c143d7a330cbefcb64e2fb4c73b743b"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n16_s1",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n16/std/s1",
+      "train_sha256": "ede384a5234920f8add47b49d2d0a9dccedd4586c011f0f34b23925a4b66771b"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n16_s1",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n16/std/s1",
+      "train_sha256": "fde50075550440f8ed97f3664392f5847437fbaa948d1d7f4e1317d285470ae0"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n20_s1",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n20/std/s1",
+      "train_sha256": "ad9d781ee55aa4191878af3c9bacd70629a03cd293c838e41f61692f5b21678d"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n20_s1",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n20/std/s1",
+      "train_sha256": "4a65b98ec5ecf4731cc31a37c9ab986a93ad12299700bf339c6a190fcdd534ee"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n2_s2",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n2/std/s2",
+      "train_sha256": "366869fb56c1ab3fa4032e7e2a44ebc9fba5e20650a896feff8b906ed1044302"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n2_s2",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n2/std/s2",
+      "train_sha256": "edf004657497478ac65b9e162df8342c88b52dd301221fc33bbc64eee5d237d9"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n4_s2",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n4/std/s2",
+      "train_sha256": "f62fa8082ac694c7d0eddb86b2564a8bbdc1ccf99ef74f7902bd409d4bc2bf15"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n4_s2",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n4/std/s2",
+      "train_sha256": "a01a3178272c6f8fdf0ce2d53ab481dd399e37fd5b04b4cde178e5747bb443a3"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n8_s2",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n8/std/s2",
+      "train_sha256": "ab53853273a8ddd176cd17e3e773dc22559676bb21da00826dccac30e42059c3"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n8_s2",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n8/std/s2",
+      "train_sha256": "232fcab60c6e0df3fb7f2a436d68aab42fdf92d77732f0a0b18ac0a4074eeb08"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n16_s2",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n16/std/s2",
+      "train_sha256": "b6028b6b6817fdd45591e2aa074bcfcfb52485eda1dfb5c9411e159bcf76edb2"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n16_s2",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n16/std/s2",
+      "train_sha256": "f4abad0556ca33945f6fe778b10ac8a1c956595486255f6cd3b6ebadba8502d7"
+    },
+    {
+      "id": "ppo_pen_bc_scratch_n20_s2",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_scratch_n20/std/s2",
+      "train_sha256": "fa616039987f60742dd88d2af04a44178c29302d9a79522eeebb001a04e1469b"
+    },
+    {
+      "id": "ppo_pen_bc_pretrained_n20_s2",
+      "out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/bc_pretrained_n20/std/s2",
+      "train_sha256": "a3a48845761a0dd80e8472065f09e88b5a2db5d2ccf7635f04738bfe1d03d27c"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "pen_vae_scratch_n2_s0",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 2,
+      "seed": 0,
+      "episodes": [
+        7,
+        23
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n2_s0.npz",
+      "dataset_sha256": "4e0f1ece3d84feaddf7dc270acdf1c4b6aa4543b1f02f4b65db4512fb664053f",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n2/s0",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n2/s0",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n2_s0 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n2/s0"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n2_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n2/std/s0",
+      "dependencies": [
+        "pen_vae_scratch_n2_s0"
+      ],
+      "target": "pen",
+      "seed": 0,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 2,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n2/s0/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n2_s0 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n2/std/s0",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n2/std/s0"
+    },
+    {
+      "id": "pen_vae_pretrained_n2_s0",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 2,
+      "seed": 0,
+      "episodes": [
+        7,
+        23
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n2_s0.npz",
+      "dataset_sha256": "4e0f1ece3d84feaddf7dc270acdf1c4b6aa4543b1f02f4b65db4512fb664053f",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n2/s0",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n2/s0",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n2_s0 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n2/s0"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n2_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n2/std/s0",
+      "dependencies": [
+        "pen_vae_pretrained_n2_s0"
+      ],
+      "target": "pen",
+      "seed": 0,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 2,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n2/s0/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n2_s0 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n2/std/s0",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n2/std/s0"
+    },
+    {
+      "id": "pen_vae_scratch_n4_s0",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 4,
+      "seed": 0,
+      "episodes": [
+        7,
+        23,
+        5,
+        8
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n4_s0.npz",
+      "dataset_sha256": "51e2d823ca301a497395fa18846f4deceeaf74363882e0565222cd11524a21a5",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n4/s0",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n4/s0",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n4_s0 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n4/s0"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n4_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n4/std/s0",
+      "dependencies": [
+        "pen_vae_scratch_n4_s0"
+      ],
+      "target": "pen",
+      "seed": 0,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 4,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n4/s0/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n4_s0 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n4/std/s0",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n4/std/s0"
+    },
+    {
+      "id": "pen_vae_pretrained_n4_s0",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 4,
+      "seed": 0,
+      "episodes": [
+        7,
+        23,
+        5,
+        8
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n4_s0.npz",
+      "dataset_sha256": "51e2d823ca301a497395fa18846f4deceeaf74363882e0565222cd11524a21a5",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n4/s0",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n4/s0",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n4_s0 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n4/s0"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n4_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n4/std/s0",
+      "dependencies": [
+        "pen_vae_pretrained_n4_s0"
+      ],
+      "target": "pen",
+      "seed": 0,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 4,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n4/s0/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n4_s0 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n4/std/s0",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n4/std/s0"
+    },
+    {
+      "id": "pen_vae_scratch_n8_s0",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 8,
+      "seed": 0,
+      "episodes": [
+        7,
+        23,
+        5,
+        8,
+        18,
+        20,
+        4,
+        16
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n8_s0.npz",
+      "dataset_sha256": "88f4c47cbebb409c58b6e0fc2ec918b21010cc09bd72b3e48055144c682efdf1",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n8/s0",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n8/s0",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n8_s0 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n8/s0"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n8_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n8/std/s0",
+      "dependencies": [
+        "pen_vae_scratch_n8_s0"
+      ],
+      "target": "pen",
+      "seed": 0,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 8,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n8/s0/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n8_s0 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n8/std/s0",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n8/std/s0"
+    },
+    {
+      "id": "pen_vae_pretrained_n8_s0",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 8,
+      "seed": 0,
+      "episodes": [
+        7,
+        23,
+        5,
+        8,
+        18,
+        20,
+        4,
+        16
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n8_s0.npz",
+      "dataset_sha256": "88f4c47cbebb409c58b6e0fc2ec918b21010cc09bd72b3e48055144c682efdf1",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n8/s0",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n8/s0",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n8_s0 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n8/s0"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n8_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n8/std/s0",
+      "dependencies": [
+        "pen_vae_pretrained_n8_s0"
+      ],
+      "target": "pen",
+      "seed": 0,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 8,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n8/s0/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n8_s0 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n8/std/s0",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n8/std/s0"
+    },
+    {
+      "id": "pen_vae_scratch_n16_s0",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 16,
+      "seed": 0,
+      "episodes": [
+        7,
+        23,
+        5,
+        8,
+        18,
+        20,
+        4,
+        16,
+        13,
+        14,
+        6,
+        19,
+        10,
+        11,
+        22,
+        17
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n16_s0.npz",
+      "dataset_sha256": "1844e3b3f55be0d6d112010ebb339a8b88fcbb7af8540de1ddc5cd27437c5e6b",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n16/s0",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n16/s0",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n16_s0 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n16/s0"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n16_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n16/std/s0",
+      "dependencies": [
+        "pen_vae_scratch_n16_s0"
+      ],
+      "target": "pen",
+      "seed": 0,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 16,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n16/s0/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n16_s0 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n16/std/s0",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n16/std/s0"
+    },
+    {
+      "id": "pen_vae_pretrained_n16_s0",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 16,
+      "seed": 0,
+      "episodes": [
+        7,
+        23,
+        5,
+        8,
+        18,
+        20,
+        4,
+        16,
+        13,
+        14,
+        6,
+        19,
+        10,
+        11,
+        22,
+        17
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n16_s0.npz",
+      "dataset_sha256": "1844e3b3f55be0d6d112010ebb339a8b88fcbb7af8540de1ddc5cd27437c5e6b",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n16/s0",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n16/s0",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n16_s0 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n16/s0"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n16_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n16/std/s0",
+      "dependencies": [
+        "pen_vae_pretrained_n16_s0"
+      ],
+      "target": "pen",
+      "seed": 0,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 16,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n16/s0/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n16_s0 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n16/std/s0",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n16/std/s0"
+    },
+    {
+      "id": "pen_vae_scratch_n20_s0",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 20,
+      "seed": 0,
+      "episodes": [
+        7,
+        23,
+        5,
+        8,
+        18,
+        20,
+        4,
+        16,
+        13,
+        14,
+        6,
+        19,
+        10,
+        11,
+        22,
+        17,
+        2,
+        1,
+        9,
+        24
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n20_s0.npz",
+      "dataset_sha256": "ee89ecead671aaecb9679900609b07c82cad76812dc163fbb547c2b5fbc84714",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n20/s0",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n20/s0",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n20_s0 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n20/s0"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n20_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n20/std/s0",
+      "dependencies": [
+        "pen_vae_scratch_n20_s0"
+      ],
+      "target": "pen",
+      "seed": 0,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 20,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n20/s0/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n20_s0 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n20/std/s0",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n20/std/s0"
+    },
+    {
+      "id": "pen_vae_pretrained_n20_s0",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 20,
+      "seed": 0,
+      "episodes": [
+        7,
+        23,
+        5,
+        8,
+        18,
+        20,
+        4,
+        16,
+        13,
+        14,
+        6,
+        19,
+        10,
+        11,
+        22,
+        17,
+        2,
+        1,
+        9,
+        24
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n20_s0.npz",
+      "dataset_sha256": "ee89ecead671aaecb9679900609b07c82cad76812dc163fbb547c2b5fbc84714",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n20/s0",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n20/s0",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n20_s0 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n20/s0"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n20_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n20/std/s0",
+      "dependencies": [
+        "pen_vae_pretrained_n20_s0"
+      ],
+      "target": "pen",
+      "seed": 0,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 20,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n20/s0/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n20_s0 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n20/std/s0",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n20/std/s0"
+    },
+    {
+      "id": "pen_vae_scratch_n2_s1",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 2,
+      "seed": 1,
+      "episodes": [
+        2,
+        19
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n2_s1.npz",
+      "dataset_sha256": "7fbd81e1ef069a25aa6dc340d21aa1aa432ae6626d4fb1f6fc89f281a21b1cbb",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n2/s1",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n2/s1",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n2_s1 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n2/s1"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n2_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n2/std/s1",
+      "dependencies": [
+        "pen_vae_scratch_n2_s1"
+      ],
+      "target": "pen",
+      "seed": 1,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 2,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n2/s1/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n2_s1 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n2/std/s1",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n2/std/s1"
+    },
+    {
+      "id": "pen_vae_pretrained_n2_s1",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 2,
+      "seed": 1,
+      "episodes": [
+        2,
+        19
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n2_s1.npz",
+      "dataset_sha256": "7fbd81e1ef069a25aa6dc340d21aa1aa432ae6626d4fb1f6fc89f281a21b1cbb",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n2/s1",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n2/s1",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n2_s1 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n2/s1"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n2_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n2/std/s1",
+      "dependencies": [
+        "pen_vae_pretrained_n2_s1"
+      ],
+      "target": "pen",
+      "seed": 1,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 2,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n2/s1/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n2_s1 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n2/std/s1",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n2/std/s1"
+    },
+    {
+      "id": "pen_vae_scratch_n4_s1",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 4,
+      "seed": 1,
+      "episodes": [
+        2,
+        19,
+        1,
+        4
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n4_s1.npz",
+      "dataset_sha256": "68d4a230885ab38222d5a501309aec9cc3cfe40c0659f04798dbb4771d3f5e0f",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n4/s1",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n4/s1",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n4_s1 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n4/s1"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n4_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n4/std/s1",
+      "dependencies": [
+        "pen_vae_scratch_n4_s1"
+      ],
+      "target": "pen",
+      "seed": 1,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 4,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n4/s1/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n4_s1 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n4/std/s1",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n4/std/s1"
+    },
+    {
+      "id": "pen_vae_pretrained_n4_s1",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 4,
+      "seed": 1,
+      "episodes": [
+        2,
+        19,
+        1,
+        4
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n4_s1.npz",
+      "dataset_sha256": "68d4a230885ab38222d5a501309aec9cc3cfe40c0659f04798dbb4771d3f5e0f",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n4/s1",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n4/s1",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n4_s1 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n4/s1"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n4_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n4/std/s1",
+      "dependencies": [
+        "pen_vae_pretrained_n4_s1"
+      ],
+      "target": "pen",
+      "seed": 1,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 4,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n4/s1/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n4_s1 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n4/std/s1",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n4/std/s1"
+    },
+    {
+      "id": "pen_vae_scratch_n8_s1",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 8,
+      "seed": 1,
+      "episodes": [
+        2,
+        19,
+        1,
+        4,
+        23,
+        9,
+        13,
+        8
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n8_s1.npz",
+      "dataset_sha256": "d9495bf4173fe5bc1609641f2ac5bfd3a206f042d85936b1f65dde75b2f05f5d",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n8/s1",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n8/s1",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n8_s1 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n8/s1"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n8_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n8/std/s1",
+      "dependencies": [
+        "pen_vae_scratch_n8_s1"
+      ],
+      "target": "pen",
+      "seed": 1,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 8,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n8/s1/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n8_s1 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n8/std/s1",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n8/std/s1"
+    },
+    {
+      "id": "pen_vae_pretrained_n8_s1",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 8,
+      "seed": 1,
+      "episodes": [
+        2,
+        19,
+        1,
+        4,
+        23,
+        9,
+        13,
+        8
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n8_s1.npz",
+      "dataset_sha256": "d9495bf4173fe5bc1609641f2ac5bfd3a206f042d85936b1f65dde75b2f05f5d",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n8/s1",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n8/s1",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n8_s1 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n8/s1"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n8_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n8/std/s1",
+      "dependencies": [
+        "pen_vae_pretrained_n8_s1"
+      ],
+      "target": "pen",
+      "seed": 1,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 8,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n8/s1/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n8_s1 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n8/std/s1",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n8/std/s1"
+    },
+    {
+      "id": "pen_vae_scratch_n16_s1",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 16,
+      "seed": 1,
+      "episodes": [
+        2,
+        19,
+        1,
+        4,
+        23,
+        9,
+        13,
+        8,
+        24,
+        6,
+        22,
+        7,
+        20,
+        14,
+        10,
+        16
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n16_s1.npz",
+      "dataset_sha256": "47038ce84c34e6e3f1448fd4da8e7742b410ad2736418b17ac6fda67810fc008",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n16/s1",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n16/s1",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n16_s1 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n16/s1"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n16_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n16/std/s1",
+      "dependencies": [
+        "pen_vae_scratch_n16_s1"
+      ],
+      "target": "pen",
+      "seed": 1,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 16,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n16/s1/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n16_s1 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n16/std/s1",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n16/std/s1"
+    },
+    {
+      "id": "pen_vae_pretrained_n16_s1",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 16,
+      "seed": 1,
+      "episodes": [
+        2,
+        19,
+        1,
+        4,
+        23,
+        9,
+        13,
+        8,
+        24,
+        6,
+        22,
+        7,
+        20,
+        14,
+        10,
+        16
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n16_s1.npz",
+      "dataset_sha256": "47038ce84c34e6e3f1448fd4da8e7742b410ad2736418b17ac6fda67810fc008",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n16/s1",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n16/s1",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n16_s1 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n16/s1"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n16_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n16/std/s1",
+      "dependencies": [
+        "pen_vae_pretrained_n16_s1"
+      ],
+      "target": "pen",
+      "seed": 1,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 16,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n16/s1/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n16_s1 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n16/std/s1",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n16/std/s1"
+    },
+    {
+      "id": "pen_vae_scratch_n20_s1",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 20,
+      "seed": 1,
+      "episodes": [
+        2,
+        19,
+        1,
+        4,
+        23,
+        9,
+        13,
+        8,
+        24,
+        6,
+        22,
+        7,
+        20,
+        14,
+        10,
+        16,
+        5,
+        18,
+        11,
+        17
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n20_s1.npz",
+      "dataset_sha256": "ee89ecead671aaecb9679900609b07c82cad76812dc163fbb547c2b5fbc84714",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n20/s1",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n20/s1",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n20_s1 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n20/s1"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n20_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n20/std/s1",
+      "dependencies": [
+        "pen_vae_scratch_n20_s1"
+      ],
+      "target": "pen",
+      "seed": 1,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 20,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n20/s1/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n20_s1 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n20/std/s1",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n20/std/s1"
+    },
+    {
+      "id": "pen_vae_pretrained_n20_s1",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 20,
+      "seed": 1,
+      "episodes": [
+        2,
+        19,
+        1,
+        4,
+        23,
+        9,
+        13,
+        8,
+        24,
+        6,
+        22,
+        7,
+        20,
+        14,
+        10,
+        16,
+        5,
+        18,
+        11,
+        17
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n20_s1.npz",
+      "dataset_sha256": "ee89ecead671aaecb9679900609b07c82cad76812dc163fbb547c2b5fbc84714",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n20/s1",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n20/s1",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n20_s1 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n20/s1"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n20_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n20/std/s1",
+      "dependencies": [
+        "pen_vae_pretrained_n20_s1"
+      ],
+      "target": "pen",
+      "seed": 1,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 20,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n20/s1/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n20_s1 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n20/std/s1",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n20/std/s1"
+    },
+    {
+      "id": "pen_vae_scratch_n2_s2",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 2,
+      "seed": 2,
+      "episodes": [
+        19,
+        17
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n2_s2.npz",
+      "dataset_sha256": "3f5d4b7d6565a564c2bb4bfa5e96986c7f2af532e349534294c21e4bc24fe34a",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n2/s2",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n2/s2",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n2_s2 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n2/s2"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n2_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n2/std/s2",
+      "dependencies": [
+        "pen_vae_scratch_n2_s2"
+      ],
+      "target": "pen",
+      "seed": 2,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 2,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n2/s2/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n2_s2 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n2/std/s2",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n2/std/s2"
+    },
+    {
+      "id": "pen_vae_pretrained_n2_s2",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 2,
+      "seed": 2,
+      "episodes": [
+        19,
+        17
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n2_s2.npz",
+      "dataset_sha256": "3f5d4b7d6565a564c2bb4bfa5e96986c7f2af532e349534294c21e4bc24fe34a",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n2/s2",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n2/s2",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n2_s2 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n2/s2"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n2_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n2/std/s2",
+      "dependencies": [
+        "pen_vae_pretrained_n2_s2"
+      ],
+      "target": "pen",
+      "seed": 2,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 2,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n2/s2/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n2_s2 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n2/std/s2",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n2/std/s2"
+    },
+    {
+      "id": "pen_vae_scratch_n4_s2",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 4,
+      "seed": 2,
+      "episodes": [
+        19,
+        17,
+        24,
+        5
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n4_s2.npz",
+      "dataset_sha256": "23a10f2d53f5702513d70888ca087a3c4be2c7c23c4c7bcb563be3ff11760bb3",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n4/s2",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n4/s2",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n4_s2 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n4/s2"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n4_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n4/std/s2",
+      "dependencies": [
+        "pen_vae_scratch_n4_s2"
+      ],
+      "target": "pen",
+      "seed": 2,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 4,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n4/s2/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n4_s2 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n4/std/s2",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n4/std/s2"
+    },
+    {
+      "id": "pen_vae_pretrained_n4_s2",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 4,
+      "seed": 2,
+      "episodes": [
+        19,
+        17,
+        24,
+        5
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n4_s2.npz",
+      "dataset_sha256": "23a10f2d53f5702513d70888ca087a3c4be2c7c23c4c7bcb563be3ff11760bb3",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n4/s2",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n4/s2",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n4_s2 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n4/s2"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n4_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n4/std/s2",
+      "dependencies": [
+        "pen_vae_pretrained_n4_s2"
+      ],
+      "target": "pen",
+      "seed": 2,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 4,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n4/s2/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n4_s2 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n4/std/s2",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n4/std/s2"
+    },
+    {
+      "id": "pen_vae_scratch_n8_s2",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 8,
+      "seed": 2,
+      "episodes": [
+        19,
+        17,
+        24,
+        5,
+        11,
+        22,
+        23,
+        8
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n8_s2.npz",
+      "dataset_sha256": "5a6ac45d3455a2c083c4d622288cddf6f40d7d2f39fcfba79b82aa498bf7fa7d",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n8/s2",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n8/s2",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n8_s2 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n8/s2"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n8_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n8/std/s2",
+      "dependencies": [
+        "pen_vae_scratch_n8_s2"
+      ],
+      "target": "pen",
+      "seed": 2,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 8,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n8/s2/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n8_s2 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n8/std/s2",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n8/std/s2"
+    },
+    {
+      "id": "pen_vae_pretrained_n8_s2",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 8,
+      "seed": 2,
+      "episodes": [
+        19,
+        17,
+        24,
+        5,
+        11,
+        22,
+        23,
+        8
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n8_s2.npz",
+      "dataset_sha256": "5a6ac45d3455a2c083c4d622288cddf6f40d7d2f39fcfba79b82aa498bf7fa7d",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n8/s2",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n8/s2",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n8_s2 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n8/s2"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n8_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n8/std/s2",
+      "dependencies": [
+        "pen_vae_pretrained_n8_s2"
+      ],
+      "target": "pen",
+      "seed": 2,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 8,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n8/s2/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n8_s2 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n8/std/s2",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n8/std/s2"
+    },
+    {
+      "id": "pen_vae_scratch_n16_s2",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 16,
+      "seed": 2,
+      "episodes": [
+        19,
+        17,
+        24,
+        5,
+        11,
+        22,
+        23,
+        8,
+        20,
+        4,
+        14,
+        7,
+        13,
+        1,
+        16,
+        6
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n16_s2.npz",
+      "dataset_sha256": "54b2147744f21024d8682a50d56bf8e88c94f84273f8830c0b56b6db2066c408",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n16/s2",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n16/s2",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n16_s2 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n16/s2"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n16_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n16/std/s2",
+      "dependencies": [
+        "pen_vae_scratch_n16_s2"
+      ],
+      "target": "pen",
+      "seed": 2,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 16,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n16/s2/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n16_s2 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n16/std/s2",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n16/std/s2"
+    },
+    {
+      "id": "pen_vae_pretrained_n16_s2",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 16,
+      "seed": 2,
+      "episodes": [
+        19,
+        17,
+        24,
+        5,
+        11,
+        22,
+        23,
+        8,
+        20,
+        4,
+        14,
+        7,
+        13,
+        1,
+        16,
+        6
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n16_s2.npz",
+      "dataset_sha256": "54b2147744f21024d8682a50d56bf8e88c94f84273f8830c0b56b6db2066c408",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n16/s2",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n16/s2",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n16_s2 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n16/s2"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n16_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n16/std/s2",
+      "dependencies": [
+        "pen_vae_pretrained_n16_s2"
+      ],
+      "target": "pen",
+      "seed": 2,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 16,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n16/s2/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n16_s2 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n16/std/s2",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n16/std/s2"
+    },
+    {
+      "id": "pen_vae_scratch_n20_s2",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_scratch",
+      "budget": 20,
+      "seed": 2,
+      "episodes": [
+        19,
+        17,
+        24,
+        5,
+        11,
+        22,
+        23,
+        8,
+        20,
+        4,
+        14,
+        7,
+        13,
+        1,
+        16,
+        6,
+        10,
+        18,
+        2,
+        9
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n20_s2.npz",
+      "dataset_sha256": "ee89ecead671aaecb9679900609b07c82cad76812dc163fbb547c2b5fbc84714",
+      "initialization": null,
+      "source_tasks": [],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n20/s2",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": null,
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_scratch/n20/s2",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_scratch_n20_s2 --out reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n20/s2"
+    },
+    {
+      "id": "ppo_pen_vae_scratch_n20_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n20/std/s2",
+      "dependencies": [
+        "pen_vae_scratch_n20_s2"
+      ],
+      "target": "pen",
+      "seed": 2,
+      "study": "demo_efficiency",
+      "condition": "vae_scratch",
+      "budget": 20,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n20/s2/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n20_s2 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n20/std/s2",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n20/std/s2"
+    },
+    {
+      "id": "pen_vae_pretrained_n20_s2",
+      "kind": "adapt_vae",
+      "dependencies": [],
+      "target": "pen",
+      "method": "vae_pretrained",
+      "budget": 20,
+      "seed": 2,
+      "episodes": [
+        19,
+        17,
+        24,
+        5,
+        11,
+        22,
+        23,
+        8,
+        20,
+        4,
+        14,
+        7,
+        13,
+        1,
+        16,
+        6,
+        10,
+        18,
+        2,
+        9
+      ],
+      "dataset": "data/transfer_suite_v1/pen_n20_s2.npz",
+      "dataset_sha256": "ee89ecead671aaecb9679900609b07c82cad76812dc163fbb547c2b5fbc84714",
+      "initialization": "reps/transfer_pen_v1/src_relocate_door_hammer/vae_none_z8_b0.001.pt",
+      "source_tasks": [
+        "relocate",
+        "door",
+        "hammer"
+      ],
+      "out": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n20/s2",
+      "validation_dataset": "data/transfer_suite_v1/pen_test.npz",
+      "validation_sha256": "4c8d8c004418dddb3d8414a4a79b94df3393ac4c43e7ca587305056b5c2c5f00",
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "initialization_sha256": "05af54687e8f075ae910fa84702f4cc81666c32f27b25ac5ab3566f4170e21b8",
+      "historical_out": "reps/transfer_suite_v1/adaptation/pen/vae_pretrained/n20/s2",
+      "command": "python -m latact.pen_vae_selection fit --job pen_vae_pretrained_n20_s2 --out reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n20/s2"
+    },
+    {
+      "id": "ppo_pen_vae_pretrained_n20_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n20/std/s2",
+      "dependencies": [
+        "pen_vae_pretrained_n20_s2"
+      ],
+      "target": "pen",
+      "seed": 2,
+      "study": "demo_efficiency",
+      "condition": "vae_pretrained",
+      "budget": 20,
+      "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_pretrained/n20/s2/vae.pt",
+      "actor_checkpoint": null,
+      "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_pretrained_n20_s2 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_pretrained_n20/std/s2",
+      "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_pretrained_n20/std/s2"
+    }
+  ]
+}

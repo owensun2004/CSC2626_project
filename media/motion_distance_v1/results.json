@@ -1,0 +1,266 @@
+{
+  "config": {
+    "tasks": [
+      "pen",
+      "relocate",
+      "door",
+      "hammer"
+    ],
+    "shared_dim": 24,
+    "horizon": 4,
+    "chunk_dim": 96,
+    "reference_chunks": 3000,
+    "sampling_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "heldout_trajectories": 5,
+    "split_seed": 0,
+    "query_block": 256,
+    "reference_block": 2048,
+    "metric": "min_source(sum((target-source)**2)/96)",
+    "aggregation": "Mean within each target trajectory, then equal mean across target trajectories",
+    "sampling": "Without replacement; quotas differ by at most one across source trajectories",
+    "paired_references": "The same source/seed reference sample is reused for every target column",
+    "windows": "All consecutive length-4 windows; stride 1; drop incomplete end windows",
+    "uncertainty": "Sample standard deviation across source-reference subsampling seeds (ddof=1); fixed trajectory split",
+    "interpretation": "Proposed predictor of transfer; not a validated measure of task similarity",
+    "heldout_role": "Same fixed five held-out demo trajectories as prior VAE validation by default; not a new independent test set"
+  },
+  "matrix_mean": [
+    [
+      0.08987007399283423,
+      0.5249836987696412,
+      0.5691327457588927,
+      0.5080105103975303
+    ],
+    [
+      0.591188410050031,
+      0.015186698630596523,
+      0.07255555375567083,
+      0.14995291882778078
+    ],
+    [
+      0.6125144721598987,
+      0.06852518051405261,
+      0.018530732316742023,
+      0.08204800922028976
+    ],
+    [
+      0.5751518635244545,
+      0.0667101036770637,
+      0.041680729782386336,
+      0.01808560758482608
+    ]
+  ],
+  "matrix_std": [
+    [
+      0.0002079779341406713,
+      0.0005498908953218681,
+      0.0006851147336710044,
+      0.0037777825000491986
+    ],
+    [
+      0.0012161996505763212,
+      6.859548306924197e-05,
+      0.0008487574218363433,
+      0.0019024712501936633
+    ],
+    [
+      0.0011232257295410344,
+      0.0004354444432903417,
+      6.075583969163771e-05,
+      0.00038059146761452355
+    ],
+    [
+      0.004063122293733764,
+      0.0007799134843691607,
+      0.0002752751234903368,
+      5.188255704724921e-05
+    ]
+  ],
+  "cells": [
+    {
+      "source": "pen",
+      "target": "pen",
+      "mean": 0.08987007399283423,
+      "sd": 0.0002079779341406713,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 985
+    },
+    {
+      "source": "pen",
+      "target": "relocate",
+      "mean": 0.5249836987696412,
+      "sd": 0.0005498908953218681,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 1898
+    },
+    {
+      "source": "pen",
+      "target": "door",
+      "mean": 0.5691327457588927,
+      "sd": 0.0006851147336710044,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 1402
+    },
+    {
+      "source": "pen",
+      "target": "hammer",
+      "mean": 0.5080105103975303,
+      "sd": 0.0037777825000491986,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 2504
+    },
+    {
+      "source": "relocate",
+      "target": "pen",
+      "mean": 0.591188410050031,
+      "sd": 0.0012161996505763212,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 985
+    },
+    {
+      "source": "relocate",
+      "target": "relocate",
+      "mean": 0.015186698630596523,
+      "sd": 6.859548306924197e-05,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 1898
+    },
+    {
+      "source": "relocate",
+      "target": "door",
+      "mean": 0.07255555375567083,
+      "sd": 0.0008487574218363433,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 1402
+    },
+    {
+      "source": "relocate",
+      "target": "hammer",
+      "mean": 0.14995291882778078,
+      "sd": 0.0019024712501936633,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 2504
+    },
+    {
+      "source": "door",
+      "target": "pen",
+      "mean": 0.6125144721598987,
+      "sd": 0.0011232257295410344,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 985
+    },
+    {
+      "source": "door",
+      "target": "relocate",
+      "mean": 0.06852518051405261,
+      "sd": 0.0004354444432903417,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 1898
+    },
+    {
+      "source": "door",
+      "target": "door",
+      "mean": 0.018530732316742023,
+      "sd": 6.075583969163771e-05,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 1402
+    },
+    {
+      "source": "door",
+      "target": "hammer",
+      "mean": 0.08204800922028976,
+      "sd": 0.00038059146761452355,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 2504
+    },
+    {
+      "source": "hammer",
+      "target": "pen",
+      "mean": 0.5751518635244545,
+      "sd": 0.004063122293733764,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 985
+    },
+    {
+      "source": "hammer",
+      "target": "relocate",
+      "mean": 0.0667101036770637,
+      "sd": 0.0007799134843691607,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 1898
+    },
+    {
+      "source": "hammer",
+      "target": "door",
+      "mean": 0.041680729782386336,
+      "sd": 0.0002752751234903368,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 1402
+    },
+    {
+      "source": "hammer",
+      "target": "hammer",
+      "mean": 0.01808560758482608,
+      "sd": 5.188255704724921e-05,
+      "seeds": 10,
+      "source_reference_chunks": 3000,
+      "target_trajectories": 5,
+      "target_query_chunks": 2504
+    }
+  ],
+  "data_sha256": {
+    "pen": "f641707bb8e6b17125094a31e58635c58e4e597d2e079990f67e3bea1901b45a",
+    "relocate": "4a56a16599b325b877a4cd01937674c91d15a79f320a6d946dcd337b9160baa1",
+    "door": "5cde41ce8cbb6575491b8e843256f7fe3257787318c7206dc0b879e49c6a462a",
+    "hammer": "6794ced76c99e529a3de0abde657aecf44da201f7a3a9184ab3a82b64d0b8cef"
+  },
+  "reference_samples_sha256": "2d3cdcd6c2938a0adcd3b120c7b826f5138120e5f6c82e190af1dce5f2b10696",
+  "code_sha256": "fece34d3e5099d968307be8394660fffa98cb0800e1de3957f99073f979b11a3",
+  "train_query_trajectories_disjoint": true,
+  "source_budget_equal": true,
+  "source_trajectory_counts_balanced": true,
+  "uses_vae": false,
+  "uses_policy_results": false,
+  "uses_gpu": false
+}

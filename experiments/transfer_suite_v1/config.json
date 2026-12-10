@@ -1,0 +1,63 @@
+{
+  "group": "transfer_suite_v1",
+  "targets": [
+    "pen",
+    "hammer"
+  ],
+  "budgets": [
+    2,
+    4,
+    8,
+    16,
+    20
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "latent_dim": 8,
+  "beta": 0.001,
+  "hidden": 256,
+  "layers": 3,
+  "source_vae_steps": 20000,
+  "source_bc_steps": 5000,
+  "adaptation_steps": 20000,
+  "batch_size": 256,
+  "lr": 0.001,
+  "source_bc_batch_size": 512,
+  "val_episodes": 5,
+  "split_seed": 0,
+  "sampling_seed": 0,
+  "representation_seed": 0,
+  "train_examples": 4000,
+  "validation_examples": 1000,
+  "subset_seed_offset": 1000,
+  "checkpoint_selection": "fixed_final_for_target_adaptation",
+  "trace_updates": [
+    0,
+    100,
+    500,
+    1000,
+    2500,
+    5000,
+    10000,
+    20000
+  ],
+  "total_steps": 50000000,
+  "num_envs": 4096,
+  "unroll": 32,
+  "epochs": 4,
+  "minibatches": 32,
+  "policy_hidden": "512,256,128",
+  "obs_mode": "std",
+  "eval_every": 1000000,
+  "full_sigma": 0.2,
+  "latent_sigma": 1.0,
+  "direct_sigma": 0.2,
+  "source_bc_inputs": "24 common joint positions; fixed physical-range normalization",
+  "target_bc_inputs": "standard observations; physical robot-joint normalization; other statistics from selected target demos",
+  "extra_arm_actions": "BC learns native arm outputs; latent policies learn arms directly in PPO",
+  "source_pretraining_seed": 0,
+  "target_test_selects_checkpoint": false
+}

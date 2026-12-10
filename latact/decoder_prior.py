@@ -10,18 +10,22 @@ import numpy as np
 import torch
 
 from latact.action_reps import load_rep
-from latact.envs import SUCCESS_STEPS, make_env
+from latact.envs import ACT_DIM, SUCCESS_STEPS, make_env
 
 REPS = {"full": "full", "pca8": "reps/{t}/pca_k8.pt", "dct8": "reps/{t}/dct_k8.pt"}
 REPS.update({f"vae8{c}": f"reps/{{t}}/vae_{c}_z8_b0.001.pt" for c in ["none", "hand", "proprio", "std", "priv_approx", "priv"]})
-ACT = {"relocate": 30, "pen": 24, "door": 28, "hammer": 26}
+ACT = ACT_DIM
 
 
 @torch.no_grad()
 def run(job):
-    task, name, mode, n = job
+    task, name, mode, n, subdir = job
     torch.set_num_threads(1)
-    rep = load_rep(REPS[name].format(t=task), ACT[task])
+    path = REPS[name].format(t=task)
+    if subdir and path != "full":
+        from pathlib import Path
+        path = str(Path(path).parent / subdir / Path(path).name)
+    rep = load_rep(path, ACT[task])
     rng = np.random.RandomState(0)
     goals, rets = [], []
     for i in range(n):
@@ -45,11 +49,17 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--n", type=int, default=50)
     p.add_argument("--out", required=True)
+    p.add_argument("--tasks", nargs="+", choices=list(ACT), default=["relocate", "pen"])
+    p.add_argument("--reps", default=",".join(REPS))
+    p.add_argument("--rep_subdir", default="")
+    p.add_argument("--jobs", type=int, default=4)
     a = p.parse_args()
-    jobs = [(t, r, m, a.n) for t in ACT for r in REPS for m in ["z0", "zrand"]]
+    jobs = [(t, r, m, a.n, a.rep_subdir) for t in a.tasks for r in a.reps.split(",") for m in ["z0", "zrand"]]
     out = {}
-    with Pool(24) as pool:
+    with Pool(a.jobs) as pool:
         for t, r, m, s, ret in pool.imap_unordered(run, jobs):
             out.setdefault(t, {}).setdefault(r, {})[m] = dict(success=s, ret=ret)
             print(t, r, m, s, round(ret), flush=True)
+    from pathlib import Path
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     json.dump(out, open(a.out, "w"), indent=1)

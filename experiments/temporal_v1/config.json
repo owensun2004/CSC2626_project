@@ -1,0 +1,61 @@
+{
+  "group": "temporal_v1",
+  "tasks": [
+    "door",
+    "hammer"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "latents": [
+    8,
+    16
+  ],
+  "conds": [
+    "none",
+    "std"
+  ],
+  "chunks": [
+    4,
+    8
+  ],
+  "total_steps": 50000000,
+  "num_envs": 4096,
+  "physical_unroll": 32,
+  "epochs": 4,
+  "minibatches": 32,
+  "lr": 0.0003,
+  "hidden": "512,256,128",
+  "gamma": 0.99,
+  "lam": 0.95,
+  "clip": 0.2,
+  "ent_coef": 0.0,
+  "eval_every": 5000000,
+  "eval_envs": 256,
+  "vae_steps": 20000,
+  "vae_beta": 0.001,
+  "vae_hidden": 256,
+  "vae_layers": 3,
+  "representation_seed": 0,
+  "split_seed": 0,
+  "val_episodes": 5,
+  "full_sigmas": [
+    0.2,
+    0.36787944117144233
+  ],
+  "pca_sigmas": [
+    1.0,
+    1.6
+  ],
+  "vae_sigma": 1.0,
+  "repeat": 4,
+  "policy_bc": false,
+  "obs_mode": "std",
+  "all_native_actuators": true,
+  "cpu_eval_episodes": 50,
+  "cpu_eval_seed": 50000,
+  "primary_comparison": "CPU evaluation of best GPU checkpoint, as in Owen week 3; final and late GPU metrics reported separately",
+  "chunk_loss": "sum reconstruction error across H times native action dimension; beta unchanged, matching Owen"
+}

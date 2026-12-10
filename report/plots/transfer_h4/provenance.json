@@ -1,0 +1,16 @@
+{
+  "sources": {
+    "sites/adroit-transfer-results/dist/data/main-h4-summary.csv": "905095f94531eabf0e9a62b36bdcbc1499108dff58cd2b77edfcfe8edea4a4c8",
+    "sites/adroit-transfer-results/dist/data/main-h4-per-seed.csv": "d655761754eccef52199700312490fe1a8207aea07da6254e05f38d0eb71237a"
+  },
+  "policies": 144,
+  "raw_reference_policies": 12,
+  "seeds": 3,
+  "uncertainty": "sample SD",
+  "layout": "2x2, one report column",
+  "renderer": "TikZ/PGFPlots",
+  "success": "Per-seed mean of last three GPU evaluations, then mean over seeds.",
+  "bounds": "Means and SD unchanged in results.csv; displayed error bars and baseline bands clipped to [0,100].",
+  "replacements": "Scratch N=20 uses Owen for Pen, Door, Hammer; other plotted values unchanged.",
+  "cohort_details": "Owen N=20 uses fixed seed-0 VAE, three PPO seeds; other scratch points vary VAE/PPO seeds."
+}

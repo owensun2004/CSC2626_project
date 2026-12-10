@@ -2,6 +2,10 @@
 
 Written for an agent or person starting with **no context**. Last updated 2026-12-10.
 
+## Transfer release update (2026-12-10)
+
+Kirill’s transfer modules, optional PPO flags, results and report figures are now included. See [reproducibility/transfer/README.md](reproducibility/transfer/README.md) for the exact scope, checkpoint restoration and seed-protocol notes. The earlier status notes below describe the pre-merge snapshot.
+
 ## 1. The project in three lines
 CSC2626 final project "Learning Compact Latent Actions for Dexterous Manipulation", team: Natasha Yang, Kirill Utyashev,
 Shengxiang (Owen) Sun, Chang Liu. Owen's part = the simulated RL study (PPO through frozen PCA / VAE / chunked-VAE decoders on

@@ -1,0 +1,48 @@
+{
+  "sources": {
+    "media/motion_distance_all_v2/matrix_mean.csv": "ba8d39ca3921693dd95fd64782b2eacf5d0d592f7fc04d2e9d8d235fe38a5df1",
+    "media/motion_distance_all_v2/matrix_std.csv": "5c93f3e6bddb62f195966c48527c00316aaafd9a7c282a7cb8707b020d7d48e5",
+    "media/motion_distance_all_v2/config.json": "4570610119ce19ea52b24f945f9f6d0c832e0f6e70bd37d9e486dfe5fb1c50fe",
+    "runs_gpu/hammer_source_only_h4_bestval_v2/summary/per_seed.csv": "7d2b3195e693a769e510f740ec761518840526e6fb57eb5f4a8f9a4ba73d531b",
+    "runs_gpu/hammer_source_only_h4_bestval_v2/summary/learning_curves.csv": "a063b201c25553c3b1228414caaf4b686c9ef2e0ccded2c5345b0db8790a41ef",
+    "runs_gpu/hammer_source_only_h4_bestval_v2/summary/validation.json": "2d97e7e9da2176a46433d48d2abfb23165f584a2ae164020c25db49c33653a5a"
+  },
+  "matrix": {
+    "protocol": "All 25 demos per source and target; diagonal fixed to zero by convention.",
+    "metric": "min_source ||target-source||^2 / 96, equal weight per target trajectory",
+    "reference_chunks": 3000,
+    "reference_chunks_per_trajectory": 120,
+    "subsampling_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "display": "Mean distance, three decimals; full mean/SD in CSV."
+  },
+  "hammer": {
+    "group": "hammer_source_only_h4_bestval_v2",
+    "completed": 9,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "horizon": 4,
+    "conditioning": "none",
+    "latent_dim": 8,
+    "interface": "shared24 plus direct2 arm commands",
+    "source_train_demos": 20,
+    "source_validation_demos": 5,
+    "target_demos": 0,
+    "checkpoint": "actual best-validation ELBO weights; no refit",
+    "success": "Mean of last three GPU evaluations per seed, then mean and sample SD over three seeds.",
+    "all_recorded_evaluations_zero": true
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "ppo_runs": 3,
+  "supervised_fits": 0,
+  "random_models": 3,
+  "models": [
+    {
+      "seed": 0,
+      "recon_mse": 0.8256731629371643,
+      "r2": -1.2969569231565146,
+      "prior_bestN": 0.5008411407470703,
+      "zero_action_mse": 0.6768331527709961,
+      "checkpoint_sha256": "21e615ab27333a289c98cb208c431a8a3580af1f19cc8cc4b29f362f445d382a"
+    },
+    {
+      "seed": 1,
+      "recon_mse": 0.8681353330612183,
+      "r2": -1.4150832956932442,
+      "prior_bestN": 0.6284967660903931,
+      "zero_action_mse": 0.6768331527709961,
+      "checkpoint_sha256": "196486ec89bdbca151530729901cf84652164bb42ceb9c1bc1fdf22c9e7a9289"
+    },
+    {
+      "seed": 2,
+      "recon_mse": 0.8288941979408264,
+      "r2": -1.3059175857812657,
+      "prior_bestN": 0.5436998605728149,
+      "zero_action_mse": 0.6768331527709961,
+      "checkpoint_sha256": "4d1cdd84b634fa31773e60b1429d7b4d3b0afc928648a9aae7aa2c87f64a1bde"
+    }
+  ],
+  "source": "Torch CVAE default initialization matched to original scratch VAE seeds"
+}

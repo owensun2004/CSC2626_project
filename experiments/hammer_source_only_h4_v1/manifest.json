@@ -1,0 +1,393 @@
+{
+  "group": "hammer_source_only_h4_v1",
+  "counts": {
+    "source_vae": 3,
+    "ppo": 9
+  },
+  "jobs": [
+    {
+      "id": "src_pen",
+      "kind": "source_vae",
+      "out": "reps/hammer_source_only_h4_v1/src_pen",
+      "dependencies": [],
+      "source": "pen",
+      "source_tasks": [
+        "pen"
+      ],
+      "seed": 0,
+      "dataset": "data/hammer_source_only_h4_v1/source_pen.npz",
+      "dataset_sha256": "a1ec84734dadb259ca2dd3d63852bc7c1eb6f9df07040c01f6f00e883d81f616",
+      "raw_dataset_sha256": "f641707bb8e6b17125094a31e58635c58e4e597d2e079990f67e3bea1901b45a",
+      "refit_episodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "selection_train_episodes": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24
+      ],
+      "selection_validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "target_demo_budget": 0,
+      "command": "python -m latact.hammer_source_only fit --job src_pen --out reps/hammer_source_only_h4_v1/src_pen"
+    },
+    {
+      "id": "ppo_src_pen_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_pen/std/s0",
+      "dependencies": [
+        "src_pen"
+      ],
+      "target": "hammer",
+      "source": "pen",
+      "source_tasks": [
+        "pen"
+      ],
+      "seed": 0,
+      "representation": "reps/hammer_source_only_h4_v1/src_pen/vae.pt",
+      "target_demo_budget": 0,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_only ppo --job ppo_src_pen_s0 --out runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_pen/std/s0"
+    },
+    {
+      "id": "ppo_src_pen_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_pen/std/s1",
+      "dependencies": [
+        "src_pen"
+      ],
+      "target": "hammer",
+      "source": "pen",
+      "source_tasks": [
+        "pen"
+      ],
+      "seed": 1,
+      "representation": "reps/hammer_source_only_h4_v1/src_pen/vae.pt",
+      "target_demo_budget": 0,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_only ppo --job ppo_src_pen_s1 --out runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_pen/std/s1"
+    },
+    {
+      "id": "ppo_src_pen_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_pen/std/s2",
+      "dependencies": [
+        "src_pen"
+      ],
+      "target": "hammer",
+      "source": "pen",
+      "source_tasks": [
+        "pen"
+      ],
+      "seed": 2,
+      "representation": "reps/hammer_source_only_h4_v1/src_pen/vae.pt",
+      "target_demo_budget": 0,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_only ppo --job ppo_src_pen_s2 --out runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_pen/std/s2"
+    },
+    {
+      "id": "src_relocate",
+      "kind": "source_vae",
+      "out": "reps/hammer_source_only_h4_v1/src_relocate",
+      "dependencies": [],
+      "source": "relocate",
+      "source_tasks": [
+        "relocate"
+      ],
+      "seed": 0,
+      "dataset": "data/hammer_source_only_h4_v1/source_relocate.npz",
+      "dataset_sha256": "b9b7c87d5a9da2bb98fdcfc2e78815c4ff69818a0edd61bd6fbf10b8068a40d2",
+      "raw_dataset_sha256": "4a56a16599b325b877a4cd01937674c91d15a79f320a6d946dcd337b9160baa1",
+      "refit_episodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "selection_train_episodes": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24
+      ],
+      "selection_validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "target_demo_budget": 0,
+      "command": "python -m latact.hammer_source_only fit --job src_relocate --out reps/hammer_source_only_h4_v1/src_relocate"
+    },
+    {
+      "id": "ppo_src_relocate_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_relocate/std/s0",
+      "dependencies": [
+        "src_relocate"
+      ],
+      "target": "hammer",
+      "source": "relocate",
+      "source_tasks": [
+        "relocate"
+      ],
+      "seed": 0,
+      "representation": "reps/hammer_source_only_h4_v1/src_relocate/vae.pt",
+      "target_demo_budget": 0,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_only ppo --job ppo_src_relocate_s0 --out runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_relocate/std/s0"
+    },
+    {
+      "id": "ppo_src_relocate_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_relocate/std/s1",
+      "dependencies": [
+        "src_relocate"
+      ],
+      "target": "hammer",
+      "source": "relocate",
+      "source_tasks": [
+        "relocate"
+      ],
+      "seed": 1,
+      "representation": "reps/hammer_source_only_h4_v1/src_relocate/vae.pt",
+      "target_demo_budget": 0,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_only ppo --job ppo_src_relocate_s1 --out runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_relocate/std/s1"
+    },
+    {
+      "id": "ppo_src_relocate_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_relocate/std/s2",
+      "dependencies": [
+        "src_relocate"
+      ],
+      "target": "hammer",
+      "source": "relocate",
+      "source_tasks": [
+        "relocate"
+      ],
+      "seed": 2,
+      "representation": "reps/hammer_source_only_h4_v1/src_relocate/vae.pt",
+      "target_demo_budget": 0,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_only ppo --job ppo_src_relocate_s2 --out runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_relocate/std/s2"
+    },
+    {
+      "id": "src_door",
+      "kind": "source_vae",
+      "out": "reps/hammer_source_only_h4_v1/src_door",
+      "dependencies": [],
+      "source": "door",
+      "source_tasks": [
+        "door"
+      ],
+      "seed": 0,
+      "dataset": "data/hammer_source_only_h4_v1/source_door.npz",
+      "dataset_sha256": "803ce0ee86de5b8b9845345c27376f791b46429eea38cb13070a289ae313a5bb",
+      "raw_dataset_sha256": "5cde41ce8cbb6575491b8e843256f7fe3257787318c7206dc0b879e49c6a462a",
+      "refit_episodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "selection_train_episodes": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24
+      ],
+      "selection_validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "target_demo_budget": 0,
+      "command": "python -m latact.hammer_source_only fit --job src_door --out reps/hammer_source_only_h4_v1/src_door"
+    },
+    {
+      "id": "ppo_src_door_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_door/std/s0",
+      "dependencies": [
+        "src_door"
+      ],
+      "target": "hammer",
+      "source": "door",
+      "source_tasks": [
+        "door"
+      ],
+      "seed": 0,
+      "representation": "reps/hammer_source_only_h4_v1/src_door/vae.pt",
+      "target_demo_budget": 0,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_only ppo --job ppo_src_door_s0 --out runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_door/std/s0"
+    },
+    {
+      "id": "ppo_src_door_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_door/std/s1",
+      "dependencies": [
+        "src_door"
+      ],
+      "target": "hammer",
+      "source": "door",
+      "source_tasks": [
+        "door"
+      ],
+      "seed": 1,
+      "representation": "reps/hammer_source_only_h4_v1/src_door/vae.pt",
+      "target_demo_budget": 0,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_only ppo --job ppo_src_door_s1 --out runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_door/std/s1"
+    },
+    {
+      "id": "ppo_src_door_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_door/std/s2",
+      "dependencies": [
+        "src_door"
+      ],
+      "target": "hammer",
+      "source": "door",
+      "source_tasks": [
+        "door"
+      ],
+      "seed": 2,
+      "representation": "reps/hammer_source_only_h4_v1/src_door/vae.pt",
+      "target_demo_budget": 0,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_only ppo --job ppo_src_door_s2 --out runs_gpu/hammer_source_only_h4_v1/ppo/hammer/src_door/std/s2"
+    }
+  ],
+  "original_demo_sha256": {
+    "pen": "f641707bb8e6b17125094a31e58635c58e4e597d2e079990f67e3bea1901b45a",
+    "relocate": "4a56a16599b325b877a4cd01937674c91d15a79f320a6d946dcd337b9160baa1",
+    "door": "5cde41ce8cbb6575491b8e843256f7fe3257787318c7206dc0b879e49c6a462a"
+  },
+  "target_demos_used": false
+}

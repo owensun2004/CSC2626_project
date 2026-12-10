@@ -18,17 +18,19 @@ import numpy as np
 
 gym.register_envs(gymnasium_robotics)
 
-TASKS = {"relocate": "AdroitHandRelocate-v1", "pen": "AdroitHandPen-v1", "door": "AdroitHandDoor-v1",
-         "hammer": "AdroitHandHammer-v1"}
+TASKS = {t: f"AdroitHand{t.title()}-v1" for t in ["relocate", "pen", "door", "hammer"]}
 # DAPG success criterion: episode succeeds if goal achieved for more than N steps
 SUCCESS_STEPS = {"relocate": 25, "pen": 20, "door": 25, "hammer": 25}
-# hand joint angles at the start of the std observation (door obs drops the ARTz slide joint: qpos[1:28])
-HAND_DIM = {"relocate": 30, "pen": 24, "door": 27, "hammer": 26}
+HAND_DIM = {"relocate": 30, "pen": 24, "door": 28, "hammer": 26}
+ACT_DIM = HAND_DIM.copy()
+REWARD_VERSION = "dapg_dense_v1"
 DT = 0.01
 FEATURE_MODES = ["none", "hand", "proprio", "std", "priv_approx", "priv"]
 
 
 def hand_from_std(task, o):
+    if task in ["door", "hammer"]:
+        raise ValueError(f"{task} hand features require robot qpos; std slicing includes object coordinates")
     return o[..., : HAND_DIM[task]]
 
 
@@ -37,10 +39,6 @@ def proprio_from_std(task, o):
         return np.concatenate([o[..., :30], o[..., 33:36]], -1)
     if task == "pen":  # hand qpos + desired pen orientation
         return np.concatenate([o[..., :24], o[..., 36:39]], -1)
-    if task == "door":  # hand qpos (the door goal is fixed: hinge open)
-        return o[..., :27]
-    if task == "hammer":  # hand qpos + nail position
-        return np.concatenate([o[..., :26], o[..., 42:45]], -1)
     raise ValueError(task)
 
 
@@ -71,30 +69,44 @@ def relocate_reward(o, u):
 
 
 def door_reward(u):
-    """DAPG door dense reward; gymnasium-robotics 1.4.2 has +0.1*||palm-handle|| (sign bug), fixed here."""
-    handle, palm = u.data.site_xpos[u.handle_site_id], u.data.site_xpos[u.grasp_site_id]
-    g = float(u.data.qpos[u.door_hinge_addrs])
-    r = -0.1 * np.linalg.norm(palm - handle) - 0.1 * (g - 1.57) ** 2 - 1e-5 * np.sum(u.data.qvel ** 2)
-    return r + 2.0 * (g > 0.2) + 8.0 * (g > 1.0) + 10.0 * (g > 1.35)
+    """Original D4RL/DAPG dense reward; fixes Robotics 1.4.2's distance sign."""
+    angle = u.data.qpos[u.door_hinge_addrs]
+    palm = u.data.site_xpos[u.grasp_site_id]
+    handle = u.data.site_xpos[u.handle_site_id]
+    r = -0.1 * np.linalg.norm(palm - handle) - 0.1 * (angle - 1.57) ** 2
+    r -= 1e-5 * np.sum(u.data.qvel**2)
+    return r + 2.0 * (angle > 0.2) + 8.0 * (angle > 1.0) + 10.0 * (angle > 1.35)
 
 
 def hammer_reward(u):
-    """DAPG hammer dense reward; gymnasium-robotics 1.4.2 has +0.1*||palm-hammer|| (sign bug), fixed here."""
-    ham, palm = u.data.xpos[u.obj_body_id], u.data.site_xpos[u.S_grasp_site_id]
-    head, nail = u.data.site_xpos[u.tool_site_id], u.data.site_xpos[u.target_obj_site_id]
-    g = np.linalg.norm(nail - u.data.site_xpos[u.goal_site_id])
-    r = -0.1 * np.linalg.norm(palm - ham) - np.linalg.norm(head - nail) - 10 * g - 1e-2 * np.linalg.norm(u.data.qvel)
-    r += 2.0 * ((ham[2] > 0.04) and (head[2] > 0.04))
-    return r + 25.0 * (g < 0.02) + 75.0 * (g < 0.01)
+    """Original D4RL/DAPG dense reward; fixes Robotics 1.4.2's distance sign."""
+    obj = u.data.xpos[u.obj_body_id]
+    palm = u.data.site_xpos[u.S_grasp_site_id]
+    head = u.data.site_xpos[u.tool_site_id]
+    nail = u.data.site_xpos[u.target_obj_site_id]
+    goal = u.data.site_xpos[u.goal_site_id]
+    dist = np.linalg.norm(nail - goal)
+    r = -0.1 * np.linalg.norm(palm - obj) - np.linalg.norm(head - nail) - 10.0 * dist
+    r -= 1e-2 * np.linalg.norm(u.data.qvel)
+    r += 2.0 * ((obj[2] > 0.04) & (head[2] > 0.04))
+    return r + 25.0 * (dist < 0.020) + 75.0 * (dist < 0.010)
 
 
 def compute_features(task, u, contact_reader, std_obs, prev_std_obs):
     """All feature variants from the current sim state. prev_std_obs=None at episode start."""
     vel = np.zeros_like(std_obs) if prev_std_obs is None else (std_obs - prev_std_obs) / DT
+    if task in ["door", "hammer"]:
+        # Door's std obs omits qpos[0] and includes the latch; Hammer includes
+        # the nail coordinate. Slice the robot's actual qpos to avoid object leakage.
+        hand = u.data.qpos[: HAND_DIM[task]].astype(np.float32)
+        body = u.door_body_id if task == "door" else u.target_body_id
+        proprio = np.concatenate([hand, u.model.body_pos[body]])
+    else:
+        hand, proprio = hand_from_std(task, std_obs), proprio_from_std(task, std_obs)
     return {
         "none": np.zeros(0, np.float32),
-        "hand": hand_from_std(task, std_obs),
-        "proprio": proprio_from_std(task, std_obs),
+        "hand": hand,
+        "proprio": proprio,
         "std": std_obs,
         "priv_approx": np.concatenate([std_obs, vel]),
         "priv": np.concatenate([std_obs, u.data.qpos, u.data.qvel, contact_reader()]).astype(np.float32),
