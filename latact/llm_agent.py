@@ -26,6 +26,7 @@ replay video) and per episode ep_XXX/{trace.md (reasoning + plan + latents per c
 """
 import argparse
 import base64
+import contextlib
 import io
 import json
 import os
@@ -638,30 +639,46 @@ class ClaudeCodeAgent:
         if not b:
             raise RuntimeError("Claude Code CLI not found: install it or set agent.claude_bin")
         self.bin = b
+        self.workspace = None   # agent.tools: the caller sets the prepared workspace (latact/skill_lib.py) per call
 
     def __call__(self, system, static_parts, parts, model):
         c = self.cfg
         msg = {"type": "user", "message": {"role": "user", "content": [ClaudeAgent._block(p) for p in static_parts + parts]}}
+        tools = bool(c.get("tools")) and self.workspace is not None
         cmd = [self.bin, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
-               "--tools", "", "--no-session-persistence", "--setting-sources", "project", "--strict-mcp-config",
+               "--no-session-persistence", "--setting-sources", "project", "--strict-mcp-config",
                "--system-prompt", system, "--json-schema", json.dumps(inline_schema(model))]
+        if tools:  # rollout analysis: read the workspace, run the library's tools (sandboxed), add tools / notes
+            from latact import skill_lib
+
+            cmd += ["--tools", "Read,Grep,Glob,Bash,Write,Edit,Skill", "--permission-mode", "dontAsk",
+                    "--allowedTools", *skill_lib.allowed_tools(), "--max-turns", str(c.get("max_turns", 30))]
+        else:
+            cmd += ["--tools", ""]
         if c.get("model"):
             cmd += ["--model", c["model"]]
         if c.get("effort"):
             cmd += ["--effort", c["effort"]]
-        with tempfile.TemporaryDirectory(dir=self.work_dir) as d:
+        with (contextlib.nullcontext(self.workspace) if tools else tempfile.TemporaryDirectory(dir=self.work_dir)) as d:
+            env = skill_lib.agent_env(d) if tools else None
             try:
                 p = subprocess.run(cmd, input=json.dumps(msg) + "\n", text=True, capture_output=True, cwd=d,
-                                   timeout=c.get("timeout", 600))
+                                   timeout=c.get("timeout", 600), env=env)
             except subprocess.TimeoutExpired as e:
                 raise AgentError("claude -p timed out") from e
         thinking, result, last_text = [], None, ""
+        tool_log = []
         for line in p.stdout.splitlines():
             try:
                 e = json.loads(line)
             except json.JSONDecodeError:
                 continue
             if e.get("type") == "assistant":
+                for b in e["message"]["content"]:
+                    if b.get("type") == "tool_use" and b.get("name") != "StructuredOutput":
+                        inp = b.get("input") or {}
+                        tool_log.append(dict(tool=b.get("name"), arg=str(inp.get("command") or inp.get("file_path")
+                                                                         or inp.get("skill") or inp.get("pattern") or "")[:300]))
                 thinking += [b.get("thinking", "") for b in e["message"]["content"] if b.get("type") == "thinking" and b.get("thinking")]
                 texts = [b.get("text") or json.dumps(b.get("input")) for b in e["message"]["content"]
                          if b.get("type") in ("text", "tool_use")]
@@ -678,7 +695,10 @@ class ClaudeCodeAgent:
         u = result.get("usage") or {}
         info = dict(input=u.get("input_tokens", 0), output=u.get("output_tokens", 0),
                     cache_read=u.get("cache_read_input_tokens", 0), cache_write=u.get("cache_creation_input_tokens", 0),
-                    api_equiv_usd=result.get("total_cost_usd", 0.0), model=c.get("model") or "claude-code-default")
+                    api_equiv_usd=result.get("total_cost_usd", 0.0), model=c.get("model") or "claude-code-default",
+                    turns=result.get("num_turns"), tool_calls=len(tool_log))
+        if tools:
+            info["tool_log"] = tool_log
         if thinking:
             info["thinking"] = "\n\n".join(thinking)
         try:
