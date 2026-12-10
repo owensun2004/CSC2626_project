@@ -6,7 +6,6 @@ import argparse
 import os
 
 import imageio
-import numpy as np
 import torch
 
 from latact.envs import SUCCESS_STEPS, make_env

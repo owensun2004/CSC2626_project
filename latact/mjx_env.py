@@ -1,16 +1,20 @@
-"""GPU (MJX / MuJoCo-Warp) port of AdroitHandRelocate-v1 and AdroitHandPen-v1.
+"""GPU (MJX / MuJoCo-Warp) port of AdroitHand{Relocate,Pen,Door,Hammer}-v1 (4096 envs share one compiled model).
 
 Matches the CPU env (latact/envs.py) definition-for-definition:
   * same MjModel (incl. gymnasium-robotics' actuator gain/bias overrides), frame_skip=5, 200-step episodes
   * same reset distribution
       relocate: object xy ~ U([-.15,.15] x [-.15,.3]), target ~ U([-.2,.2] x [-.2,.2] x [.15,.35])
       pen     : target euler (U(-1,1), U(-1,1), 0)
-  * same obs / dense reward (relocate: DAPG reward with the sign fix) / success / feature variants
+      door    : door frame position ~ U([-.3,-.2] x [.25,.35] x [.252,.35])
+      hammer  : nail board height ~ U(.1, .25)
+  * same obs / dense reward (relocate, door, hammer: DAPG reward with the sign fix) / success / feature variants
 Per-episode randomization lives in the state instead of the model so every env shares one model:
   relocate: object anchor offset is put into the (unlimited, spring-free, world-aligned) object slide joints;
             target position is used directly in obs/reward (the target site has no physics).
   pen     : target orientation is used directly in obs/reward; the target pen's one collidable geom stays at
             its default orientation (it sits 20 cm from the hand; see validate_mjx for contact frequency).
+  door / hammer: the door frame / nail board become mocap bodies whose position is set per env at reset.
+Validated against the CPU env by latact/validate_mjx.py (relocate, pen) and scripts/validate_door_hammer.py (door, hammer).
 """
 import jax
 import jax.numpy as jnp

@@ -9,7 +9,7 @@ one 8-D latent into a chunk of 4 actions reaches 80% success 3× (relocate) to 5
 
 ![four-task results](report/figs/fig_results.png)
 
-This README documents the shared code base (`latact/`, `scripts/`) and the relocate / pen / four-task experiments. Teammates'
+For a status / handover summary see [`HANDOVER.md`](HANDOVER.md). This README documents the shared code base (`latact/`, `scripts/`) and the relocate / pen / four-task experiments. Teammates'
 experiments live in `experiments/` and in their sections further below.
 
 ## Repository map
@@ -73,9 +73,9 @@ MUJOCO_GL=egl python -m latact.viz policy --ckpt runs_gpu/x/best.pkl --out x.mp4
 decoders and `--repeat` need `--unroll 32/H` to keep the same batch size; `--init_logstd` sets the exploration noise σ.
 
 ## Checkpoints (Hugging Face)
-All finished PPO checkpoints (`best.pkl` + `train.csv`, `cpu_eval.json`, `args.json`), every decoder in `reps/` and the
-processed demos in `data/` are on https://huggingface.co/theOman/CSC2626_Project under `Owen_checkpoints/` (same paths as
-here below that folder). From the repo root:
+All finished PPO checkpoints (`best.pkl`, `last.pkl`, `train.csv`, `cpu_eval.json`, `args.json`, training logs), the
+week-1 CPU runs in `runs/`, every decoder in `reps/` and the processed demos in `data/` are on
+https://huggingface.co/theOman/CSC2626_Project under `Owen_checkpoints/` (same paths as here below that folder). From the repo root:
 `hf download theOman/CSC2626_Project --include "Owen_checkpoints/*" --local-dir hf_ckpt && cp -r hf_ckpt/Owen_checkpoints/. . && rm -rf hf_ckpt`
 
 ## Implementation notes

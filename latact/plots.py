@@ -151,7 +151,6 @@ def gpu_vs_cpu(out, cpu_root="runs/week1", gpu_root="runs_gpu/week1"):
         task = "relocate" if "/relocate/" in f else "pen"
         a.scatter(best.eval_return, ce["cpu_return"], color="tab:purple" if task == "pen" else "tab:brown", s=25,
                   label=task if task not in [h.get_label() for h in a.collections[:-1]] else None)
-    lim = a.get_xlim()
     a.plot([-100, 12000], [-100, 12000], "k--", lw=1)
     a.set_xscale("symlog")
     a.set_yscale("symlog")

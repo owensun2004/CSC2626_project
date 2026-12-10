@@ -428,7 +428,6 @@ def table_main(out):
             js.setdefault(t, {})[key] = dict(final=fin, auc=auc, t80=t80, sigma=[round(math.exp(run_args(d)["init_logstd"]), 3)
                                                                            for d in run_dirs(MAIN[t][key])])
             cells.append((fin, auc, t80s))
-        best = lambda t, i: None
         rows.append((key, lab, cells))
     # bold the best AUC per task
     best_auc = {t: max(METHODS, key=lambda m: np.mean(js[t][m[0]]["auc"]))[0] for t in TASKS}
