@@ -86,6 +86,38 @@ Outputs in `runs_llm/<task>_<backend>_<time>/`: `demo/` (the in-context demo as 
 replay video), and per episode `ep_XXX/trace.md` (Claude's summarized reasoning, observation, plan and latents for every
 call), `calls.jsonl`, `rollout.npz` (per-step state, z, action, reward), `video.mp4`, `prompts/`.
 
+## Coding agent: LLM-written policy with direct joint control (`latact/code_agent.py`)
+Code as policy for Relocate and Hammer (`env.task`). The LLM writes `policy(obs, t, mem)`, which commands every
+actuator directly (arm, wrist, fingers, thumb: 30 for Relocate, 26 for Hammer), with no decoder. `obs` holds the hand
+joint angles and velocities, plus world positions:
+- Relocate: the palm, ball and target
+- Hammer: the palm, the hammer (position, rotation, head), the nail head, its goal and the nail depth
+
+The namespace provides these helpers:
+- `to_action` (joint targets -> action; it inverts the arm's 500/200 servo gains and compensates gravity)
+- `palm_fk` (palm forward kinematics, for IK)
+- optionally `DMP` plus `PRIMS`, primitives fit to the human demos (`latact/dmp.py`): grasp / carry for Relocate,
+  reach / grasp / swing for Hammer
+
+Task-specific parts (observations, prompt sections, statistics) are in `latact/code_tasks.py`. In Hammer, an episode
+where the hand touches the nail counts as a failure (`env.require_tool`).
+
+The code runs closed-loop in subprocesses. Its success rate, per-episode statistics, tracebacks and a trajectory
+table go back to the LLM, which revises the code. The best iteration is then scored on held-out seeds.
+```bash
+python -m latact.code_agent --config latact/configs/code_agent.yaml                 # claude_code backend
+python -m latact.code_agent --set policy_api.dmp=false                              # raw joints only (ablation)
+python -m latact.code_agent --set env.task=hammer                                   # Hammer (demos: data/hammer_human.npz)
+python -m latact.code_agent --eval_only runs_code/<run>/best_policy.py              # re-score a policy, no LLM
+python -m latact.code_agent --resume runs_code/<run>                                # continue an interrupted run
+```
+Outputs go to `runs_code/<task>_<backend>_<dmp>_<time>/`:
+- `summary.json`: train success per iteration, plus test success, any-step success and return
+- `iter_XX/`: prompt, answer, `policy.py`, feedback, eval
+- `best_policy.py`, `test_eval.json`, `videos/`
+
+The generated code is not sandboxed: it runs in a child process with a timeout.
+
 ## Bug in gymnasium-robotics 1.4.2 relocate reward
 `AdroitHandRelocate-v1` uses `+0.1*||palm-obj||` (rewards moving away from the ball). We use the original DAPG `-0.1` on both CPU and GPU.
 CPU runs in `runs/week1/relocate` used the buggy reward.
