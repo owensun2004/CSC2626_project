@@ -1,0 +1,62 @@
+{
+  "unit_tests_run": 55,
+  "unit_tests_passed": 54,
+  "unit_tests_skipped": 1,
+  "unit_test_note": "Optional original representation checkpoint integration test skipped; transfer artifacts are checked separately.",
+  "owen_report_tables_byte_identical": true,
+  "offline_artifact_hashes_verified": 5871,
+  "cpu_policy_restore_checks": [
+    {
+      "checkpoint": "runs_gpu/pen_chunk_transfer_v1/demo_efficiency/pen/vae_scratch_H4_n2/std/s0/last.pkl",
+      "task": "pen",
+      "kind": "vae",
+      "actions": 4,
+      "native_dim": 24,
+      "finite": true
+    },
+    {
+      "checkpoint": "runs_gpu/transfer_h4_all_v1/demo_efficiency/relocate/vae_pretrained_n0/std/s0/last.pkl",
+      "task": "relocate",
+      "kind": "hybrid",
+      "actions": 4,
+      "native_dim": 30,
+      "finite": true
+    },
+    {
+      "checkpoint": "runs_gpu/transfer_h4_native_v1/demo_efficiency/door/vae_pretrained_n0/std/s0/last.pkl",
+      "task": "door",
+      "kind": "vae",
+      "actions": 4,
+      "native_dim": 28,
+      "finite": true
+    },
+    {
+      "checkpoint": "runs_gpu/transfer_h4_native_v1/demo_efficiency/hammer/vae_pretrained_n0/std/s0/last.pkl",
+      "task": "hammer",
+      "kind": "vae",
+      "actions": 4,
+      "native_dim": 26,
+      "finite": true
+    },
+    {
+      "checkpoint": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s0/last.pkl",
+      "task": "hammer",
+      "kind": "hybrid",
+      "actions": 4,
+      "native_dim": 26,
+      "finite": true
+    },
+    {
+      "checkpoint": "runs_gpu/week3_dh/door/vae8none_H4/std/s0/best.pkl",
+      "task": "door",
+      "kind": "vae",
+      "actions": 4,
+      "native_dim": 28,
+      "finite": true
+    }
+  ],
+  "code_snapshot": "225c9f5e67f8df55a6b8c207875296bf5dfa957f",
+  "huggingface_files_verified": 5874,
+  "existing_hf_files_preserved": 3075,
+  "independent_remote_checkpoint_downloads": 6
+}

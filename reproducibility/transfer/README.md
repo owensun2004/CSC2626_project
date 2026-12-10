@@ -57,13 +57,21 @@ use Owen's reference cohorts. Every plotted row records its study in
 ```bash
 git clone --branch Owen https://github.com/owensun2004/CSC2626_project.git
 cd CSC2626_project
+git checkout 225c9f5e67f8df55a6b8c207875296bf5dfa957f
 uv sync --locked --extra gpu
 source .venv/bin/activate
 
 # Install the HF CLI separately if needed, then download the transfer release.
-hf download theOman/CSC2626_Project --revision <release-commit> \
+hf download theOman/CSC2626_Project --revision 6c30f906ca2136abdaf7db25f6f728d8e791343b \
   --include 'Transfer_checkpoints/*' --local-dir hf_transfer
-cp -a hf_transfer/Transfer_checkpoints/. .
+python - <<'PYRESTORE'
+from pathlib import Path
+import shutil
+source = Path('hf_transfer/Transfer_checkpoints')
+for name in ['data', 'reps', 'runs_gpu', 'experiments', 'source_snapshots']:
+    shutil.copytree(source/name, Path(name), dirs_exist_ok=True)
+shutil.copy2(source/'manifest.json', 'manifest.json')
+PYRESTORE
 ```
 
 The release manifest gives the exact code commit, all policy paths, SHA256
@@ -130,3 +138,7 @@ After restoring the release, `python reproducibility/transfer/verify.py` checks
 every downloaded artifact against its SHA256 manifest.
 Active GPU-packing benchmarks, operational SSH state and failed hardware
 attempts are outside this reproducibility release.
+
+Immutable checkpoint release: https://huggingface.co/theOman/CSC2626_Project/tree/6c30f906ca2136abdaf7db25f6f728d8e791343b/Transfer_checkpoints
+
+Upload pull request: https://huggingface.co/theOman/CSC2626_Project/discussions/3. Files at the immutable revision are usable before the owner merges it.

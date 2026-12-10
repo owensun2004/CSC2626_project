@@ -1,0 +1,62 @@
+{
+  "job": {
+    "id": "ppo_pen_vae_scratch_n2_s1",
+    "kind": "ppo",
+    "out": "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n2/std/s1",
+    "dependencies": [
+      "pen_vae_scratch_n2_s1"
+    ],
+    "target": "pen",
+    "seed": 1,
+    "study": "demo_efficiency",
+    "condition": "vae_scratch",
+    "budget": 2,
+    "representation": "reps/pen_vae_selection_v1/adaptation/pen/vae_scratch/n2/s1/vae.pt",
+    "actor_checkpoint": null,
+    "command": "python -m latact.pen_vae_selection ppo --job ppo_pen_vae_scratch_n2_s1 --out runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n2/std/s1",
+    "historical_out": "runs_gpu/transfer_suite_v1/demo_efficiency/pen/vae_scratch_n2/std/s1"
+  },
+  "command": [
+    "/scratch/kutyash/CSC2626_project/.venv/bin/python",
+    "-m",
+    "latact.ppo_jax",
+    "--task",
+    "pen",
+    "--obs_mode",
+    "std",
+    "--rep",
+    "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n2/std/s1/representation.pt",
+    "--seed",
+    "1",
+    "--total_steps",
+    "50000000",
+    "--num_envs",
+    "4096",
+    "--unroll",
+    "32",
+    "--epochs",
+    "4",
+    "--minibatches",
+    "32",
+    "--hidden",
+    "512,256,128",
+    "--lr",
+    ".0003",
+    "--eval_every",
+    "1000000",
+    "--eval_initial",
+    "--eval_envs",
+    "256",
+    "--init_logstd",
+    "0.0",
+    "--out",
+    "runs_gpu/pen_vae_selection_v1/demo_efficiency/pen/vae_scratch_n2/std/s1"
+  ],
+  "core_sha256": "1a1054b4bec92d91ece78e7a24c437406511e21a0d8255bd28c9a80c9b36b2cf",
+  "source_hashes": {
+    "ppo_jax.py": "1bb00f56c8fb690009e3654940b746668367b59ca4e4849bc48c3d607282a3cf",
+    "action_reps.py": "c1169e9fe9fc7328d0b902b18574e565ba59b7f23099fcf7d3ab84925066f0c9",
+    "policy_transfer.py": "066ef5899eac629d184cd5b20249ec5d252a4707fd5d03f868eaaea76e95f778",
+    "transfer_suite.py": "0f6b0ab218195a5761d090e7ef19ccd494d8881f9f00e69015b1113ba6b1c680"
+  }
+}

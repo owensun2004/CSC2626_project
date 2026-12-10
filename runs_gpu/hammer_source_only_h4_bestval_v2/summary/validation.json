@@ -1,0 +1,130 @@
+{
+  "checks_passed": true,
+  "completed_ppo": 9,
+  "reused_actual_best_validation_vaes": 3,
+  "frozen_source_weights_verified": true,
+  "refit_after_selection": false,
+  "files": [
+    {
+      "path": "reps/hammer_source_only_h4_bestval_v2/src_pen/vae.pt",
+      "sha256": "cd2a6b4dc5a1372a04df83c32acbee6f5d2e69f47dcf5ccdf52f5368044b4bfc"
+    },
+    {
+      "path": "reps/hammer_source_only_h4_bestval_v2/src_relocate/vae.pt",
+      "sha256": "8edd74f0df0ab79d2103a21ddfaf7d88d3b59769141719f66c4df6909eaab68d"
+    },
+    {
+      "path": "reps/hammer_source_only_h4_bestval_v2/src_door/vae.pt",
+      "sha256": "a5baf8996f1fe20b786cd610e05410c9dccf2e350bebaab858028669b3ac2c0c"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s0/last.pkl",
+      "sha256": "d7e469342103f0b524f2df4e013549944509f7efc6f8276edb28cdc4fb9d638e"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s0/best.pkl",
+      "sha256": "d0671007d7e1853d234ec645e2a63e2684ac6a4baac16e55598cc00e1d290df2"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s0/representation.pt",
+      "sha256": "c6104e7606dfe4a318c6ac353e52d915714a5155704df06e6253210928e03741"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s1/last.pkl",
+      "sha256": "06111519be94958461f310b350b97cded7c799e0f94e8b8818b60bc2806076b4"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s1/best.pkl",
+      "sha256": "fd656fb31c56dd2ecef786bffa8088921dc7048d1ee174846d0d66c0ac49917b"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s1/representation.pt",
+      "sha256": "c6104e7606dfe4a318c6ac353e52d915714a5155704df06e6253210928e03741"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s2/last.pkl",
+      "sha256": "00e3840eaf1a3419d6e366431ff3c874d1751651b9df59ab6b515606ba3be3dd"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s2/best.pkl",
+      "sha256": "cc7d56eb6b944a19a9e10caa2ef772d037a4f527c46f6139f7bce648e8ee6bd4"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s2/representation.pt",
+      "sha256": "c6104e7606dfe4a318c6ac353e52d915714a5155704df06e6253210928e03741"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s0/last.pkl",
+      "sha256": "f15d35c836b858d6e8c9ba54330061a6b6c3a4d57a05119c17f449ae648cb395"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s0/best.pkl",
+      "sha256": "407fbe9acea6b7edafd40a2b2dc29262b03c8032a2b8bf765d6405c0d8fbc749"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s0/representation.pt",
+      "sha256": "866d160ee9f6f464bcc154b4bd70cfd60d3daa8f7514aae17e1c438f0dc4a49f"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s1/last.pkl",
+      "sha256": "3dd7a94b44969350ffc28193acee20da3fd5186f9f9cde7ae1d8189c0de93168"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s1/best.pkl",
+      "sha256": "3dd7a94b44969350ffc28193acee20da3fd5186f9f9cde7ae1d8189c0de93168"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s1/representation.pt",
+      "sha256": "866d160ee9f6f464bcc154b4bd70cfd60d3daa8f7514aae17e1c438f0dc4a49f"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s2/last.pkl",
+      "sha256": "60d5a927e015d00f0cf29c50b33c06404c024020f67d3dd796c51a16f07c2d21"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s2/best.pkl",
+      "sha256": "60d5a927e015d00f0cf29c50b33c06404c024020f67d3dd796c51a16f07c2d21"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s2/representation.pt",
+      "sha256": "866d160ee9f6f464bcc154b4bd70cfd60d3daa8f7514aae17e1c438f0dc4a49f"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s0/last.pkl",
+      "sha256": "279f7a45ea4107ac4fb41d088362380a394fc834ceb7b0c0bd3a63c5c16a4148"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s0/best.pkl",
+      "sha256": "0f45cc844e55bc34e66ad25b29b055cf5af3d7733eb6480cbc9a3f36a5d46c6d"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s0/representation.pt",
+      "sha256": "859d9b17f256dfcc89b3592e91d98c436b7a0faa0d5d43e5aa08e14f18d72853"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s1/last.pkl",
+      "sha256": "e877e9379576baaa9b3d8511de3543b3df7f4c77295dac4b988641c5fe2c834e"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s1/best.pkl",
+      "sha256": "ce1ec2e7d61ed54fdc4d3a5249010636b25505d76650afc09fa2276935385de1"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s1/representation.pt",
+      "sha256": "859d9b17f256dfcc89b3592e91d98c436b7a0faa0d5d43e5aa08e14f18d72853"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s2/last.pkl",
+      "sha256": "3679ebc756f4087bd6ff47de5da7ec0dea9864f9ccb3f5ff303b5657c2fd9c02"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s2/best.pkl",
+      "sha256": "ed53f193737f49cc98cdd67004ee5aa4b09cd6fa209db9302f2a731aa300e4c8"
+    },
+    {
+      "path": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s2/representation.pt",
+      "sha256": "859d9b17f256dfcc89b3592e91d98c436b7a0faa0d5d43e5aa08e14f18d72853"
+    }
+  ],
+  "time": "2026-12-09T18:43:38.585741+00:00"
+}

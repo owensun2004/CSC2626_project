@@ -219,9 +219,16 @@ def upload(verify_only=False):
     print('Uploaded release:', receipt['pr_url'], flush=True)
     before = api.model_info(REPO, revision=plan['base_commit'], files_metadata=True)
     after = api.model_info(REPO, revision=receipt['commit'], files_metadata=True)
-    old = {s.rfilename:s.blob_id for s in before.siblings if s.rfilename!='README.md'}
+    old = {s.rfilename:s.blob_id for s in before.siblings if s.rfilename not in ['README.md', '.gitattributes']}
     new = {s.rfilename:s for s in after.siblings}
     assert all(new[p].blob_id==digest for p,digest in old.items())
+    # HF may append path-specific LFS entries when receiving new image files.
+    attr_paths = [hf_hub_download(REPO, '.gitattributes', revision=rev,
+                  cache_dir=ROOT/'.tools/hf-verify-transfer') for rev in [plan['base_commit'], receipt['commit']]]
+    old_attributes, new_attributes = [Path(p).read_text() for p in attr_paths]
+    assert new_attributes.startswith(old_attributes)
+    added_attributes = new_attributes[len(old_attributes):].splitlines()
+    assert all(not line or line.startswith(PREFIX+'/') for line in added_attributes)
     verified = 0
     lfs_verified = 0
     git_verified = 0
@@ -248,6 +255,7 @@ def upload(verify_only=False):
                   url=f'https://huggingface.co/{REPO}/tree/{receipt["commit"]}/{PREFIX}',
                   own_policies=plan['own_policies'], reference_policies=plan['reference_policies'],
                   files_verified=verified, lfs_sha256_verified=lfs_verified, git_blob_sha1_verified=git_verified,
+                  automatic_lfs_entries_added=len([x for x in added_attributes if x]),
                   independent_sample_downloads=len(samples), existing_files_unchanged=len(old), bytes=plan['bytes'])
     (ROOT/'logs/huggingface-transfer-release.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2),flush=True)

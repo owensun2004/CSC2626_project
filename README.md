@@ -14,7 +14,7 @@ experiments live in `experiments/` and in their sections further below.
 
 ## Transfer experiment reproducibility
 
-The completed cross-task transfer code, per-seed results, CSV/TikZ figures and checkpoint restoration instructions are in [reproducibility/transfer/README.md](reproducibility/transfer/README.md). This release labels the historical VAE/PPO seed protocols and the reused Owen N=20 results. Large artifacts are published separately under `Transfer_checkpoints/` in the shared Hugging Face repository.
+The completed cross-task transfer code, per-seed results, CSV/TikZ figures and checkpoint restoration instructions are in [reproducibility/transfer/README.md](reproducibility/transfer/README.md). This release labels the historical VAE/PPO seed protocols and the reused Owen N=20 results. Checkpoint release: [immutable Hugging Face snapshot](https://huggingface.co/theOman/CSC2626_Project/tree/6c30f906ca2136abdaf7db25f6f728d8e791343b/Transfer_checkpoints) ([upload PR](https://huggingface.co/theOman/CSC2626_Project/discussions/3)). The immutable snapshot is downloadable while the owner reviews the PR.
 
 ## Repository map
 | path | contents |
