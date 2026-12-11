@@ -1,0 +1,35 @@
+# Keyboard teleoperation in the latent action space (browser UI).
+#   python -m latact.teleop --config latact/configs/teleop.yaml [--set env.task=door decoder.checkpoint=...]
+# Keys: 1..8 select a dim, Up/Down change it, Left/Right prev/next dim, Space zero it (Shift+Space all), P pause, R reset.
+
+decoder:
+  checkpoint: hf://theOman/CSC2626_Project/Owen_checkpoints/reps/relocate/vae_none_z8_b0.001_H4.pt
+  # door:   hf://theOman/CSC2626_Project/Door_Hammer_checkpoints/reps/temporal_v1/door/vae8none_H4/vae.pt
+  # hammer: hf://theOman/CSC2626_Project/Door_Hammer_checkpoints/reps/temporal_v1/hammer/vae8none_H4/vae.pt
+  cache_dir: null
+  repeat: 1
+
+env:
+  task: relocate             # relocate | pen | door | hammer
+  seed: 1000                 # episode i uses seed + i
+  episode_steps: 1000        # time limit (Adroit default 200 = 2 s of sim time)
+  ball_drop_z: -0.05         # relocate: end the episode when the ball falls off the table (null = never)
+  image_size: 384
+  camera: null               # null = default free camera, or a model camera name
+
+control:
+  steps_per_s: 50            # env steps per wall-clock second (sim runs at 100 Hz: 50 = half speed)
+  render_every: 2            # render / stream a frame every N env steps
+  z_speed: 1.5               # change of the selected z per second while Up/Down is held
+  z_clip: 3.0                # |z| limit (latents are whitened, N(0, I))
+  auto_reset: true           # start the next episode automatically when one ends
+
+server:
+  host: 127.0.0.1
+  port: 8765
+
+logging:
+  out_dir: runs_teleop/{task}_{time}
+  video: true
+
+torch_threads: 1
