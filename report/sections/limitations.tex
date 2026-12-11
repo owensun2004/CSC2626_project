@@ -1,0 +1,26 @@
+\section{Limitations and Future Work}
+\label{sec:limits}
+
+\textbf{Where the approach fails.} (i) \emph{Door}: the chunked latent is slower than full joints and much slower than
+action repeat. The 25 door demonstrations move slowly and cover a narrow range of handle approaches, so the learned space likely
+excludes the fast, direct motions that RL finds with full joints. More diverse data (e.g.\ adding RL rollouts to the decoder's
+training set) or a residual full-joint action on top of the decoded action would let the policy leave the demonstrated
+manifold. (ii) \emph{Pen}: when a task is easy for full-joint PPO, compression brings no gain. (iii) A frozen decoder may exclude actions needed for a new task, particularly when the source demonstrations provide limited coverage.
+
+\textbf{Experimental limitations.} We use three seeds per configuration, so several differences are not statistically
+significant (Table~\ref{tab:sig}); more seeds and stratified bootstrap intervals \cite{agarwal2021precipice} would sharpen them.
+$\sigma$ was tuned per action space only on relocate; on the other tasks every space uses $\sigma=1$, which may disadvantage some
+of them. The ADROIT policies use low-dimensional simulator state; we did not test image observations. The chunk length is fixed
+to 4 (8 behaves similarly on relocate), and chunks are executed open-loop, which could be risky under contact disturbances on hardware. Further, our transfer results are limited to four related ADROIT tasks. Future work could evaluate a larger, more diverse task set and investigate which properties of the VAE training data support transfer to new tasks.
+
+\textbf{LLM control through latent actions.} The LLM coding-agent experiment used a single random seed and was capped at five iterations per run due to the high cost of code generation with frontier models. Additional seeds would provide a more reliable estimate of run-to-run variability, while a larger iteration budget would help determine whether the observed performance differences persist as the agent continues to revise its code.
+
+\textbf{Real-robot study.} Each condition ran once (seed 0, 36 trials) with manual scoring and a fixed run order (full, VAE-2, PCA-2, VAE-1, PCA-1), so these results are preliminary. The task is open-loop on a fixed cube pose with a scripted arm trajectory, so decoders only model static power grasps and exclude precision pinches. Finally, latent spaces search the demonstrated percentile range rather than the full actuator limits, so part of the speedup may come from this range prior rather than dimensionality alone.
+
+\textbf{Open problems.} Can the decoder be adapted online
+without losing its exploration benefit? Since reconstruction
+error only weakly predicts downstream RL performance, could
+a cheap diagnostic, such as the success rate of random latent
+rollouts, provide a better predictor? It also remains unclear whether learning a VAE is the most effective use of demonstrations. While initializing a full-joint policy mean with behavior cloning before PPO reaches 99\% final success on Relocate at low exploration noise (Appendix \ref{app:ablations}, Figure \ref{fig:sigma}), we did not evaluate its sample efficiency (AUC) across all tasks or its effectiveness in cross-task transfer. Comparing BC-initialized raw-action PPO against our chunked VAE under the same demonstration and interaction budgets would clarify when latent action learning is beneficial.
+
+%It also remains unclear whether learning a VAE is the most effective use of demonstrations. An alternative is to initialize a raw-action policy through behavior cloning before training it with PPO. Comparing these approaches under matched demonstration and environment-interaction budgets would clarify when latent action learning is beneficial.

@@ -1,0 +1,233 @@
+\section{Method}
+
+Figure~\ref{fig:method} summarizes our approach: we learn a compact action representation from demonstrations offline, then freeze its decoder and control the robot through latent commands.
+
+\subsection{Problem formulation}
+We model each task as an MDP
+$\mathcal{M}=(\mathcal{S},\mathcal{A},
+\mathcal{T},\mathcal{R},\gamma)$,
+with states $s\in\mathcal{S}\subseteq\mathbb{R}^{d_s}$
+and normalized actuator commands
+$a\in\mathcal{A}=[-1,1]^{d_a}$.
+Following the latent-action formulation of
+LASER~\cite{allshire2021laser}, we introduce a latent action
+space $\bar{\mathcal{A}}\subseteq\mathbb{R}^{d_z}$.
+For a fixed chunk length $H\geq 1$, a decoder
+$f_\theta(z,c(s))$ maps a latent command
+$z\in\bar{\mathcal{A}}$ and optional state context $c(s)$
+to a sequence of $H$ actuator commands.
+The context may contain robot proprioception or be omitted
+for an unconditioned decoder. Let
+\begin{equation}
+g_\theta(s,z)
+=
+\operatorname{clip}_{\mathcal{A}^H}
+\bigl(f_\theta(z,c(s))\bigr)
+=
+(\hat a_0,\ldots,\hat a_{H-1})
+\end{equation}
+include enforcement of actuator bounds. The decoded actions
+are executed open-loop before the next latent command is selected.
+
+With the decoder fixed, the process at chunk boundaries
+defines a latent-action MDP
+$\bar{\mathcal{M}}_\theta
+=(\mathcal{S},\bar{\mathcal{A}},
+\bar{\mathcal{T}}_\theta,\bar{\mathcal{R}}_\theta,\bar\gamma)$,
+where $\bar\gamma=\gamma^H$. Its transition
+$\bar{\mathcal{T}}_\theta(s'\mid s,z)$ is the distribution
+of the state reached after executing $g_\theta(s,z)$
+under $\mathcal{T}$. Its reward is
+\begin{equation}
+\bar{\mathcal{R}}_\theta(s,z)
+=
+\mathbb{E}\left[
+\sum_{k=0}^{H-1}\gamma^k
+\mathcal{R}(s_{t+k},\hat a_k)
+\,\middle|\,
+s_t=s,\;z_t=z
+\right].
+\end{equation}
+For $H=1$, this reduces to the single-step latent-action MDP.
+
+For a fixed initial-state distribution $\rho_0$, we train
+$\pi_\psi(z\mid s)$ to maximize expected discounted return:
+\begin{equation}
+\max_\psi\;
+\mathbb{E}_{\rho_0,\pi_\psi,\bar{\mathcal{T}}_\theta}
+\left[
+\sum_{j=0}^{\infty}
+\bar\gamma^{\,j}
+\bar{\mathcal{R}}_\theta(s_{jH},z_{jH})
+\right].
+\end{equation}
+
+This objective preserves the expected discounted return of the executed actions in the original MDP.
+
+\subsection{Learning Latent Action Representations}
+
+We learn an action representation from demonstration trajectories.
+For each time step $t$, we concatenate the next $H$ actions into
+a chunk $A_t=(a_t,\ldots,a_{t+H-1})\in\mathbb{R}^{Hd_a}$.
+Chunks are extracted within each trajectory with stride one;
+incomplete final chunks are padded by repeating the last action.
+Each chunk is paired with optional context $c_t=c(s_t)$ from
+its initial state, giving a training dataset
+$\mathcal{D}_H=\{(A_t,c_t)\}$.
+
+Following demonstration-based latent-action approaches
+\cite{losey2020controlling,allshire2021laser}, we train a
+variational autoencoder to reconstruct these chunks through
+a compact latent representation. The encoder parameterizes
+a diagonal Gaussian:
+\begin{equation}
+q_\phi(z\mid A_t,c_t)
+=
+\mathcal{N}\!\left(
+\mu_\phi(A_t,c_t),
+\operatorname{diag}(\sigma_\phi^2(A_t,c_t))
+\right).
+\end{equation}
+It outputs the mean and log variance. During training, we
+sample latent commands using the reparameterization trick:
+\begin{equation}
+z=\mu_\phi(A_t,c_t)
++\sigma_\phi(A_t,c_t)\odot\epsilon,
+\qquad \epsilon\sim\mathcal{N}(0,I).
+\end{equation}
+The decoder $f_\theta(z,c_t)$ reconstructs the complete
+action chunk. A $\tanh$ output layer keeps its predictions
+within the normalized actuator bounds.
+
+We jointly train the encoder and decoder using
+\begin{equation}
+\begin{aligned}
+\mathcal{L}(\phi,\theta)
+={}&
+\mathbb{E}_{(A,c)\sim\mathcal{D}_H}
+\Big[
+\mathbb{E}_{z\sim q_\phi(\cdot\mid A,c)}
+\|A-f_\theta(z,c)\|_2^2\\
+&+\beta D_{\mathrm{KL}}\!\left(
+q_\phi(z\mid A,c)\,\|\,\mathcal{N}(0,I)
+\right)
+\Big].
+\end{aligned}
+\label{eq:latent-vae}
+\end{equation}
+The reconstruction term encourages preservation of the
+demonstrated action sequences, while the KL term regularizes
+their latent encodings toward a standard normal prior.
+The coefficient $\beta$ controls this tradeoff.
+
+For conditioned representations, $c_t$ contains selected
+components of the initial state, allowing the same latent
+command to produce different actions in different contexts.
+Setting $c_t=\varnothing$ gives an unconditional representation.
+Our default model is unconditional and uses an eight-dimensional
+latent to reconstruct chunks of four actions. We evaluate
+alternative latent sizes and conditioning choices in our
+experiments.
+
+For cross-task transfer, we first train the representation
+on source-tasks demonstrations and then fine-tune it on
+the available target demonstrations using the same objective.
+With no target demonstrations, we reuse the source-trained
+representation directly.
+
+\subsection{Policy Learning Through a Frozen Decoder}
+
+After representation learning, we freeze the decoder and
+train a policy that selects latent commands. Our simulated
+RL experiments use PPO \cite{schulman2017ppo} with a
+Gaussian policy:
+\begin{equation}
+z_t\sim\pi_\psi(\cdot\mid s_t)
+=
+\mathcal{N}\!\left(
+\mu_\psi(s_t),
+\operatorname{diag}(\sigma_\psi^2)
+\right).
+\end{equation}
+The policy receives the standard task observation. The decoder
+receives the sampled latent command and, for conditioned
+representations, the context $c(s_t)$.
+
+Using the bounded decoder mapping from the problem formulation,
+the executed actions are
+\begin{equation}
+(\hat a_0,\ldots,\hat a_{H-1})=g_\theta(s_t,z_t).
+\end{equation}
+We execute this sequence open-loop, without additional decoder
+noise, and select the next latent command after $H$ environment
+steps. The encoder is unused during online interaction.
+
+Each rollout transition records the initial state, sampled
+latent command, discounted reward accumulated over the chunk,
+and resulting state. PPO updates use the log probabilities of
+the latent commands, with importance ratio
+\begin{equation}
+\rho_t(\psi)
+=
+\frac{\pi_\psi(z_t\mid s_t)}
+     {\pi_{\psi_{\mathrm{old}}}(z_t\mid s_t)}.
+\end{equation}
+The decoder remains fixed throughout policy learning.
+
+Generalized advantage estimation uses the chunk discount
+$\bar\gamma=\gamma^H$, with $\lambda$ applied per policy
+decision. We preserve episode boundaries during execution,
+use zero bootstrap value at terminal states, and bootstrap
+time-limit truncations with the value function.
+Algorithm~\ref{alg:latent-actions} summarizes the procedure.
+
+\begin{algorithm}[t]
+\caption{Learning and Using Compact Latent Actions}
+\label{alg:latent-actions}
+\begin{algorithmic}[1]
+\REQUIRE Demonstrations $\mathcal{D}$, chunk length $H$,
+         interaction budget $B$
+\STATE Construct chunk dataset $\mathcal{D}_H$
+\STATE Train encoder $q_\phi$ and decoder $f_\theta$
+       using Eq.~\eqref{eq:latent-vae}
+\STATE Freeze decoder parameters $\theta$
+\STATE Initialize policy $\pi_\psi$ and value function $V_\omega$
+\WHILE{interaction budget $B$ remains}
+    \STATE Initialize rollout buffer $\mathcal{B}$
+    \FOR{each policy decision in the rollout}
+        \STATE Observe $s_t$ and sample
+               $z_t\sim\pi_\psi(\cdot\mid s_t)$
+        \STATE $(\hat a_0,\ldots,\hat a_{H-1})
+               \gets g_\theta(s_t,z_t)$
+        \STATE Execute the chunk; observe rewards,
+               next state, and termination flags
+        \STATE Compute
+               $\bar r_t=\sum_{k=0}^{H-1}\gamma^k r_{t+k}$
+        \STATE Store transition, termination flags,
+               and $\log\pi_\psi(z_t\mid s_t)$ in $\mathcal{B}$
+    \ENDFOR
+    \STATE Estimate advantages and value targets
+           using $\bar\gamma=\gamma^H$
+    \STATE Update $\psi$ and $\omega$ using PPO
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+
+
+
+
+
+
+\subsection{Language-model control through latent actions}
+
+\label{sec:m_llm}
+
+%To address Q3, 
+We also evaluate whether a grasping skill learned in our latent action space can help an LLM coding agent perform dexterous manipulation tasks. The agent writes a Python policy that the simulator calls at each control step. We compare three configurations.
+
+\begin{itemize}
+    \item \textbf{Code + RL grasp} gives the generated policy access to a pretrained SAC grasping skill. We train the skill from perturbed, demonstration-derived pre-grasp states near the object. The skill outputs latent actions that the frozen VAE decoder converts to joint commands.
+    \item \textbf{Code only} has the agent write the hand controller directly in joint space.
+    \item \textbf{Code + DMP} gives the generated policy access to a dynamic movement primitive (DMP) interface and demonstration-fitted primitives for Relocate and Hammer. The policy can select a primitive and specify its start pose, goal, and duration.
+\end{itemize}
+

@@ -434,6 +434,8 @@ def table_main(out):
     lines = []
     for key, lab, cells in rows:
         lab_tex = lab.replace("×", "$\\times$").replace(" (ours)", " (ours)")
+        if key == "ours":
+            lab_tex = f"\\textbf{{{lab_tex}}}"
         parts = []
         for t, (fin, auc, t80s) in zip(TASKS, cells):
             a = fmt(auc)

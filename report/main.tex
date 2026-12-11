@@ -13,8 +13,9 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{cite}
 
+
 \graphicspath{{figs/}}
-\newcommand{\teammate}[1]{\par\noindent\fbox{\parbox{0.96\linewidth}{\color{red!70!black}\textbf{[Teammate section --- to be written]} #1}}\par}
+\newcommand{\teammate}[1]{\par\noindent\fbox{\parbox{0.96\linewidth}{\color{red!70!black}\textbf{[To be written]} #1}}\par}
 \newcommand{\Tq}{T_{80}}
 \renewcommand{\algorithmicrequire}{\textbf{Input:}}
 
@@ -26,53 +27,11 @@ University of Toronto}
 \maketitle
 
 \begin{abstract}
-Reinforcement learning (RL) on a dexterous hand must coordinate 24--30 actuators, and Gaussian exploration in that space rarely
-produces a useful grasp. We study whether a compact action space learned offline from 25 human demonstrations makes on-policy
-RL more sample-efficient. A (conditional) variational autoencoder is fit to demonstrated actions, its decoder is frozen, and PPO
-outputs 8-D latent commands that the decoder maps to joint targets. We compare full joint control, PCA, DCT, VAEs, sparse
-autoencoders and VQ-VAEs under one GPU training stack on four ADROIT tasks, with three seeds and per-representation tuned
-exploration noise. The most effective variant decodes one latent into a \emph{chunk} of four consecutive actions: it reaches 80\%
-success in 10M environment steps on relocate and 5M on hammer, versus 30M and 25M for full-joint PPO, and matches the best
-baseline on pen. On door, simply repeating each full-joint action four times is fastest. Two controls isolate where the gain
-comes from: a policy that outputs four raw joint actions at once is the slowest method on relocate and pen and slower than
-the chunked latent on all four tasks, and repeating a single decoded action recovers most, but not all, of the chunk gain. Ablations show that PPO needs a smooth,
-Gaussian-shaped latent of at least 8 dimensions, that held-out reconstruction only weakly predicts RL success, and that each
-action space needs its own exploration noise for a fair comparison.
+Dexterous manipulation requires coordinated motion across many hand joints, making useful behaviors difficult to discover through reinforcement learning (RL) and difficult to demonstrate through direct teleoperation. Demonstration pipelines often rely on instrumented gloves or retargeting human hand motions to the robot. We study whether low-dimensional action spaces learned with a variational autoencoder (VAE) can simplify dexterous hand control for RL policies and large language model (LLM) coding agents. We vary the source of pretraining data, using demonstrations from either the target task or related tasks. With target-task pretraining, RL with a VAE action space pretrained on target-task demonstrations reaches 80\% success three times as fast as joint-space RL in simulation, and improves success by 10–36 percentage points over full joint-space control in the real world. With pretraining on related tasks, proximal policy optimization achieves near-perfect success with at most two target-task demonstrations. For direct control by an LLM coding agent, the learned latent dimensions are insufficiently disentangled. Giving the agent access to the trained latent-space policy and its decoder enables it to achieve high success within five iterations. Code is available at \url{https://github.com/owensun2004/CSC2626_project}.
 \end{abstract}
 
 % =====================================================================================================================
-\section{Introduction}
-
-Multi-fingered hands are the most general manipulators we have, but they are hard to control with RL. The ADROIT hand
-\cite{kumar2013adroit} used in this work exposes up to 30 position-controlled actuators. A PPO policy \cite{schulman2017ppo}
-explores by adding independent Gaussian noise to every actuator, so almost all random motions are uncoordinated finger
-twitches, and a successful grasp is a rare event. Prior work therefore relies on demonstrations, e.g.\ through behavior-cloning
-initialization and demonstration-augmented policy gradients (DAPG) \cite{rajeswaran2018dapg}.
-
-Human hand motion is highly structured: a few postural synergies explain most of the variance of grasping configurations
-\cite{santello1998postural,ciocarlie2007dimensionality}. This suggests a different way to use demonstrations: instead of
-imitating them, \emph{learn the space of coordinated actions} from them, and let RL search only inside that space. Latent
-actions of this kind have been used for assistive teleoperation \cite{losey2020controlling,karamcheti2022lila}, for RL on robot
-arms \cite{allshire2021laser} and as synergies for a simulated hand \cite{he2022discovering}. Whether they help on-policy RL on
-a dexterous hand, which design choices matter, and why, is less clear.
-
-Our research question, from the proposal, is: \emph{can latent action spaces learned from demonstrations improve the sample
-efficiency of online RL for robots with many actuators while maintaining final task performance?} We study it through three
-sub-questions: (RQ1) which dimensionality and which kind of representation (linear, variational, sparse, discrete) help; (RQ2)
-what the decoder should be conditioned on; and (RQ3) whether these findings transfer across tasks.
-Our contributions are:
-\begin{itemize}
-\item A controlled comparison of six action spaces on four ADROIT tasks (relocate, pen, door, hammer) with one GPU PPO stack,
-3 seeds and 50M environment steps per run, more than 300 runs in total (Sec.~\ref{sec:main}).
-\item Chunked latent actions: decoding one latent into the next four actions is the fastest learner on relocate and hammer and
-ties on pen. Two new controls (action repeat, raw full-joint chunks) show that the speed-up needs \emph{both} temporal
-abstraction and the learned latent (Sec.~\ref{sec:chunk}).
-\item Ablations of latent size, latent type, decoder conditioning, VAE capacity and exploration noise, showing that PPO needs a
-smooth Gaussian-shaped latent of $\ge 8$ dimensions and that reconstruction quality is a weak proxy for RL usefulness
-(Secs.~\ref{sec:rq1}--\ref{sec:sigma}).
-\item A GPU (MuJoCo-Warp) port of the four ADROIT tasks, validated step-for-step against the CPU reference, including a fix of a
-reward sign error in the public relocate, door and hammer environments (Sec.~\ref{sec:impl}).
-\end{itemize}
+\input{sections/intro}
 
 \begin{figure*}[t]
 \centering
@@ -86,372 +45,18 @@ Replacing $D_\theta$ with the identity, PCA, DCT, a sparse autoencoder or a VQ-V
 \end{figure*}
 
 % =====================================================================================================================
-\section{Related Work}
-
-\textbf{Latent actions from demonstrations.} Losey et al.\ \cite{losey2020controlling} train state-conditioned autoencoders and
-conditional VAEs on demonstrations so that a human can teleoperate a 7-DoF arm with a 2-D joystick; LILA
-\cite{karamcheti2022lila} adds language conditioning. In both, the latent is driven by a person. We keep the same decoder
-construction but let an autonomous RL policy drive it, and move from arms to a 24--30-actuator hand.
-
-\textbf{Latent action spaces and behavioral priors for RL.} LASER \cite{allshire2021laser} learns a state-conditioned
-variational action space with reconstruction and dynamics losses and shows faster RL on arm manipulation. PARROT
-\cite{singh2021parrot} learns an invertible behavioral prior from successful trials so that RL in its latent space acts like the
-data from the start. SPiRL \cite{pertsch2020spirl} and OPAL \cite{ajay2021opal} learn latent \emph{skills} that each span
-several steps. Our chunked decoder is the simplest member of this family: a fixed horizon of four actions, no learned prior
-policy, no skill-length inference. Our contribution is not a new architecture but a controlled study of which ingredients make
-such spaces useful for on-policy RL on a hand, including controls that these works do not report.
-
-\textbf{Synergies for dexterous hands.} Postural synergies \cite{santello1998postural} motivated eigengrasp planning
-\cite{ciocarlie2007dimensionality}. DiscoSyn \cite{he2022discovering} learns synergies jointly with multi-task RL and compares
-them with PCA and autoencoder baselines fit to expert data. Our PCA baseline is an eigengrasp space; our VAE baseline is
-demonstration-trained rather than RL-trained, which avoids extra online interaction but limits it to the demonstrated motions.
-
-\textbf{Temporal abstraction and action chunking.} Options \cite{sutton1999options}, frame skipping
-\cite{braylan2015frameskip} and learned action repetition \cite{sharma2017repeat} shorten the effective horizon of RL. Predicting
-chunks of future actions is now standard in imitation learning \cite{zhao2023act,chi2023diffusion}, and was recently brought to
-off-policy RL \cite{li2025qchunking}. We test chunking for on-policy RL in a learned latent space and compare it against both a
-repeat-only control and a raw-action chunk control.
-
-\textbf{Dexterous RL with demonstrations.} DAPG \cite{rajeswaran2018dapg} introduced the ADROIT tasks and human demonstrations
-we use (released through D4RL \cite{fu2020d4rl}) and showed that RL from scratch struggles on them with CPU-scale budgets. We
-use their dense rewards and success criteria, and a GPU budget (50M steps) at which full-joint PPO does solve all four tasks, so
-that we can compare \emph{speed} rather than only solve rates.
+\input{sections/related}
 
 % =====================================================================================================================
-\section{Problem Formulation}
-\label{sec:problem}
 
-Each task is an MDP $\mathcal{M}=(\mathcal{S},\mathcal{A},T,R,\gamma)$ with states $s\in\mathbb{R}^{d_s}$ and normalized
-actuator targets $a\in\mathcal{A}=[-1,1]^{d_a}$. Following LASER \cite{allshire2021laser} and our proposal, a frozen decoder
-$f_\theta(z,c)$ maps a latent command $z\in\mathbb{R}^{d_z}$, $d_z<d_a$, and optional context $c$ (a function of the state) to
-actions. With a chunk length $H\ge1$, the decoder outputs $H$ actions,
-$f_\theta(z,c)=(\hat a_0,\dots,\hat a_{H-1})\in[-1,1]^{H d_a}$, which are executed open-loop. This defines a latent semi-MDP
-$\bar{\mathcal M}_\theta$ whose decision steps are $H$ environment steps apart. Its transition $\bar T_\theta(s_{t+H}\mid
-s_t,z_t)$ is the distribution of the state reached by executing $\hat a_0,\dots,\hat a_{H-1}$ under $T$, and
-\begin{equation}
-\bar R_\theta(s_t,z_t) = \mathbb{E}\Big[\textstyle\sum_{k=0}^{H-1}\gamma^k R(s_{t+k},\hat a_k)\Big],\qquad \bar\gamma=\gamma^H .
-\end{equation}
-For $H=1$ this is the latent-action MDP of the proposal. A policy $\pi_\psi(z\mid s)$ is trained to maximize
-$\mathbb{E}\big[\sum_j \bar\gamma^{\,j}\bar R_\theta(s_{jH},z_{jH})\big]$, which equals the original discounted return of
-the executed actions. Compression can only remove behaviors: the optimal return of $\bar{\mathcal M}_\theta$ is at most that of
-$\mathcal M$, and strictly lower if a needed action is not in the decoder's image. The hope is that
-$\bar{\mathcal M}_\theta$ is much easier to explore.
+\input{sections/method}
+% =====================================================================================================================
+\input{sections/evaluation}
+% =====================================================================================================================
+\input{sections/limitations}
 
 % =====================================================================================================================
-\section{Method}
-\label{sec:method}
-
-Our pipeline has two stages (Fig.~\ref{fig:method}, Alg.~\ref{alg:main}): fit an action representation to demonstrations
-offline, then train PPO through its frozen decoder.
-
-\subsection{Action representations}
-\label{sec:reps}
-Let $\mathcal{D}=\{(s_t,a_t)\}$ be the demonstration transitions (25 human episodes per task). All representations share the
-interface $a=\mathrm{dec}(z,c)$ and are \emph{whitened} so that $z\sim\mathcal{N}(0,I)$ covers the demonstrated actions. A freshly
-initialized policy with exploration noise $\sigma$ then explores the same region of action space whatever the representation,
-which makes the comparison fair.
-
-\textbf{Full joints.} $\mathrm{dec}(z)=z$, $d_z=d_a$: standard PPO.
-
-\textbf{PCA-$k$ / DCT-$k$.} $\mathrm{dec}(z)=\mu+W\,\mathrm{diag}(s)\,z$ where $W$ holds the top-$k$ principal components of
-the demonstrated actions (PCA, an eigengrasp space) or the $k$ lowest-frequency DCT-II basis vectors across the actuator index
-(DCT, a data-independent basis), and $s$ is the per-component standard deviation of the projected demonstrations.
-
-\textbf{Conditional VAE.} Encoder $q_\phi(z\mid a,c)=\mathcal N(\mu_\phi,\mathrm{diag}\,\sigma^2_\phi)$ and decoder
-$f_\theta(z,c)=\tanh(g_\theta(z,c))$ are trained with
-\begin{multline}
-\mathcal{L}(\phi,\theta)=\mathbb{E}_{(a,c)\sim\mathcal{D}}\Big[\mathbb{E}_{q_\phi}\|a-f_\theta(z,c)\|_2^2\\
-+\beta\,D_{\mathrm{KL}}\big(q_\phi(z\mid a,c)\,\|\,\mathcal{N}(0,I)\big)\Big].
-\label{eq:vae}
-\end{multline}
-The KL term makes $\mathcal N(0,I)$ the natural exploration distribution for PPO. We vary the context $c$ (RQ2): \emph{none}
-(an unconditional VAE), \emph{hand} (hand joint angles, the proprioceptive $s_r$ of the proposal), \emph{std} (the full standard
-observation, including object and goal) and \emph{priv} (std plus all simulator positions, velocities and touch sensors). A
-state-conditioned decoder can encode demonstrated behavior directly: at $z=0$ it already acts like a behavior-cloned policy.
-
-\textbf{Chunked VAE (ours).} The encoder sees the next $H=4$ demonstrated actions $a_{t:t+4}$ (concatenated) and the decoder
-reconstructs all four from one $z$ (Eq.~\ref{eq:vae} with $a\leftarrow a_{t:t+4}$). Chunks start at every step of each demonstration (the last
-action is repeated past the episode end), and the context is the state at the first step of the chunk. Our default chunked model is unconditional ($c=\varnothing$), so all of its structure lives in the latent.
-
-\textbf{Sparse autoencoder and VQ-VAE (latent type ablation).} The sparse AE uses the same networks with a ReLU code and an
-$\ell_1$ penalty $\lambda\|h\|_1$ instead of the KL; codes are whitened after training. The VQ-VAE \cite{vandenoord2017vqvae}
-quantizes the encoder output to the nearest of $K$ codebook vectors (commitment weight 0.25, dead-code reset). For PPO we either
-snap the policy output to the nearest code (a discrete space explored by a Gaussian) or feed it to the decoder continuously.
-
-All networks are MLPs with 3 hidden layers of 256 units, LayerNorm and ELU, trained for 20k AdamW steps (batch 256, learning rate
-$10^{-3}$, cosine decay). Five whole demonstration episodes are held out to measure reconstruction $R^2$.
-
-\subsection{Policy learning through the frozen decoder}
-\label{sec:ppo}
-PPO's Gaussian policy outputs $z_t\sim\mathcal N(\mu_\psi(s_t),\mathrm{diag}(\sigma^2))$ from the standard observation, and the
-executed actions are $\mathrm{clip}_{[-1,1]}(f_\theta(z_t,c_t))$. Log-probabilities and the PPO ratio are computed on $z$, so the
-decoder is just part of the environment. With chunks, the transition stored for one decision carries the discounted chunk
-reward $\sum_{k<H}\gamma^k r_{t+k}$, and GAE uses $\bar\gamma=\gamma^H$ and $\bar\lambda=\lambda$ per decision. Episodes are
-200 steps, a multiple of $H$, so a chunk never straddles a reset; time-limit truncation is bootstrapped with the value function.
-
-\textbf{Exploration noise.} The initial standard deviation $\sigma$ of the policy (learned afterwards) sets how far the first
-policies explore. Because the representations have different scales and sensitivities, a single $\sigma$ is not a fair
-comparison: on relocate, full joints fail at $\sigma=1$ but VAE latents fail at $\sigma=0.2$ (Sec.~\ref{sec:sigma}). We
-therefore tune $\sigma\in\{0.2,0.37,0.6,1,1.6,2.7\}$ per action space on relocate and use the best value, and use $\sigma=1$ for
-every action space on the other tasks, where full-joint PPO already works at $\sigma=1$.
-
-\subsection{Controls for temporal abstraction}
-\label{sec:controls}
-A chunked decoder changes two things at once relative to a per-step VAE: the policy decides 4$\times$ less often, and it acts
-through a learned, temporally correlated latent. Two controls separate them. \textbf{Action repeat ($\times4$)} executes each
-decoded action four times; it decides at the same rate as the chunk but cannot vary the action within the four steps.
-\textbf{Raw full-joint chunk} lets the policy output four full joint actions at once ($4d_a=96$--$120$ outputs), with the same
-decision rate and expressiveness as the chunked VAE but no learned compression.
-
-\begin{algorithm}[t]
-\caption{PPO through a frozen (chunked) latent decoder}
-\label{alg:main}
-\begin{algorithmic}[1]
-\REQUIRE demonstrations $\mathcal D$, chunk length $H$, latent size $d_z$, noise $\sigma$, budget $B$
-\STATE Fit $E_\phi, D_\theta$ on chunks $(a_{t:t+H}, c_t)\in\mathcal D$ with Eq.~\eqref{eq:vae}; freeze $\theta$
-\STATE Initialize $\pi_\psi$ with $\log\sigma$, value $V_\omega$; reset $N=4096$ GPU envs
-\WHILE{env steps $< B$}
-  \FOR{$u=1\dots 32/H$ decisions per env}
-    \STATE $z_t\sim\pi_\psi(\cdot\mid s_t)$;\; $(\hat a_0..\hat a_{H-1})=\mathrm{clip}(D_\theta(z_t,c_t))$
-    \STATE execute $\hat a_0..\hat a_{H-1}$; $\bar r_t=\sum_k\gamma^k r_{t+k}$; observe $s_{t+H}$
-    \STATE store $(s_t,z_t,\log\pi_\psi(z_t\mid s_t),\bar r_t,s_{t+H})$
-  \ENDFOR
-  \STATE GAE with $\gamma^H,\lambda$; 4 epochs $\times$ 32 minibatches of PPO on $(\psi,\omega)$
-\ENDWHILE
-\end{algorithmic}
-\end{algorithm}
-
-\subsection{Implementation and simulator validation}
-\label{sec:impl}
-To run hundreds of 50M-step experiments on one RTX 3090 we ported the four ADROIT environments from gymnasium-robotics
-\cite{gymnasiumrobotics} to MuJoCo-Warp/MJX \cite{todorov2012mujoco,mjx}: same model and actuator gains, frame skip 5, reset
-distributions, observations, dense rewards and DAPG success criteria. Per-episode randomization that the reference
-implementation applies by editing the model is moved into the state so that all 4096 parallel environments share one model: the
-relocate object offset goes into its free joints, and the door frame and nail board become mocap bodies.
-We found that gymnasium-robotics~1.4.2 rewards the hand for moving \emph{away} from the object in relocate
-($+0.1\|p_\text{palm}-p_\text{obj}\|$), and likewise for the door handle and the hammer; we restore the original DAPG sign
-($-0.1$) on both CPU and GPU. Table~\ref{tab:validation} compares the port to the CPU reference: one-step errors are at float
-precision and open-loop replays of all demonstrations give identical success rates. As an end-to-end check, every reported
-success rate is measured by re-evaluating the GPU-trained policy in the \emph{CPU} simulator.
-
-\begin{table}[t]
-\centering
-\caption{GPU port vs.\ CPU reference. Median absolute one-step error from 512 demo states (std observation, reward), and
-open-loop replay of all 25 demonstrations from their recorded initial states.}
-\label{tab:validation}
-\resizebox{\linewidth}{!}{\input{tables/validation.tex}}
-\end{table}
-
-\teammate{Method of the door/hammer extension with BC initialization and of cross-task decoder transfer to pen
-(experiments in \texttt{experiments/extension\_v1}, \texttt{experiments/transfer\_pen\_v1}), and of LLM control through latent
-actions, if included.}
-
-% =====================================================================================================================
-\section{Experimental Setup}
-\label{sec:setup}
-
-\textbf{Tasks} (Fig.~\ref{fig:tasks}). \emph{Relocate}: grasp a ball at a random position and carry it to a random 3-D target
-(30 actuators incl.\ 6 arm DoF; 39-D observation). \emph{Pen}: rotate a pen in-hand to a random target orientation (24 actuators,
-fixed wrist; 45-D). \emph{Door}: undo a latch and swing open a door at a random position (28 actuators; 39-D). \emph{Hammer}:
-pick up a hammer and drive a nail into a board of random height (26 actuators; 46-D). Each task has 25 human demonstrations
-(5.0k--11.3k transitions) from DAPG \cite{rajeswaran2018dapg,fu2020d4rl}. Episodes last 200 steps; an episode succeeds if the
-goal condition holds for more than 25 steps (20 for pen), the DAPG criterion.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_tasks}
-\caption{The four ADROIT tasks, rolled out by our chunked-VAE policies in the CPU simulator (green: target).}
-\label{fig:tasks}
-\end{figure}
-
-\textbf{Training and evaluation protocol.} Every run trains PPO for 50M environment steps with 4096 parallel environments
-(hyperparameters in Table~\ref{tab:hparams}, Appendix~\ref{app:repro}), using the standard observation and 3 seeds
-(0, 1, 2). Every 5M steps the deterministic policy (mean action) is evaluated on 256 fresh GPU episodes; these points form the
-learning curves. The checkpoint with the best GPU evaluation is then re-evaluated on 50 episodes in the CPU reference simulator
-with different random seeds; this is the reported \emph{final success}.
-
-\textbf{Metrics.} We report (i) final success, (ii) \emph{AUC}, the mean success rate over training (area under the learning
-curve on $[0,50]$M steps, in \%), our main sample-efficiency metric, and (iii) $\Tq$, the number of environment steps until a
-GPU evaluation first reaches 80\% success (median over seeds; resolution 5M). Error bars are $\pm$1 standard deviation over
-seeds. For each task we compare our method's AUC with every baseline by Welch's $t$-test over seeds. With three seeds these
-tests have low power, so we treat $p<0.05$ as suggestive and look for effects that are consistent across tasks
-\cite{henderson2018matters,agarwal2021precipice}.
-
-% =====================================================================================================================
-\section{Results}
-
-\subsection{Main comparison on four tasks}
-\label{sec:main}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{fig_results}
-\caption{\textbf{Success rate vs.\ environment steps} for six action spaces on four tasks (mean $\pm$ std over 3 seeds; GPU
-evaluation every 5M steps). Exploration noise $\sigma$ is tuned per action space on relocate and is 1 elsewhere.}
-\label{fig:results}
-\end{figure*}
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Final success, sample efficiency and steps to 80\%} (mean $\pm$ std over 3 seeds). Final: CPU re-evaluation
-over 50 episodes (\%). AUC: mean success over training (\%), higher is faster; best per task in bold. $\Tq$: median env steps
-(M) to 80\% GPU-evaluated success; $\dagger$: at least one seed never reached 80\%; --: no seed did.}
-\label{tab:main}
-\resizebox{\textwidth}{!}{\input{tables/main.tex}}
-\end{table*}
-
-Fig.~\ref{fig:results} and Table~\ref{tab:main} summarize the main comparison. With enough exploration noise tuning and a
-50M-step budget, full-joint PPO eventually solves all four tasks (93--100\% final success), so the question is how
-\emph{fast} each action space learns.
-
-\textbf{Chunked latents are the fastest learners on relocate and hammer.} On relocate our chunked VAE reaches 80\% success
-in 10M steps for every seed (full joints: 30M) and doubles the AUC (86 vs.\ 42). On hammer it reaches 80\% after 5M steps
-(full joints: 25M, one seed never) and reaches the highest AUC of all methods (94). On pen all methods learn at similar
-speeds; ours ties with full joints (AUC 74 vs.\ 72, $\Tq$ 20M for both). On door, ours (AUC 64) is \emph{slower} than full
-joints (79) and much slower than full joints with action repeat (91), which reaches 80\% after only 5M steps.
-
-\textbf{Per-step latents are not enough.} The per-step VAE-8 learns faster than full joints on relocate (AUC 64 vs.\ 42) and
-hammer (69 vs.\ 42), but not on pen, and it is the second-slowest method on door. PCA-8 is unreliable on relocate and fails
-completely on door and hammer (0--22\% final success), even though it explains 94\% of the action variance on relocate. A linear
-synergy space cannot express the precise, state-dependent finger motions needed to turn a door handle or hold a hammer.
-
-\textbf{Significance.} Table~\ref{tab:sig} lists the AUC differences between our method and each baseline. Ours is better than
-the raw full-joint chunk on three tasks and than action repeat on relocate and pen with $p<0.05$, and worse than action repeat
-on door ($p=0.03$). Against plain full joints the direction is consistent on relocate and hammer (+43 and +52 AUC points) but,
-with three seeds and high variance of the baseline, not significant ($p=0.06$ and $0.10$).
-
-\begin{table}[t]
-\centering
-\caption{AUC difference (ours $-$ baseline, percentage points) and Welch $t$-test $p$-value over 3 seeds; * $p<0.05$.}
-\label{tab:sig}
-\resizebox{\linewidth}{!}{\input{tables/significance.tex}}
-\end{table}
-
-\subsection{Is it the latent or the chunk?}
-\label{sec:chunk}
-
-Fig.~\ref{fig:ablation}(d) isolates temporal abstraction on relocate, with the unconditional VAE-8 at $\sigma=1$. Deciding once
-per action reaches 70\%; repeating each decoded action four times reaches 94\%; decoding a four-action chunk reaches 100\% on
-every seed. The same pattern holds for other representations: repeat raises relocate success from 96 to 99\% for full joints,
-67 to 86\% for PCA-8 and 88 to 96\% for the std-conditioned VAE. Deciding less often (shorter effective horizon, temporally
-correlated exploration) therefore explains most of the final-success gain of chunking.
-
-Learning \emph{speed} tells a different story. Across the four tasks (Table~\ref{tab:main}), the raw full-joint chunk, which
-has exactly the decision rate and within-chunk flexibility of our method but no learned compression, is the slowest method on
-relocate (AUC 14, one seed never reaches 80\%) and pen (52), and learns more slowly than both our method and action repeat
-on door and hammer. Exploring 96--120 independent dimensions is hard. Action repeat avoids this by tying the four actions together, but it cannot produce the smooth within-chunk trajectories
-that the demonstrations contain. The chunked latent gets both: it has the low dimension of the latent and the temporal structure
-of the demonstrations, and it beats repeat on relocate (+17 AUC) and hammer (+12). Door is the exception: there the learned
-chunks, trained on only 25 demonstrations that open the door slowly, appear to restrict the policy (Sec.~\ref{sec:limits}).
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{fig_ablation}
-\caption{\textbf{Relocate ablations} at $\sigma=1$ (bars: mean CPU success, dots: seeds). (a)~VAE latent size (std-conditioned
-decoder). (b)~Decoder context. (c)~Latent type at the same size, with held-out reconstruction $R^2$. (d)~Actions per decision
-for the unconditional VAE-8.}
-\label{fig:ablation}
-\end{figure*}
-
-\subsection{RQ1: dimensionality and type of the latent space}
-\label{sec:rq1}
-
-\textbf{Size.} A VAE needs at least 8 latent dimensions on relocate: $z=2$ and $z=4$ reach only 9\% and 5\%, while $z=8$ and
-$z=16$ reach 88\% and 94\% (Fig.~\ref{fig:ablation}a). The same threshold appears for unconditional decoders (z=4: 51\%,
-z=8: 70\%, z=16: 100\%). The 6-DoF arm alone needs six numbers, so small latents cannot both move the arm and shape the hand.
-
-\textbf{Type.} At $z=8$ with the same networks, the VAE (88\%) clearly beats a sparse autoencoder (49\% at best over four
-$\ell_1$ weights) and a VQ-VAE (52\% with continuous codes, 9\% when snapped to the nearest of 512 codes, 1\% with 64 codes),
-although all three reconstruct held-out demonstrations about equally well ($R^2$ 0.91--0.95; Fig.~\ref{fig:ablation}c). The
-difference is the geometry of the latent space, not its information content: the KL term makes every region near the origin
-decode to a plausible action, so Gaussian exploration moves smoothly through demonstrated behaviors, while sparse and discrete
-codes have holes and discontinuities that a Gaussian policy falls into. The KL weight matters in the same way: $\beta=10^{-4}$
-and $10^{-3}$ give 92\% and 88\%, while $\beta=10^{-2}$ and $10^{-1}$, which collapse the posterior toward the prior, give 29\% and
-3\%. Larger decoders hurt (width 512: 42\%, width 1024: 35\%), as do 2-layer (31\%) and 5-layer (59\%) networks, again at
-almost identical $R^2$.
-
-\textbf{Reconstruction is a weak proxy.} Fig.~\ref{fig:recon} plots held-out $R^2$ against RL success for all 38 relocate
-representations trained at $\sigma=1$. The rank correlation is positive but weak (Spearman $\rho=0.38$, $p=0.02$; $\rho=0.33$
-among the 37 with $R^2>0.85$), and representations with $R^2$ between 0.90 and 0.95 span the full 0--100\% success range. The
-proposal's risk ``good reconstruction does not imply good control'' is confirmed: choosing a representation by reconstruction
-alone would often pick a bad one.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_recon}
-\caption{Held-out reconstruction $R^2$ vs.\ relocate success for 38 action representations ($\sigma=1$, mean $\pm$ std over 3
-seeds).}
-\label{fig:recon}
-\end{figure}
-
-\subsection{RQ2: what should the decoder see?}
-\label{sec:rq2}
-
-Conditioning interacts strongly with exploration (Fig.~\ref{fig:ablation}b). With the std observation, the decoder can map
-$z\approx0$ to the demonstrated action for the current state, so a fresh policy behaves like a behavior-cloned one: on pen the
-std-conditioned VAE already succeeds in 34\% of episodes before any RL update (Fig.~\ref{fig:results}). This gives a strong start
-(relocate 88\%) but mixes ``compact action space'' with ``demonstration prior''. The \emph{unconditional} decoder contains no state
-information, so any gain is due to the action space itself; it reaches 70\% at $z=8$ and 100\% at $z=16$, and 100\% with
-chunks. Conditioning on hand joint angles alone (the proposal's $s_r$) works poorly (3\% at $z=8$, 42\% at $z=16$). We believe the
-decoder learns to continue the current hand pose, which makes the latent less influential. Privileged-state conditioning also
-fails (1\% at $z=8$, 10\% at $z=16$), likely because a 100-D context lets the decoder overfit the 20 training episodes. We therefore use the unconditional
-decoder for our chunked method, which also keeps the comparison to full joints clean.
-
-\subsection{Exploration noise and BC initialization}
-\label{sec:sigma}
-
-Fig.~\ref{fig:sigma} shows that each action space has its own working range of $\sigma$ on relocate. Full joints succeed only at
-$\sigma\le0.37$ (96\% at 0.2, 0\% at $\ge0.6$), whereas PCA-8 and VAE-8 need $\sigma\ge1$ (VAE: 97\% at 2.7, 1\% at 0.2). An
-early version of our study used one $\sigma$ for all methods and concluded that full-joint PPO cannot solve relocate (0\% at
-$\sigma=1$); that conclusion was an artifact. Initializing the policy mean by behavior cloning in each space helps full joints
-(99\% at $\sigma\le0.37$) and PCA (92\%) but not the VAE, whose decoder already contains the demonstrated behavior.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_sigma}
-\caption{Relocate final success vs.\ initial policy std $\sigma$, from scratch and with BC-initialized policy mean (3 seeds).}
-\label{fig:sigma}
-\end{figure}
-
-\subsection{Further results by teammates}
-\teammate{Door and hammer with the extension\_v1 setup (BC-initialized PPO, std and privileged observations; Kirill
-Utyashev's runs), cross-task VAE transfer to pen (\texttt{experiments/transfer\_pen\_v1}), RQ3 multi-task decoders, and LLM
-control through latent actions, if included.}
-
-% =====================================================================================================================
-\section{Limitations and Future Work}
-\label{sec:limits}
-
-\textbf{Where the approach fails.} (i) \emph{Door}: the chunked latent is slower than full joints and much slower than
-action repeat. The 25 door demonstrations move slowly and cover a narrow range of handle approaches, so the learned space likely
-excludes the fast, direct motions that RL discovers with full joints. More diverse data (e.g.\ adding RL rollouts to the VAE
-training set and refitting the decoder) or a residual full-joint action on top of the decoded action would let the policy leave
-the demonstrated manifold. (ii) \emph{Pen}: when the task is easy for full-joint PPO, compression brings no gain. (iii) The
-decoder is limited to what humans demonstrated; tasks without demonstrations are out of scope.
-
-\textbf{Experimental limitations.} We use three seeds per configuration, so several differences are not statistically significant
-(Table~\ref{tab:sig}); more seeds and stratified bootstrap intervals \cite{agarwal2021precipice} would sharpen them. $\sigma$ was
-tuned per action space only on relocate; on the other tasks every space uses $\sigma=1$, which may disadvantage some of them. The
-best checkpoint is selected on GPU evaluations, which slightly favors every method equally; the CPU evaluation uses unseen
-seeds. All policies use privileged low-dimensional state in simulation; we did not test image observations or a real hand. The
-chunk length is fixed to 4 (8 behaves similarly on relocate) and is executed open-loop, which would be risky under contact
-disturbances on hardware.
-
-\textbf{Open problems.} Can the decoder be adapted online without losing the exploration benefit (e.g.\ fine-tuning it with a
-trust region), and can a single decoder shared across tasks (RQ3) keep the per-task gains? Reconstruction does not predict RL
-usefulness well; a cheap proxy that does, such as the success of random latent rollouts or the prior coverage of demonstrated
-actions, would make representation selection practical.
-
-% =====================================================================================================================
-\section{Conclusion}
-
-We asked whether compact action spaces learned from 25 human demonstrations make on-policy RL on a dexterous hand more
-sample-efficient. Under one GPU training stack, with per-representation exploration noise and four ADROIT tasks, the answer is
-yes for the right representation and no in general. A VAE decoder that maps one 8-D latent to a chunk of four actions learns
-3--5$\times$ faster than full-joint PPO on relocate and hammer and matches it on pen, while linear (PCA, DCT), sparse and discrete
-latents do not help. The gain needs both a smooth Gaussian latent and temporal abstraction: neither repeating actions nor
-outputting raw action chunks reproduces it. Door shows the cost of the approach: when the demonstrations do not cover what RL
-needs, a compact space slows learning down.
+\input{sections/conclusion}
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
@@ -468,27 +73,313 @@ variants, chunked VAE, sparse AE, VQ-VAE), GPU PPO with latent decoders, chunks,
 exploration-noise, BC, latent-size, conditioning, architecture, latent-type and temporal-abstraction studies; the door and hammer
 re-runs and the four-task comparison in Sec.~\ref{sec:main}; figures, slides and this report.
 
-\textbf{Kirill Utyashev:} \teammate{contributions.}
+\textbf{Kirill Utyashev:} cross-task VAE pretraining and
+fine-tuning experiments, action-chunk similarity analysis,
+and transfer figures; project framing and report writing.
 
-\textbf{Natasha Yang:} \teammate{contributions.}
+\textbf{Natasha Yang:} Code-as-policy experiments, including code + latent RL, code only, and code + DMP.
 
-\textbf{Chang Liu:} \teammate{contributions.}
+\textbf{Chang Liu:} real-robot study: Quest~3 teleoperation for the Franka arm and Aero hand, hardware mounts and cube pedestal, 70-grasp dataset collection, PCA/VAE grasp spaces, real-robot CEM experiments and evaluation, figures,
+and slides.
+
+\section{Action Spaces and Training Details}
+\label{app:details}
+
+\textbf{Tasks.} We use four ADROIT tasks (Table~\ref{tab:tasks}):
+\begin{itemize}
+\item \emph{Relocate}: grasp a ball at a random position and carry it to a random 3-D target (30 actuators, including 6 arm
+DoF; 39-D observation).
+\item \emph{Pen}: rotate a pen in-hand to a random target orientation (24 actuators, fixed wrist; 45-D).
+\item \emph{Door}: undo a latch and swing open a door at a random position (28 actuators; 39-D).
+\item \emph{Hammer}: pick up a hammer and drive a nail into a board of random height (26 actuators; 46-D).
+\end{itemize}
+Each task has 25 human demonstrations (5.0k--11.3k transitions) from DAPG \cite{rajeswaran2018dapg,fu2020d4rl}. Episodes last
+200 steps, and an episode succeeds if the goal condition holds for more than 25 steps (20 for pen), the DAPG criterion.
+
+\begin{table}[h]
+\centering
+\caption{The four ADROIT tasks: actuators, observation size, demonstration transitions and success threshold, and the held-out
+reconstruction $R^2$ of the three learned or linear 8-D action spaces in the main comparison (for ours, $R^2$ over chunks of
+four actions).}
+\label{tab:tasks}
+\resizebox{\linewidth}{!}{\input{tables/tasks.tex}}
+\end{table}
+
+\textbf{Evaluation protocol.} Every 5M environment steps, the deterministic policy (mean action) is evaluated on 256 fresh
+episodes in the GPU simulator; these points form the learning curves and give the AUC (the area under the success curve on
+$[0,50]$M steps, in \%) and $\Tq$ (median over seeds, at a resolution of 5M steps). The checkpoint with the best GPU evaluation
+is re-evaluated on 50 episodes in the CPU reference simulator with different random seeds, which gives the final success.
+Error bars are $\pm$1 standard deviation over seeds.
+
+\textbf{Shared interface and whitening.} Every action space is a map $a=\mathrm{dec}(z,c)$ from a latent command $z$ (and, for
+conditioned decoders, a context $c$) to one or $H$ normalized actuator commands. All representations are \emph{whitened}, so
+that $z\sim\mathcal N(0,I)$ covers the range of the demonstrated actions. A freshly initialized policy with noise $\sigma$ then
+explores a comparable region of action space whatever the representation, which is what makes a comparison at equal $\sigma$
+meaningful. Let $\mathcal D=\{(s_t,a_t)\}$ be the demonstration transitions (25 human episodes per task, of which 5 whole
+episodes are held out to measure reconstruction $R^2$).
+
+\textbf{Linear representations.} PCA-$k$ and DCT-$k$ use $\mathrm{dec}(z)=\mu+W\,\mathrm{diag}(s)\,z$. For PCA, $W$ holds the
+top-$k$ principal components of the demonstrated actions (an eigengrasp space). For DCT, $W$ holds the $k$ lowest-frequency
+DCT-II basis vectors across the actuator index, a basis that does not depend on the data. In both cases $s$ is the per-component
+standard deviation of the projected demonstrations. Full joints use $\mathrm{dec}(z)=z$ with $d_z=d_a$.
+
+\textbf{Variational autoencoders.} All VAEs follow Eq.~\eqref{eq:latent-vae} with a $\tanh$ output. Per-step VAEs use $H=1$, and
+chunked VAEs reconstruct $H=4$ (or 8 in one ablation) concatenated actions, with chunks starting at every demonstration step and
+the last action repeated past the end of an episode. We compare four decoder contexts: \emph{none} (unconditional),
+\emph{hand} (hand joint angles only), \emph{std} (the full standard observation, including object and goal) and \emph{priv}
+(std plus all simulator positions, velocities and touch sensors). A conditioned decoder sees the context at the first step of
+the chunk. Encoder and decoder are MLPs with 3 hidden layers of 256 units, LayerNorm and ELU, trained for 20k AdamW steps
+(batch 256, learning rate $10^{-3}$ with cosine decay, weight decay $10^{-4}$). The default KL weight is $\beta=10^{-3}$; the
+sparse autoencoder and VQ-VAE variants are described in Appendix~\ref{app:types}.
+
+Fig.~\ref{fig:recon_dims} shows how well each family reconstructs held-out demonstrations as the latent grows. PCA already
+explains 94\% of the held-out action variance on relocate with 8 components, while the data-independent DCT basis needs
+about 20 components to match PCA with 4. The
+VAEs reach a similar $R^2$ with fewer dimensions, and our chunked VAE reconstructs four actions at once about as well as the
+per-step models reconstruct one. On pen, the std-conditioned VAE plateaus at $R^2\approx0.9$ from $z=2$ on, while the unconditional one
+keeps improving up to $z=16$. All of these differences are small compared with the differences in RL success (Fig.~\ref{fig:recon}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_recon_dims}
+\caption{Held-out reconstruction $R^2$ vs.\ latent size on relocate and pen, the two tasks on which we trained full sweeps
+($\beta=10^{-3}$ for the VAEs). The vertical line marks the 8-D latent used in the main comparison.}
+\label{fig:recon_dims}
+\end{figure*}
+
+\textbf{Full-joint baselines.} Action repeat is implemented as a chunk of four identical actions: the policy outputs one full
+joint action, which is executed for four steps, and PPO treats it exactly like a chunk (discounted chunk reward,
+$\bar\gamma=\gamma^4$). The raw full-joint chunk uses the identity decoder on a $4d_a$-dimensional output, split into four
+consecutive actions. In the ablation of Fig.~\ref{fig:ablation}(d), action repeat is applied to decoded VAE actions in the same
+way. Both baselines use the same initial noise as plain full joints on each task.
+
+\textbf{Exploration noise protocol.}
+\label{app:noise}
+The initial policy standard deviation $\sigma$ (learned afterwards) sets how far the first policies explore, and the action
+spaces have very different sensitivities to it (Appendix~\ref{app:sigma}). On relocate, we therefore swept
+$\sigma\in\{0.2,0.37,0.6,1,1.6,2.7\}$ for full joints, PCA-8 and VAE-8, and used the value with the best final success: 0.2 for
+full joints, 1.6 for PCA-8 and 2.7 for VAE-8. Our chunked VAE uses $\sigma=1$. On pen, door and hammer, full-joint PPO already
+works at $\sigma=1$, so every action space uses $\sigma=1$ there. All relocate ablations in Fig.~\ref{fig:ablation} and
+Fig.~\ref{fig:recon} use $\sigma=1$, so that they compare representations rather than noise settings.
+
+\section{GPU Simulator Port and Validation}
+\label{app:port}
+
+\textbf{Why a port.} The ablations in this report need about 300 PPO runs of 50M environment steps. The reference ADROIT
+environments in gymnasium-robotics \cite{gymnasiumrobotics} run on the CPU at a few thousand steps per second, which would take
+weeks. We therefore reimplemented the four tasks in MuJoCo-Warp / MJX \cite{todorov2012mujoco,mjx}, where 4096 environments run
+in parallel on one GPU at 30--55k steps per second.
+
+\textbf{What is kept identical.} The port loads the same MJCF models with the same actuator gains and biases, uses frame skip 5
+and 200-step episodes, and reimplements the reference reset distributions, observations, dense rewards and DAPG success
+criteria in JAX. The hammer observation, for example, uses the same Euler-angle conversion of the hammer orientation, the same
+clipping of joint velocities and the same nail touch sensor as the reference.
+
+\textbf{What had to change.} The reference implementation randomizes each episode by editing the model itself (moving the
+object, the door frame or the nail board). On the GPU, all 4096 environments must share one model, so we move this randomization
+into the simulation state. The relocate object offset goes into the object's free joints, and the door frame and the nail board
+become mocap bodies whose positions are set at reset. The sampled ranges are those of the reference.
+
+\textbf{Reward sign fix.} gymnasium-robotics~1.4.2 rewards the hand for moving \emph{away} from the object in relocate
+($+0.1\|p_\text{palm}-p_\text{obj}\|$), and likewise from the door handle and the hammer. The original DAPG code uses $-0.1$, so
+that the hand is pulled toward the object. We restore the DAPG sign on both the CPU and the GPU versions. With the wrong sign, the
+dense reward actively discourages the approach phase of every task.
+
+\textbf{Validation.} Table~\ref{tab:validation} compares the port to the CPU reference in two ways. First, we take 512 states
+from the demonstrations, set both simulators to each state, apply the demonstrated action for one step, and compare the resulting
+observation and reward; the median errors are at float precision. Second, we replay all 25 demonstrations open-loop from their
+recorded initial states in both simulators. The success rates are identical on all four tasks, and the per-episode returns are
+almost perfectly correlated. (Open-loop replay does not always succeed even on the CPU, because small numerical differences
+from the original recording accumulate; what matters is that both simulators agree.) As a final end-to-end check, every
+success rate in this report is measured by re-evaluating the GPU-trained policy in the CPU simulator.
+
+\begin{table}[h]
+\centering
+\caption{GPU port vs.\ CPU reference. Median absolute one-step error from 512 demonstration states (std observation, reward),
+and open-loop replay of all 25 demonstrations from their recorded initial states.}
+\label{tab:validation}
+\resizebox{\linewidth}{!}{\input{tables/validation.tex}}
+\end{table}
+
+\section{Additional Simulation Results}
+\label{app:results}
+\label{app:ablations}
+
+Unless stated otherwise, the ablations in this appendix report relocate final success (CPU re-evaluation, mean over 3 seeds)
+with $z=8$ and $\sigma=1$.
+
+\subsection{Statistical significance}
+With only three seeds per method, a difference in AUC could be due to chance, so Table~\ref{tab:sig} tests each difference
+between our method and a baseline with Welch's $t$-test. A $p$-value below 0.05 means that a gap this large would be unlikely if
+the two methods were in fact equally fast. Ours learns significantly faster than the raw full-joint chunk on relocate, pen and
+hammer, and than action repeat on relocate and pen. Action repeat is significantly faster than ours on door. Ours also beats
+plain full joints by a wide margin on relocate (+43 AUC points) and hammer (+52), but full-joint runs vary so much between seeds
+(AUC $42\pm15$ and $42\pm25$) that three seeds cannot rule out chance ($p=0.06$ and $0.10$). Following
+\cite{henderson2018matters,agarwal2021precipice}, we therefore treat single $p$-values as suggestive and rely on effects that
+are consistent across tasks.
+
+\begin{table}[h]
+\centering
+\caption{AUC difference (ours $-$ baseline, percentage points) and Welch $t$-test $p$-value over 3 seeds; * $p<0.05$.}
+\label{tab:sig}
+\resizebox{\linewidth}{!}{\input{tables/significance.tex}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_ablation}
+\caption{\textbf{Relocate ablations} at $\sigma=1$ (bars: mean CPU success, dots: seeds). (a)~VAE latent size (std-conditioned
+decoder). (b)~Decoder context. (c)~Latent type at the same size, with held-out reconstruction $R^2$. (d)~Actions per decision
+for the unconditional VAE-8.}
+\label{fig:ablation}
+\end{figure*}
+
+\subsection{Is it the latent or the chunk?}
+\label{sec:chunk}
+Fig.~\ref{fig:ablation}(d) isolates temporal abstraction on relocate, using the unconditional VAE-8. Deciding once per step
+reaches 70\% success, repeating each decoded action four times reaches 94\%, and decoding a four-action chunk reaches 100\% on
+every seed. Repeat helps other representations too: it raises relocate success from 96 to 99\% for full joints, from 67 to 86\%
+for PCA-8 and from 88 to 96\% for the std-conditioned VAE. For \emph{final} success, most of the benefit of chunking therefore
+comes simply from deciding less often. Longer chunks work as well: with $H=8$, all four chunked variants we trained ($z\in\{8,16\}$,
+unconditional or std-conditioned) still reach 98--100\% final success.
+
+Learning \emph{speed} tells a different story (Table~\ref{tab:main}). The raw full-joint chunk has exactly the decision rate and
+flexibility of our method but no learned compression. It is the slowest method on relocate (AUC 14, and one seed never reaches
+80\%) and on pen (52), and it is slower than both our method and action repeat on door and hammer: exploring 96--120 independent
+dimensions is hard. Action repeat avoids this by tying the four actions together, but it cannot produce the smooth within-chunk
+motion that the demonstrations contain. The chunked latent has both the low dimension and the temporal structure, and it beats
+repeat on relocate (+17 AUC) and hammer (+12). On door, chunks learned from only 25 slow door-opening demonstrations appear to
+restrict the policy (Sec.~\ref{sec:limits}).
+
+\subsection{Size and type of the latent space}
+\label{sec:rq1}
+\label{app:types}
+\label{app:capacity}
+\textbf{Size.} A VAE needs at least 8 latent dimensions on relocate. With $z=2$ and $z=4$ it reaches only 9\% and 5\% success,
+while $z=8$ and $z=16$ reach 88\% and 94\% (Fig.~\ref{fig:ablation}a). Unconditional decoders show the same threshold ($z=4$:
+51\%, $z=8$: 70\%, $z=16$: 100\%). The 6-DoF arm alone needs six numbers, so a small latent cannot both move the arm and shape
+the hand.
+
+\textbf{Type.} We compare the VAE with two other latent types that use the same encoder and decoder networks. The sparse
+autoencoder replaces the KL term with an $\ell_1$ penalty $\lambda\|h\|_1$ on a ReLU code, with
+$\lambda\in\{0, 10^{-4}, 10^{-3}, 10^{-2}\}$, and its codes are whitened after training. The VQ-VAE
+\cite{vandenoord2017vqvae} quantizes the encoder output to the nearest of $K$ codebook vectors ($K=512$ or 64), with commitment
+weight 0.25 and a reset of unused codes during training. For PPO, we either snap the policy output to the nearest code, which
+gives a discrete action space explored with Gaussian noise, or feed the continuous policy output to the decoder directly. At
+$z=8$, the VAE (88\%) clearly beats the sparse autoencoder (49\% at best) and the VQ-VAE (52\% with continuous codes, 9\% when
+snapped to 512 codes, 1\% with 64 codes), although all three reconstruct held-out demonstrations about equally well ($R^2$
+0.91--0.95; Fig.~\ref{fig:ablation}c). What differs is the shape of the latent space. The KL term makes every point near the
+origin decode to a plausible action, so Gaussian exploration moves smoothly between demonstrated behaviors, while sparse and
+discrete codes have gaps and jumps.
+
+\textbf{KL weight and network size.} The KL weight $\beta$ in Eq.~\eqref{eq:latent-vae} trades reconstruction against the
+smoothness of the latent space. Small weights work well ($\beta=10^{-4}$: 92\%, $10^{-3}$: 88\%). Large weights push the
+posterior toward the prior until the latent carries little information about the action, and RL fails ($\beta=10^{-2}$: 29\%,
+$10^{-1}$: 3\%). Network size behaves less intuitively. Wider decoders hurt (width 256: 88\%, 512: 42\%, 1024: 35\%), and so do
+both shallower and deeper ones (2 layers: 31\%, 5 layers: 59\%), even though all of them reconstruct the held-out demonstrations
+almost equally well. This is one more case where reconstruction quality does not tell us how useful a decoder will be for RL.
+
+\subsection{Decoder conditioning}
+\label{sec:rq2}
+\label{app:cond}
+Decoder context changes results strongly (Fig.~\ref{fig:ablation}b). A decoder conditioned on the standard observation gives a
+strong start: at $z=0$ it already acts like a behavior-cloned policy, so on pen it succeeds in 34\% of episodes before any RL
+update (Fig.~\ref{fig:results}), and on relocate it reaches 88\%. But this mixes two effects, a compact action space and a
+demonstration prior. The \emph{unconditional} decoder has no state input, so any gain comes from the action space itself. It
+reaches 70\% at $z=8$, 100\% at $z=16$, and 100\% with chunks, which is why our method uses it. Conditioning on the hand joint
+angles alone (3\% at $z=8$, 42\% at $z=16$) or on privileged simulator state (1\% and 10\%) works poorly. We could not test the
+reasons directly, but we have two hypotheses. With hand conditioning, the decoder may learn to continue the current hand pose,
+which makes the latent less influential: the policy then has little control over what the hand does next. With privileged
+conditioning (about 100 dimensions of simulator state), the decoder may overfit the 20 training episodes and produce poor actions
+in states that RL reaches but the demonstrations do not. Both explanations agree with the larger gap at $z=8$ than at $z=16$,
+where the latent has more room to override the context.
+
+\subsection{Exploration noise and BC initialization}
+\label{app:sigma}
+\label{sec:sigma}
+Fig.~\ref{fig:sigma} sweeps the initial policy standard deviation $\sigma$ on relocate for full joints, PCA-8 and VAE-8. Each
+action space has its own working range. Full joints succeed only with small noise (96\% at $\sigma=0.2$, 0\% at
+$\sigma\ge0.6$), because large independent noise on 30 actuators throws the hand around. PCA-8 and VAE-8 need large noise
+(VAE: 97\% at $\sigma=2.7$, 1\% at 0.2), because a whitened latent with small noise barely moves away from the mean action. An
+early version of our study used $\sigma=1$ for every method and concluded that full-joint PPO cannot solve relocate (0\% at
+$\sigma=1$); that conclusion was an artifact of the noise setting. We also tried initializing the policy mean by behavior cloning
+in each action space. This helps full joints (99\% at $\sigma\le0.37$) and PCA (92\%), but not the VAE, whose decoder already
+contains the demonstrated behavior.
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_sigma}
+\caption{Relocate final success vs.\ initial policy std $\sigma$, from scratch and with a BC-initialized policy mean (3 seeds).}
+\label{fig:sigma}
+\end{figure}
+
+
+\subsection{Cross-task transfer ablations}
+\label{app:transfer_ablation}
+
+\textbf{Action coverage.}
+We compare the 24 shared hand/wrist commands, preserving their common
+normalization. Four consecutive commands form a 96-dimensional chunk.
+For a target chunk $x$, its distance to source chunks $S$ is
+$d(x,S)=\min_{y\in S}\|x-y\|_2^2/96$.
+We average within each target trajectory, then equally across trajectories.
+All 25 demonstrations per task are used. Each source contributes 3,000
+reference chunks, balanced across trajectories, with ten subsampling seeds.
+Figure~\ref{fig:transfer-coverage} shows the mean directed distance; diagonal
+entries are fixed to zero by convention. Pen differs most from the other
+datasets. This is an action-coverage diagnostic, not a validated predictor
+of transfer performance.
+
+\textbf{Single-source Hammer transfer.}
+We train an unconditional $H=4$, eight-dimensional VAE on each source task
+separately, using 20 training and five validation demonstrations. We freeze
+the actual best-validation checkpoint, without refitting or using Hammer
+demonstrations, then train three PPO seeds for 50M target-environment steps.
+The VAE decodes 24 shared commands; PPO controls the two remaining Hammer
+actuators directly. All nine runs achieve 0\% success at every recorded
+evaluation (Figure~\ref{fig:transfer-hammer-single}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/fig_transfer_action_coverage.pdf}
+  \caption{Directed action-chunk distance: rows are sources and columns
+  are targets. Lower values indicate better coverage. Values are means
+  over ten reference subsamples; the diagonal is zero by convention.}
+  \label{fig:transfer-coverage}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/fig_transfer_hammer_source_only.pdf}
+  \caption{Single-source transfer to Hammer without target demonstrations.
+  Mean success $\pm$ sample standard deviation over three PPO seeds per source;
+  all nine runs remain at 0\% throughout 50M training steps.}
+  \label{fig:transfer-hammer-single}
+\end{figure}
+
+
 
 \section{Reproducibility}
 \label{app:repro}
 
 We follow the ML reproducibility checklist \cite{pineau2021reproducibility}.
 
-\textbf{Code and data.} All code, run configurations, learning curves (\texttt{train.csv}), CPU evaluations and the script that
+\textbf{Code and data.} Code: \url{https://github.com/owensun2004/CSC2626_project}; checkpoints and data:
+\url{https://huggingface.co/theOman/CSC2626_Project}. All code, run configurations, learning curves (\texttt{train.csv}), CPU evaluations and the script that
 produces every figure and table of this report (\texttt{scripts/make\_figures.py}) are in the project repository; checkpoints,
 trained decoders and processed demonstrations are on Hugging Face (\texttt{theOman/CSC2626\_Project}). The demonstrations are the
 public D4RL ADROIT \texttt{*-human-v1} files \cite{fu2020d4rl}; the repository README gives the exact commands for each
 experiment. All curves shown in Fig.~\ref{fig:results} are also exported as one table (\texttt{media/slide3\_curves.csv}).
 
 \textbf{Experimental details.} Hyperparameters are listed in Table~\ref{tab:hparams}; no hyperparameter was tuned on the test
-evaluations except $\sigma$, which was selected by final success on relocate (Sec.~\ref{sec:sigma}). Seeds 0--2 for PPO;
+evaluations except $\sigma$, which was selected by final success on relocate (Appendix~\ref{app:sigma}). Seeds 0--2 for PPO;
 representation training uses seed 0 and a fixed split with 5 held-out episodes. Statistics: mean $\pm$ standard deviation over
 seeds, Welch's $t$-test on per-seed AUC, Spearman correlation for Fig.~\ref{fig:recon}.
+
+\textbf{Software.} Python 3.11, JAX 0.10.2, Flax 0.12.8, Optax 0.2.9, MuJoCo, MJX and MuJoCo-Warp 4.0.1,
+warp-lang 1.19.0 and gymnasium-robotics 1.4.2 for simulation and PPO; PyTorch 2.15 for the representations. Exact versions
+are pinned in \texttt{requirements.txt}.
 
 \textbf{Compute.} One NVIDIA RTX 3090 (24 GB) with a 32-core CPU. A 50M-step run takes 15--30 min (30--55k env steps/s
 depending on the task, chunking and GPU load); representation training takes 2--10 min on CPU. The study comprises about 300 completed PPO

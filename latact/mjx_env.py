@@ -18,7 +18,6 @@ Validated against the CPU env by latact/validate_mjx.py (relocate, pen) and scri
 """
 import jax
 import jax.numpy as jnp
-import mujoco
 import numpy as np
 from flax import struct
 from mujoco import mjx

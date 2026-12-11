@@ -1,0 +1,24 @@
+\section{Introduction}
+
+Building robots with human-like dexterity has been a longstanding goal of robotics. Advances in robotic hand hardware and control have enabled increasingly sophisticated grasping, in-hand manipulation, and tool use \cite{kumar2013adroit,shaw2023leap,rajeswaran2018dapg}. Compared with conventional grippers, dexterous hands introduce additional controllable degrees of freedom, making teleoperation and the collection of demonstrations for imitation learning challenging \cite{qin2023anyteleop}. Reinforcement learning (RL) offers an alternative by allowing policies to learn through interaction. However, exploration through independent Gaussian perturbations of joint commands can struggle to produce the coordinated finger movements required for dexterous manipulation \cite{gupta2026eigendexplore}. As a result, learning useful manipulation strategies can require large amounts of environment interaction and substantial computation \cite{rajeswaran2018dapg,gupta2026eigendexplore}.
+
+We propose addressing this challenge by learning compact latent representations of action chunks and training RL policies to act in the resulting space. This approach draws on the observation that human hand motion exhibits coordination patterns that can be captured by lower-dimensional representations \cite{santello1998postural,gupta2026eigendexplore}. We hypothesize that capturing these patterns can guide exploration toward useful behaviors and improve sample efficiency. Our central question is whether latent action spaces learned from demonstrations can improve the sample efficiency of RL for robots with many actuators, without hurting final performance. Learned latent actions have previously enabled intuitive teleoperation \cite{losey2020controlling,karamcheti2022lila}, while related approaches have improved RL efficiency in manipulation \cite{allshire2021laser}, including dexterous hand control \cite{he2022discovering}. We build on these works by systematically studying representation design choices and task transfer. We also investigate whether latent-space skills support LLM-based control and whether compact action spaces improve learning on a real robotic hand. 
+%More specifically, our contributions are:
+
+% \begin{itemize}
+% \item We study how action chunking and latent-space design affect dexterous RL across four ADROIT tasks. We find that decoding one latent into a chunk of four actions lets PPO reach 80\% success 3--5$\times$ faster than full joint control on relocate and hammer, and that better reconstruction does not consistently lead to better policy performance.
+% \item We show that cross-task VAE pretraining enables PPO to achieve near-perfect success with at most two target demonstrations across four ADROIT tasks.
+% \item We show that a grasping policy trained in a VAE latent action space can reduce the number of code revisions an LLM coding agent needs for dexterous manipulation.
+% \item We show that learned 1--2-D grasp spaces improve grasp-search efficiency and placement reliability on a real 7-DoF Aero hand compared with full-joint control.
+% \end{itemize}
+Our contributions are as follows.
+
+\begin{itemize}
+    \item We study how action chunking and latent-space design affect reinforcement learning on ADROIT manipulation tasks. We identify action chunking choices that accelerate PPO and find that reconstruction accuracy is an unreliable predictor of policy performance.
+    
+    \item We show that VAE action spaces pretrained on related tasks support effective policy learning with few demonstrations of the target task.
+    
+    \item We show that compact PCA and VAE grasp spaces improve grasp-search efficiency and placement reliability on a physical Aero hand.
+    
+    \item In an exploratory study, we find that an LLM coding agent can complete manipulation tasks with fewer code revisions by positioning the hand near the object and delegating finger control to a trained latent-space policy.
+\end{itemize}
