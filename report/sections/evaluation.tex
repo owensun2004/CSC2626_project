@@ -247,8 +247,8 @@ Across the first five iterations of the seed-0 runs, Code + RL grasp achieved th
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figs/fig_llm.png}
-\caption{Held-out success by code-as-policy iteration}
+\includegraphics[width=\linewidth]{figs/fig_llm_cropped_rotated.pdf}
+\caption{\textbf{Language-model control with learned grasping skills.} Held-out success across five code-generation rounds for an LLM agent using a latent-space grasping skill, direct joint control, or demonstration-fitted DMPs (100 episodes per point; one seed).}
 \label{fig:llm}
 \end{figure}
 
@@ -265,16 +265,14 @@ Across the first five iterations of the seed-0 runs, Code + RL grasp achieved th
 \end{figure}
 
 
-
-
-We repeat the pipeline of Fig.~\ref{fig:method} on physical hardware (Fig.~\ref{fig:real_setup}): teleoperating a robot hand to collect demonstrations, fitting a low-dimensional posture space, and running RL through the frozen decoder.
+For Q4, we recreate our ADROIT simulation setup on physical hardware (Fig.~\ref{fig:real_setup}): teleoperating a robot hand to collect demonstrations, fitting a low-dimensional posture space, and running RL through the frozen decoder.
 
 \textbf{Hardware and demonstrations.} The 7-DoF Aero Hand Open (three thumb actuators: abduction, proximal and distal flexion; one flexion actuator per finger) is mounted on a 7-DoF Franka arm.
 Our Meta Quest~3 interface tracks the operator's hand to control both the arm (relative wrist pose via a clutch) and the 7 hand actuators (finger joint retargeting; Fig.~\ref{fig:real_setup}b).
 
 
 
-To collect demonstrations, the operator teleoperates the arm and hand to grasp and hold each object unsupported for 3~s, using a Touch controller in the other hand to log or discard episodes. We recorded 10 power grasps for each of seven everyday objects (bottle, cube, pen, soft cylinder, sponge, tape roll, thin tube; Fig.~\ref{fig:real_setup}a), totaling 70 grasps.
+To collect demonstrations, the operator teleoperates the arm and hand to grasp and hold each object unsupported for 3 seconds, using a Touch controller in the other hand to log or discard episodes. We recorded 10 power grasps for each of seven everyday objects (bottle, cube, pen, soft cylinder, sponge, tape roll, thin tube; Fig.~\ref{fig:real_setup}a), totaling 70 grasps.
 
 
 \textbf{Grasp spaces.} We fit PCA and an unconditional VAE (Eq.~\eqref{eq:latent-vae}, $\beta=0.01$) with $d_z\in\{1,2\}$ to
@@ -307,8 +305,7 @@ iteration 1 (4/6 trials) because its single axis closes all fingers together, wh
 start slowly. Extending the full-joint and VAE-2 runs by two iterations gives 11/12 holds for both (5/6 and 6/6 vs.\
 6/6 and 5/6), showing that full-joint control can learn to lift the cube but needs more trials.
 
-\textbf{Grasp quality and failure modes.} Over the last 12 trials (Fig.~\ref{fig:real_rl_results}b), all spaces hold the cube in at least 67\% of trials (VAE-2: 92\%, PCA-1: 83\%, PCA-2: 75\%, VAE-1 and full: 67\%), but placement
-separates them: PCA-1 and VAE-2 return the cube to the pedestal in 83\% and 75\% of trials, while full-joint control
+\textbf{Grasp quality and failure modes.} Over the last 12 trials (Fig.~\ref{fig:real_rl_results}b), all spaces hold the cube in at least 67\% of trials, but placement separates them: PCA-1 and VAE-2 return the cube to the pedestal in 83\% and 75\% of trials, while full-joint control
 never does. Full-joint policies leave the ring and little fingers splayed, whereas latent policies close all four
 fingers uniformly against an opposed thumb (Fig.~\ref{fig:real_rl_grasp}). The two weaker latent spaces fail for
 different reasons: PCA-2's optimum sits near its search boundary ($u_1=0.89$), holding the cube (75\%) but rarely
@@ -316,7 +313,7 @@ placing it back (17\%); VAE-1's optimum falls in a steep region of its nonlinear
 drops (6/26 trials near the optimum score 0, versus 27/29 scoring 3 for linear PCA-1).
 
 \textbf{Comparison with simulation.} Because the arm trajectory is scripted and the policy chooses only one target
-posture per episode, action chunking is unnecessary. PCA-1 outperforms the VAEs here because all 70 demonstrations are
+posture per episode, action chunking is unnecessary. We hypothesize that PCA-1 outperforms the VAEs here because all 70 demonstrations are
 7-DoF power grasps: a single linear synergy closes all fingers uniformly and is easier to search in 36 CEM trials than
 nonlinear VAEs, whereas multi-phase 24--30 DoF tasks in simulation require nonlinear chunked VAEs.
 

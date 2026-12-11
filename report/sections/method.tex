@@ -228,6 +228,6 @@ We also evaluate whether a grasping skill learned in our latent action space can
 \begin{itemize}
     \item \textbf{Code + RL grasp} gives the generated policy access to a pretrained SAC grasping skill. We train the skill from perturbed, demonstration-derived pre-grasp states near the object. The skill outputs latent actions that the frozen VAE decoder converts to joint commands.
     \item \textbf{Code only} has the agent write the hand controller directly in joint space.
-    \item \textbf{Code + DMP} gives the generated policy access to a dynamic movement primitive (DMP) interface and demonstration-fitted primitives for Relocate and Hammer. The policy can select a primitive and specify its start pose, goal, and duration.
+    \item \textbf{Code + DMP} gives the generated policy access to a dynamic movement primitive (DMP) \cite{ijspeert2013dmp} interface and demonstration-fitted primitives for Relocate and Hammer. The policy can select a primitive and specify its start pose, goal, and duration.
 \end{itemize}
 
