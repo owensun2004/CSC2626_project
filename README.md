@@ -29,7 +29,7 @@ scripts/                         job lists, queue runner, figure scripts (make_f
 experiments/                     configs and command lists of the transfer experiments
 runs_gpu/, reps/                 per-run learning curves, CPU evaluations and representation metrics
 report/                          LaTeX source and PDF of the report
-tests/                           unit tests (python -m pytest tests)
+tests/                           unit tests (python -m pytest tests; 4 checks need the restored transfer artifacts)
 docs/                            implementation notes, LLM-agent usage
 ```
 
@@ -76,7 +76,8 @@ python scripts/make_figures.py                                          # report
 ```
 The learning curves and evaluations of all runs are in `runs_gpu/`, so `make_figures.py` works without retraining.
 
-**Sec. IV-B (cross-task pretraining):** see [`reproducibility/transfer/README.md`](reproducibility/transfer/README.md).
+**Sec. IV-B (cross-task pretraining):** see [`reproducibility/transfer/README.md`](reproducibility/transfer/README.md), which also restores the data and checkpoints
+that four artifact checks in `tests/` verify (without them those four fail with a missing-file error).
 
 **Sec. IV-C (LLM coding agent):** see [`docs/llm_agents.md`](docs/llm_agents.md).
 

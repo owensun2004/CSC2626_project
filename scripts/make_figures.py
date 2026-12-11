@@ -392,13 +392,18 @@ def fig_recon_dims(out):
     save(fig, out, "fig_recon_dims")
 
 
+# transitions in the 25 D4RL human demonstrations per task (len of data/<task>_human.npz["actions"]); fixed, so stored here
+# so that the table builds without the processed demos
+DEMO_TRANSITIONS = dict(relocate=9942, pen=5000, door=6729, hammer=11310)
+
+
 def table_tasks(out):
     """Task summary and held-out R^2 of the three learned/linear 8-D representations of the main comparison."""
     ACTS, OBS, SUCC = dict(relocate=30, pen=24, door=28, hammer=26), dict(relocate=39, pen=45, door=39, hammer=46), \
         dict(relocate=25, pen=20, door=25, hammer=25)
     rows = []
     for t in TASKS:
-        n = len(np.load(f"data/{t}_human.npz")["actions"])
+        n = DEMO_TRANSITIONS[t]
         r = [task_r2(t, "pca", "none", 8), task_r2(t, "vae", "std", 8), task_r2(t, "vae", "none", 8, chunk=4)]
         rows.append(f"{t.capitalize()} & {ACTS[t]} & {OBS[t]} & {n/1000:.1f}k & $>${SUCC[t]} & " + " & ".join(f"{v:.3f}" for v in r) + r" \\")
     tex = "\n".join([r"\begin{tabular}{lrrrrrrr}", r"\toprule",
