@@ -1,4 +1,4 @@
-# Learning Compact Latent Actions for Dexterous Manipulation
+# Learning Compact Action Spaces for Dexterous Manipulation
 
 CSC2626 final project · Natasha Yang, Kirill Utyashev, Shengxiang Sun, Chang Liu · **Report: [`report/main.pdf`](report/main.pdf)**
 
