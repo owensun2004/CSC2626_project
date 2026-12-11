@@ -1,14 +1,7 @@
-<!-- Week-by-week research log moved out of README.md for the submission; image paths are relative to the repo root. -->
+<!-- Week-by-week research log, moved out of README.md; image paths are relative to the repo root. -->
 # Experiment log
 The sections below are the week-by-week record of results (Owen = Shengxiang Sun: relocate, pen, four-task comparison;
 Extension = Kirill Utyashev: door/hammer with BC initialization and cross-task transfer).
-
-Door and Hammer in 1.4.2 have the same incorrect positive palm-distance term.
-The CPU wrappers and GPU port use the original negative term from
-[D4RL Door](https://github.com/Farama-Foundation/D4RL/blob/master/d4rl/hand_manipulation_suite/door_v0.py)
-and [D4RL Hammer](https://github.com/Farama-Foundation/D4RL/blob/master/d4rl/hand_manipulation_suite/hammer_v0.py).
-All current experiments use **dense shaped rewards**, not sparse-only rewards.
-Run arguments record `reward_version=dapg_dense_v1`.
 
 ## Week 2 results (GPU PPO, 50M steps, 3 seeds; BC pilot 2 seeds)
 

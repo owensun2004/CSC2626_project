@@ -42,8 +42,14 @@ runs_gpu/**/*.pt
 /runs_gpu/transfer_h1_all_v1/monitor/
 /runs_gpu/transfer_h1_all_v1/smoke/
 
-# Local report files. The published report files are already tracked.
-/report/
+# The report (source + PDF) is tracked; ignore only LaTeX build products.
+!report/**/*.pdf
+!report/*.pdf
+/report/**/*.aux
+/report/**/*.log
+/report/**/*.out
+/report/**/*.blg
+/report/**/*.bbl
 
 # Also ignore a local data symlink used for validation.
 /data
