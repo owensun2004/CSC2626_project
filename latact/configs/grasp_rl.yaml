@@ -1,0 +1,153 @@
+# Grasp RL (relocate / door / hammer): episodes start next to the object (perturbed human pre-grasp frames).
+#   python -m latact.grasp_env --config latact/configs/grasp_rl.yaml --viz runs_grasp/starts.png   (look at the starts)
+#   python -m latact.grasp_rl  --config latact/configs/grasp_rl.yaml --set task=door algo=sac
+# The values below are for relocate; `task_overrides.<task>` (bottom) is merged in for the other tasks.
+
+task: relocate               # relocate | door | hammer
+cache_dir: null
+
+start:
+  demos: hf://theOman/CSC2626_Project/Owen_checkpoints/data/relocate_human.npz
+  back_min: 5                # start frame = `back` env steps before the ball starts to rise in the demo,
+  back_max: 60               #   back ~ U[back_min, back_max]
+  max_demo_dist: 0.08        # skip demo frames whose palm-ball distance is larger than this (m)
+  randomize_object: true     # move ball + hand rigidly so the ball lands anywhere in the env's ball range
+  object_x: [-0.15, 0.15]    # Adroit relocate's own ball range
+  object_y: [-0.15, 0.30]
+  perturb:
+    palm_pos_std: 0.03       # palm offset relative to the ball, per world axis (m)
+    palm_down_max: 0.01      # downward offset capped at this (m), so the hand isn't pushed into the table
+    arm_rot_std: 0.12        # arm rotations ARRx..ARRz (rad)
+    finger_std: 0.12         # wrist + finger joints (rad)
+    max_penetration: 0.004   # reject starts where the hand penetrates the ball / table deeper than this (m)
+
+env:
+  obs_mode: std              # std (hand qpos + palm-ball/palm-target/ball-target) | priv (+ qpos, qvel, touch)
+  episode_steps: 100         # base time limit, env steps (100 Hz) ...
+  steps_per_cm: 5            # ... + this many steps per cm of starting palm-ball distance (0 = fixed length)
+  max_episode_steps: 250     # cap
+  lift_height: 0.12          # height reward saturates at this ball height above its start (m)
+  lift_success_height: 0.06  # ball counts as lifted above its start height by this much (m) ...
+  max_palm_obj_dist: 0.10    # ... while still within this distance of the palm
+  success_steps: 25          # success: lifted (door: open) for >= this many steps and still at the end
+  drop_z: -0.05              # relocate / hammer: terminate if the object falls off the table
+
+reward:
+  palm_obj_dist: 1.0         # -w * ||palm - object||
+  contacts: 0.5              # +w * min(#hand bodies touching the object, cap) / cap
+  contacts_cap: 5
+  height: 2.0                # +w * object height / lift_height (only while near the palm)
+  success_bonus: 2.0         # +w per step lifted (door: open)
+  drop_penalty: 10.0
+
+curriculum:
+  enabled: false             # true: start close to the ball and move the starts away as the policy succeeds
+  start_level: 0.1           # difficulty in [0, 1] scales the perturbations (start.perturb.*) and the start frame's
+                             #   distance before the demo's lift (back_min .. back_max); 1 = the full configured values
+  step: 0.1                  # level change per promotion / demotion
+  window: 200                # training episodes at the current level used for the success rate
+  promote_at: 0.7            # success rate needed to move the starts further away
+  demote_below: null         # e.g. 0.2: step back if the success rate collapses (null = never)
+  easier_frac: 0.2           # fraction of episodes started at a random easier level U(0, level), against forgetting
+  eval_level: 1.0            # evaluation always uses this level (1 = the full task)
+
+# ------------------------------------------------------------------ RL (python -m latact.grasp_rl)
+algo: ppo                    # ppo | sac
+
+decoder:
+  # the policy outputs z; the frozen decoder turns it into all 30 joint targets (arm + fingers)
+  checkpoint: hf://theOman/CSC2626_Project/Owen_checkpoints/reps/relocate/vae_none_z8_b0.001_H4.pt   # "full" = no decoder
+  cache_dir: null
+  repeat: 1
+  z_clip: 3.0                # |z| limit before decoding (latents are whitened, N(0, I))
+
+train:
+  seed: 0
+  num_envs: 32               # subprocess envs
+  total_env_steps: 20000000
+  eval_every: 500000         # env steps
+  eval_episodes: 64          # fixed start seeds, deterministic policy
+  log_every: 100000          # sac: env steps between log rows (ppo logs every update)
+  device: cuda               # networks (envs always run on CPU)
+  torch_threads: 4
+
+ppo:
+  rollout_steps: 64          # policy steps per env per update (x chunk env steps)
+  epochs: 10
+  minibatch: 512
+  lr: 3.0e-4
+  gamma: 0.97                # per policy step (= one chunk: 4 env steps for H4 decoders)
+  lam: 0.95
+  clip: 0.2
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  init_logstd: 0.0
+  hidden: 256
+  layers: 2
+
+sac:
+  lr: 3.0e-4
+  gamma: 0.97
+  tau: 0.005
+  batch_size: 512
+  buffer_size: 2000000
+  utd: 0.5                   # gradient updates per collected transition
+  actor_every: 1
+  learning_starts: 50000     # env steps
+  random_steps: 50000        # env steps of random z ~ N(0, random_sigma^2) at the start
+  random_sigma: 1.0
+  init_alpha: 0.1
+  target_entropy_scale: 1.0  # target entropy = -scale * z_dim
+  reward_scale: 1.0
+  hidden: 256
+  layers: 3
+
+logging:
+  out_dir: runs_grasp/{task}_{algo}_{decoder}_s{seed}_{time}
+  video: true
+  video_episodes: 6
+  video_fps: 50
+  wandb:
+    enabled: true
+    project: latact-grasp
+    entity: null             # null = your default wandb entity
+    group: null
+    name: null               # null = the run directory name
+    tags: []
+    mode: online             # online | offline | disabled
+
+# ------------------------------------------------------------------ per-task settings (merged over the above)
+task_overrides:
+  door:
+    start:
+      demos: data/door_human.npz   # Minari human-v2 demos (python -m latact.demos --task door --minari D4RL/door/human-v2)
+      back_min: 5            # start = `back` steps before the latch starts turning
+      back_max: 40
+      max_demo_dist: 0.12    # palm-handle
+      randomize_object: false  # the demos already vary the door position; the arm has a single slide
+    env:
+      episode_steps: 250     # latch + pull takes ~100-200 steps in the demos
+      max_episode_steps: 400
+      open_success: 1.0      # hinge angle (rad) counted as open (the env's own door_open flag uses 1.0)
+      latch_open: 1.5        # latch angle (rad) for the full latch reward
+    reward:
+      palm_obj_dist: 1.0     # palm - handle
+      contacts: 0.5          # hand touching the door / latch
+      latch: 1.0             # +w * latch / latch_open
+      hinge: 3.0             # +w * hinge / open_success
+      success_bonus: 2.0
+    decoder:
+      checkpoint: hf://theOman/CSC2626_Project/Door_Hammer_checkpoints/reps/temporal_v1/door/vae8none_H4/vae.pt
+  hammer:
+    start:
+      demos: data/hammer_human.npz
+      back_min: 5            # start = `back` steps before the hammer starts to rise
+      back_max: 60
+      max_demo_dist: 0.10
+      randomize_object: false  # the hammer always starts at the same place; the palm offset moves it instead
+    env:
+      lift_height: 0.12
+      lift_success_height: 0.06
+    decoder:
+      checkpoint: hf://theOman/CSC2626_Project/Door_Hammer_checkpoints/reps/temporal_v1/hammer/vae8none_H4/vae.pt

@@ -7,13 +7,14 @@ observations (up to 0.48 m off). We instead recover the object anchor & target f
 (obj = palm_FK - obs[30:33], target = palm_FK - obs[33:36]), which reproduces observations to <3 mm.
 
 Usage: python -m latact.demos --task relocate --src raw_d4rl/relocate-human-v1.hdf5 --out data/relocate_human.npz
+       python -m latact.demos --task door --minari D4RL/door/human-v2 --out data/door_human.npz   (door / hammer)
 """
 import argparse
 
 import h5py
 import numpy as np
 
-from latact.envs import FEATURE_MODES, make_env
+from latact.envs import DT, FEATURE_MODES, make_env
 
 
 def episode_bounds(f):
@@ -101,11 +102,45 @@ def load_demos(path, cond_mode="none", obs_mode=None, val_episodes=5, seed=0):
     return out
 
 
+def convert_minari(task, dataset_id, out):
+    """Minari D4RL v2 human demos (e.g. D4RL/door/human-v2) -> the same npz layout as convert(), for door / hammer
+    whose D4RL v1 files are not available here. Minari stores observations and actions but no simulator state, so only
+    the features computable from the observation are written (none, hand where defined, std, priv_approx); there is
+    no feat_priv and the demo cannot be replayed in the simulator (no images)."""
+    import minari
+
+    from latact.envs import STD_HAND_TASKS, hand_from_std
+
+    ds = minari.load_dataset(dataset_id)
+    feats = {k: [] for k in ["none", "std", "priv_approx"]}
+    if task in STD_HAND_TASKS:
+        feats["hand"] = []
+    acts, ep_id, t_id = [], [], []
+    for e, ep in enumerate(ds.iterate_episodes()):
+        O = np.asarray(ep.observations, np.float32)[: len(ep.actions)]  # obs has one more entry (final obs)
+        vel = np.vstack([np.zeros_like(O[:1]), np.diff(O, axis=0) / DT])
+        feats["none"].append(np.zeros((len(O), 0), np.float32))
+        feats["std"].append(O)
+        feats["priv_approx"].append(np.concatenate([O, vel], 1))
+        if "hand" in feats:
+            feats["hand"].append(hand_from_std(task, O))
+        acts.append(np.asarray(ep.actions, np.float32))
+        ep_id.append(np.full(len(O), e))
+        t_id.append(np.arange(len(O)))
+    print(f"{task}: {len(acts)} episodes, {sum(map(len, acts))} steps from {dataset_id}")
+    np.savez_compressed(out, actions=np.concatenate(acts), episode=np.concatenate(ep_id), t=np.concatenate(t_id),
+                        source=dataset_id, **{f"feat_{k}": np.concatenate(v) for k, v in feats.items()})
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--task", required=True)
-    p.add_argument("--src", required=True)
+    p.add_argument("--src", help="D4RL v1 hdf5 (relocate / pen)")
+    p.add_argument("--minari", help="Minari dataset id, e.g. D4RL/door/human-v2 (door / hammer)")
     p.add_argument("--out", required=True)
     p.add_argument("--max_episodes", type=int, default=None)
     a = p.parse_args()
-    convert(a.task, a.src, a.out, a.max_episodes)
+    if a.minari:
+        convert_minari(a.task, a.minari, a.out)
+    else:
+        convert(a.task, a.src, a.out, a.max_episodes)
