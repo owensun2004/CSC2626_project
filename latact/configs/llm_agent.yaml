@@ -1,0 +1,92 @@
+# LLM agent controlling the Adroit hand through a frozen latent-action decoder.
+#   python -m latact.llm_agent --config latact/configs/llm_agent.yaml [--set key.sub=value ...]
+
+agent:
+  backend: claude_code       # claude (API key) | claude_code (`claude -p`, Claude subscription) | codex (`codex exec`,
+                             # ChatGPT subscription) | file (a human / another agent answers prompt files) | zero | random
+  model: claude-sonnet-5-5   # claude / claude_code: model id; codex: passed to `codex exec -m` (null = Codex default)
+  effort: medium             # claude / claude_code: effort (low|medium|high|xhigh|max); codex: model_reasoning_effort
+  thinking: adaptive         # claude only; null to omit the thinking parameter
+  thinking_display: summarized  # claude: return readable reasoning summaries (saved to trace.md); null = omitted
+  fallbacks: default         # claude only: server-side refusal fallback (beta); null to disable
+  max_tokens: 16000
+  max_retries: 4
+  timeout: 600               # seconds per call
+  claude_bin: null           # claude_code: path to the claude CLI (null = PATH, then the VS Code extension's copy)
+  codex_bin: codex
+  codex_args: []             # extra `codex exec` args, e.g. ["-p", "myprofile"]
+  sigma: 1.0                 # random backend: z ~ N(0, sigma^2)
+  poll_s: 1.0                # file backend: how often to look for the answer file
+
+decoder:
+  # local path, "full" (no decoder: z = 30/24-D joint targets), or hf://<user>/<repo>/<path in repo>
+  # default: relocate, unconditioned (cond=none) VAE, z=8, horizon-4 action chunks: one z -> 4 consecutive actions.
+  # The decoder alone (z=0 or random z) never succeeds; PPO reaches 100% with it (runs_gpu/week3_chunk).
+  checkpoint: hf://theOman/CSC2626_Project/Owen_checkpoints/reps/relocate/vae_none_z8_b0.001_H4.pt
+  cache_dir: null            # huggingface cache (null = ~/.cache/huggingface)
+  repeat: 1                  # action repeat on top of the decoder (RepeatRep)
+  describe_latents: false    # true: per-dimension "z_i -> which joint groups move" table in the system prompt;
+                             # false: the agent is told to discover what each dimension does by experimenting
+
+env:
+  task: relocate             # relocate | pen
+  episodes: 3
+  seed: 1000                 # episode i uses seed + i
+  episode_steps: 600         # env time limit (Adroit default 200; longer gives the agent time to explore)
+  max_steps: null            # stop the agent earlier than the time limit (null = full episode)
+  ball_drop_z: -0.05         # relocate: end the episode (failure) once the ball's centre is below this height,
+                             # i.e. it fell off the table (table top z = 0, ball rests at 0.035); null = never
+  image_size: 256
+  camera: null               # null = default free camera; or a model camera name (pen: vil_camera, view_1..view_5)
+
+control:
+  latents_per_call: 4        # latents returned per LLM call
+  hold_steps: 4              # env steps each latent is held (decoder re-evaluated every step / every chunk; use a
+                             # multiple of the chunk for chunked decoders, e.g. 4 or 8 for reps/relocate/*_H4.pt)
+  z_clip: 4.0                # clip |z| (latent space is whitened, N(0, I))
+  on_error: repeat           # agent error -> repeat the previous latents | zero
+  max_consecutive_errors: 3
+
+observation:
+  proprio_mode: std          # hand | proprio (hand joints + goal) | std (adds object state) | priv_approx | priv
+                             # (std: a cond=none decoder knows nothing about the scene, so the agent needs the ball)
+  decimals: 3
+  world_positions: true      # also give world xyz of the palm, the object and (relocate) the target, in every state
+  current_image: true
+  last_observation: true     # also show the observation (image, state, world) at the previous call + the latents
+                             # executed since then; with the settings below the agent sees exactly two images
+  past_images:
+    count: 0                 # sparsely sampled past frames (0 = none)
+    stride: 16               # env steps between them (16 = one call)
+  history:
+    length: 0                # past (state, z) rows shown (0 = none; memory is the agent's condensed findings)
+    stride: 4                # env steps between rows (= hold_steps: one row per latent)
+  show_reward: false         # also show per-step reward and steps-at-goal
+
+demo:                        # in-context example: a human demo encoded with the decoder's encoder
+  enabled: true              # the demo intro warns not to copy its latents (ball/target positions differ)
+  npz: hf://theOman/CSC2626_Project/Owen_checkpoints/data/relocate_human.npz
+  episodes: [0]
+  stride: null               # rows every N steps (null = hold_steps)
+  max_rows: 40
+  images: 4                  # demo camera frames in the prompt (replayed from the stored demo states; 0 = text only)
+
+prompt:
+  findings_max_words: 30     # "findings" has one field per latent dim (z0..z7: what that dim does), rewritten every call,
+                             # at most this many words each (null = no limit)
+  carry_findings: true       # keep the findings between episodes (episode k+1 starts with episode k's final findings)
+  initial_findings: {}       # optional findings to start the first episode with, e.g. {z0: "...", z1: "..."}
+                             # (an earlier run's result.json "final_findings")
+  reflect: true              # each call: "did your last latents do what you expected? why not? what does that
+                             # show about the latent dimensions?" (adds a \"reflection\" field to the answer)
+  extra_instructions: ""
+
+logging:
+  out_dir: runs_llm/{task}_{backend}_{time}
+  save_prompts: true
+  save_demo: true            # <out>/demo/: prompt.txt + images, episode_<k>.npz (encoded latents), episode_<k>.mp4
+  video: true
+  video_fps: 50
+  verbose: true
+
+torch_threads: 1

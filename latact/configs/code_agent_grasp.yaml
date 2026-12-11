@@ -1,0 +1,92 @@
+# Coding agent + learned grasp: the LLM writes the Cartesian high-level script (approach the ball with palm_ik, then
+# carry) and hands over to the latent-action SAC grasp policy (latact/grasp_rl.py) via GRASP.act().
+#   python -m latact.code_agent --config latact/configs/code_agent_grasp.yaml
+
+agent:
+  backend: claude_code       # claude (API key) | claude_code (`claude -p`, Claude subscription) | codex | file
+  model: claude-opus-5-5     # claude / claude_code model id; codex: passed to -m (null = CLI default)
+  effort: high               # claude / claude_code: low|medium|high|xhigh|max; codex: model_reasoning_effort
+  thinking: adaptive         # claude only
+  thinking_display: summarized
+  fallbacks: null            # claude only: server-side refusal fallback (beta)
+  max_tokens: 32000
+  max_retries: 4
+  timeout: 1200              # seconds per LLM call (writing code at high effort can take a while)
+  max_errors: 3              # failed LLM calls in a row before giving up (then: test the best iteration so far)
+  limit_wait_s: 900          # on a usage / rate limit error: wait this long and retry (does not count as an error)
+  limit_max_wait_s: 21600    # ... for at most this long in total per iteration
+  claude_bin: null
+  codex_bin: codex
+  codex_args: []
+  poll_s: 1.0                # file backend
+  tools: false               # claude_code only: the agent may read its run's full rollouts, run / add analysis tools and
+                             # notes in a shared + per-task skill library (latact/skill_lib.py)
+  max_turns: 30              # tools: turn budget per LLM call
+  skill_lib: runs_code/cmp/skill_lib   # tools: the live library (created from latact/agent_skills/ on first use)
+
+policy_api:                  # what the generated code gets besides obs (palm, ball, target, hand qpos / qvel)
+  dmp: false                 # DMP class + PRIMS (grasp / carry primitives fit to the human demos) + PRIM_META;
+                             # false = raw joint control only (ablation)
+  fk: true                   # palm_fk(q): palm forward kinematics (for IK in the policy)
+  gravity_comp: true         # to_action() compensates gravity on the arm
+  grasp_rl:                  # grasp RL checkpoint per task (no-curriculum runs) -> GRASP, palm_ik, PREGRASP in the policy namespace (null = off)
+    relocate: runs_grasp/relocate_sac_vae_none_z8_b0.001_H4_s0_nocurriculum_1201_131453/best.pt
+    door: runs_grasp/door_sac_vae8none_H4_s0_nocurriculum_1201_160812/best.pt
+    hammer: runs_grasp/hammer_sac_vae8none_H4_s0_nocurriculum_1201_164344/best.pt
+  grasp_cfg: latact/configs/grasp_rl.yaml   # its start-state config (for the PREGRASP statistics)
+  grasp_online:              # keep training the grasp policy (SAC, actor + critic) on the grasps the scripts hand over
+    enabled: false
+    practice_episodes: 32    # per iteration: extra episodes of that iteration's script with exploring GRASP (data only)
+    practice_seed: 20000
+    explore_train: false     # also sample GRASP's z stochastically in the feedback episodes (default: deterministic)
+    utd: 1.0                 # SAC updates per new transition (one transition = one latent chunk)
+    min_updates: 0
+    batch_size: 256
+    lr: 1.0e-4               # fine-tuning: lower than the 3e-4 it was trained with
+    alpha: null              # entropy coefficient (null = the checkpoint's sac.init_alpha)
+    auto_alpha: false
+    device: cuda
+
+demo:                        # demos used to fit PRIMS and for the demo statistics in the system prompt
+  npz:
+    relocate: hf://theOman/CSC2626_Project/Owen_checkpoints/data/relocate_human.npz
+    hammer: data/hammer_human.npz      # Minari-converted demos (local)
+    door: data/door_human.npz          # Minari-converted demos (local)
+  cache_dir: null
+  episodes: null             # null = all 25
+  grasp_window:              # PRIMS['grasp'] covers the last N steps before the object lifts off
+    relocate: 60
+    hammer: 70
+    door: 60
+
+env:
+  task: relocate             # relocate | hammer | door
+  episode_steps: 400         # 2x the standard relocate horizon: approach + grasp policy (~100-250 steps) + carry
+  seed: 1000                 # training seeds: seed .. seed + train_episodes - 1
+  test_seed: 5000            # held-out test seeds: test_seed .. test_seed + test_episodes - 1
+  ball_drop_z: -0.05         # relocate: end the episode (failure) when the ball falls off the table
+  require_tool: true         # hammer: an episode in which the hand touches the nail is a failure (must use the hammer)
+
+loop:
+  iterations: 5              # write -> evaluate -> feedback rounds
+  train_episodes: 10         # episodes per iteration (feedback + choosing the best iteration)
+  test_episodes: 100         # final evaluation of the best iteration
+  test_every_iter: false     # also score every iteration on the test seeds (iter_XX/test_eval.json)
+  stop_at_success: 1.01      # stop early once train success >= this (> 1 = never)
+  workers: 4                 # evaluation subprocesses
+  episode_timeout_s: 30      # per episode in a worker (+ startup_timeout_s); a policy that hangs is killed
+  startup_timeout_s: 120
+  traj_stride: 10            # trajectory table in the feedback: a row every N steps
+  traj_episodes: 2           # trajectories shown (failures first)
+  dump_rollouts: false       # write iter_XX/rollouts/ (full per-step traces of the training episodes; needed by tools)
+
+prompt:
+  extra_instructions: ""
+
+logging:
+  progress_csv: null         # append one row per finished iteration to this CSV (shared by runs; see scripts/code_compare.py)
+  labels: {}                 # e.g. {method: grasp_rl, seed: 0}: written into progress_csv
+  out_dir: runs_code/{task}_grasprl_{backend}_{time}
+  videos: 4                  # videos of the first N test episodes (0 = none)
+  video_size: 256
+  video_fps: 50

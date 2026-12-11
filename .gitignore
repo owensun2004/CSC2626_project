@@ -21,8 +21,10 @@ logs/
 /runs_gpu/extension_v1/benchmark*/
 runs_gpu/**/cpu_eval.log
 runs_gpu/**/CLAIM
-!report/**/*.pdf
-!report/*.pdf
+runs_llm/
+runs_teleop/
+runs_grasp/
+runs_code/
 logs_reps/
 
 /runs_gpu/extension_v1/monitor/
@@ -40,9 +42,8 @@ runs_gpu/**/*.pt
 /runs_gpu/transfer_h1_all_v1/monitor/
 /runs_gpu/transfer_h1_all_v1/smoke/
 
-# Generated LaTeX build products.
-/report/plots/**/*.log
-/report/plots/**/*.aux
+# Local report files. The published report files are already tracked.
+/report/
 
 # Also ignore a local data symlink used for validation.
 /data
