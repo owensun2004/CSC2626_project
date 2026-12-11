@@ -1,0 +1,27 @@
+% Insert after \appendices. Requires amsmath and graphicx.
+\section{Cross-task transfer ablations}
+\label{app:ablations}
+
+\textbf{Action coverage.}
+We compare the 24 shared hand/wrist commands, preserving their common
+normalization. Four consecutive commands form a 96-dimensional chunk.
+For a target chunk $x$, its distance to source chunks $S$ is
+$d(x,S)=\min_{y\in S}\|x-y\|_2^2/96$.
+We average within each target trajectory, then equally across trajectories.
+All 25 demonstrations per task are used. Each source contributes 3,000
+reference chunks, balanced across trajectories, with ten subsampling seeds.
+Figure~\ref{fig:transfer-coverage} shows the mean directed distance; diagonal
+entries are fixed to zero by convention. Pen differs most from the other
+datasets. This is an action-coverage diagnostic, not a validated predictor
+of transfer performance.
+
+\textbf{Single-source Hammer transfer.}
+We train an unconditional $H=4$, eight-dimensional VAE on each source task
+separately, using 20 training and five validation demonstrations. We freeze
+the actual best-validation checkpoint, without refitting or using Hammer
+demonstrations, then train three PPO seeds for 50M target-environment steps.
+The VAE decodes 24 shared commands; PPO controls the two remaining Hammer
+actuators directly. All nine runs achieve 0\% success at every recorded
+evaluation (Figure~\ref{fig:transfer-hammer-single}). Unlike the main Hammer
+experiment, this pilot uses one source and direct arm control. It therefore
+does not isolate source diversity, motion coverage or action-interface effects.

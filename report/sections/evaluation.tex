@@ -1,0 +1,322 @@
+\section{Experiments}
+\label{sec:experiments}
+
+In this section, we aim to answer the following questions:
+\begin{itemize}
+\item \textbf{Q1:} Can learned latent action spaces make on-policy RL on a simulated dexterous hand more sample-efficient, and
+which design choices matter? (Sec.~\ref{sec:main})
+\item \textbf{Q2:} Does pretraining an action representation on other tasks improve target-task RL performance, and how does this depend on the number of demonstrations?
+(Sec.~\ref{sec:r_transfer})
+\item \textbf{Q3:} Can latent actions help a language-model agent control a dexterous hand? (Sec.~\ref{sec:r_llm})
+\item \textbf{Q4:} Do latent action spaces speed up RL on a real robot hand? (Sec.~\ref{sec:r_real})
+\end{itemize}
+
+
+
+
+% \subsection{Action representations}
+% \label{sec:reps}
+% Let $\mathcal{D}=\{(s_t,a_t)\}$ be the demonstration transitions (25 human episodes per task). All representations share the
+% interface $a=\mathrm{dec}(z,c)$ and are \emph{whitened} so that $z\sim\mathcal{N}(0,I)$ covers the demonstrated actions. A freshly
+% initialized policy with exploration noise $\sigma$ then explores the same region of action space whatever the representation,
+% which makes the comparison fair.
+
+% \textbf{Full joints.} $\mathrm{dec}(z)=z$, $d_z=d_a$: standard PPO.
+
+% \textbf{PCA-$k$ / DCT-$k$.} $\mathrm{dec}(z)=\mu+W\,\mathrm{diag}(s)\,z$ where $W$ holds the top-$k$ principal components of
+% the demonstrated actions (PCA, an eigengrasp space) or the $k$ lowest-frequency DCT-II basis vectors across the actuator index
+% (DCT, a data-independent basis), and $s$ is the per-component standard deviation of the projected demonstrations.
+
+% \textbf{Conditional VAE.} Encoder $q_\phi(z\mid a,c)=\mathcal N(\mu_\phi,\mathrm{diag}\,\sigma^2_\phi)$ and decoder
+% $f_\theta(z,c)=\tanh(g_\theta(z,c))$ are trained with
+% \begin{multline}
+% \mathcal{L}(\phi,\theta)=\mathbb{E}_{(a,c)\sim\mathcal{D}}\Big[\mathbb{E}_{q_\phi}\|a-f_\theta(z,c)\|_2^2\\
+% +\beta\,D_{\mathrm{KL}}\big(q_\phi(z\mid a,c)\,\|\,\mathcal{N}(0,I)\big)\Big].
+% \label{eq:vae}
+% \end{multline}
+% The KL term makes $\mathcal N(0,I)$ the natural exploration distribution for PPO. We vary the context $c$: \emph{none}
+% (an unconditional VAE), \emph{hand} (hand joint angles), \emph{std} (the full standard observation, including object and goal)
+% and \emph{priv} (std plus all simulator positions, velocities and touch sensors).
+
+% \textbf{Chunked VAE (ours).} The encoder sees the next $H=4$ demonstrated actions $a_{t:t+4}$ (concatenated), and the decoder
+% reconstructs all four from one $z$ (Eq.~\ref{eq:vae} with $a\leftarrow a_{t:t+4}$). Chunks start at every step of each
+% demonstration (the last action is repeated past the episode end), and the context is the state at the first step of the chunk.
+% Our default chunked model is unconditional ($c=\varnothing$), so all of its structure lives in the latent.
+
+% \textbf{Two baselines for chunking.} Compared with a per-step VAE, the chunked VAE changes two things at once: the policy
+% decides four times less often, and it acts through a learned latent that spans four steps. Two more action spaces separate
+% these effects. \emph{Action repeat} ($\times4$) executes each action four times. It decides as rarely as the chunked VAE, but
+% cannot vary the action within the four steps. We use it on full joints in the main comparison, and on decoded VAE actions in an
+% ablation. The \emph{raw full-joint chunk} lets the policy output four full joint actions at once ($4d_a=96$--$120$ dimensions).
+% It has the same decision rate and flexibility as the chunked VAE, but no learned compression.
+
+% \textbf{Sparse autoencoder and VQ-VAE.} For the latent-type ablation we replace the KL term by an $\ell_1$ sparsity penalty, or
+% quantize the latent to a learned codebook \cite{vandenoord2017vqvae} (details in Appendix~\ref{app:ablations}).
+
+% All networks are MLPs with 3 hidden layers of 256 units, LayerNorm and ELU, trained for 20k AdamW steps (batch 256, learning rate
+% $10^{-3}$, cosine decay). Five whole demonstration episodes are held out to measure reconstruction $R^2$.
+
+% \subsection{Policy learning through the frozen decoder}
+% \label{sec:ppo}
+% PPO's Gaussian policy outputs $z_t\sim\mathcal N(\mu_\psi(s_t),\mathrm{diag}(\sigma^2))$ from the standard observation, and the
+% executed actions are $\mathrm{clip}_{[-1,1]}(f_\theta(z_t,c_t))$. Log-probabilities and the PPO ratio are computed on $z$, so the
+% decoder is simply part of the environment. With chunks, the transition stored for one decision carries the discounted chunk
+% reward $\sum_{k<H}\gamma^k r_{t+k}$, and GAE uses $\bar\gamma=\gamma^H$ and $\bar\lambda=\lambda$ per decision. Episodes are
+% 200 steps, a multiple of $H$, so a chunk never straddles a reset; time-limit truncation is bootstrapped with the value function.
+
+% \textbf{Exploration noise.} The initial standard deviation $\sigma$ of the policy (learned afterwards) sets how far the first
+% policies explore. The representations have different scales, so a single $\sigma$ is not a fair comparison: on relocate, full
+% joints fail at $\sigma=1$ but VAE latents fail at $\sigma=0.2$ (Appendix~\ref{app:sigma}). We therefore tune
+% $\sigma\in\{0.2,0.37,0.6,1,1.6,2.7\}$ per action space on relocate and use the best value. On the other tasks we use $\sigma=1$
+% for every action space, since full-joint PPO already works there at $\sigma=1$.
+
+% \begin{algorithm}[t]
+% \caption{PPO through a frozen (chunked) latent decoder}
+% \label{alg:main}
+% \begin{algorithmic}[1]
+% \REQUIRE demonstrations $\mathcal D$, chunk length $H$, latent size $d_z$, noise $\sigma$, budget $B$
+% \STATE Fit $E_\phi, D_\theta$ on chunks $(a_{t:t+H}, c_t)\in\mathcal D$ with Eq.~\eqref{eq:vae}; freeze $\theta$
+% \STATE Initialize $\pi_\psi$ with $\log\sigma$, value $V_\omega$; reset $N=4096$ GPU envs
+% \WHILE{env steps $< B$}
+%   \FOR{$u=1\dots 32/H$ decisions per env}
+%     \STATE $z_t\sim\pi_\psi(\cdot\mid s_t)$;\; $(\hat a_0..\hat a_{H-1})=\mathrm{clip}(D_\theta(z_t,c_t))$
+%     \STATE execute $\hat a_0..\hat a_{H-1}$; $\bar r_t=\sum_k\gamma^k r_{t+k}$; observe $s_{t+H}$
+%     \STATE store $(s_t,z_t,\log\pi_\psi(z_t\mid s_t),\bar r_t,s_{t+H})$
+%   \ENDFOR
+%   \STATE GAE with $\gamma^H,\lambda$; 4 epochs $\times$ 32 minibatches of PPO on $(\psi,\omega)$
+% \ENDWHILE
+% \end{algorithmic}
+% \end{algorithm}
+
+% \subsection{Implementation}
+% \label{sec:impl}
+% To run about 300 experiments of 50M steps each on one RTX 3090, we ported the four ADROIT environments from gymnasium-robotics
+% \cite{gymnasiumrobotics} to the GPU simulator MuJoCo-Warp \cite{todorov2012mujoco,mjx} and checked that it matches the CPU
+% reference step for step (Appendix~\ref{app:port}). We also found and fixed a sign error in the public relocate, door and hammer
+% rewards, which pays the hand for moving \emph{away} from the object. Every success rate we report is measured by re-evaluating
+% the trained policy in the original CPU simulator.
+
+
+
+\subsection{Sample-efficient RL in simulation}
+\label{sec:main}
+
+In this section, we evaluate whether learned latent action spaces make on-policy RL on a dexterous hand more sample-efficient
+(Q1). Specifically, we train PPO through several action spaces on four simulated manipulation tasks and compare how quickly
+each one learns.
+
+\textbf{Experiment setup.} We use the four ADROIT tasks \cite{rajeswaran2018dapg} shown in Fig.~\ref{fig:tasks}, in which a
+simulated hand with 24--30 actuators must relocate a ball to a target, reorient a pen in-hand, open a latched door, or drive a
+nail with a hammer. Each task comes with 25 human demonstrations \cite{fu2020d4rl}, from which we train all action
+representations. Appendix~\ref{app:details} gives the task details.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_tasks}
+\caption{The four ADROIT tasks, rolled out by our chunked-VAE policies in the CPU simulator (green: target).}
+\label{fig:tasks}
+\end{figure}
+
+\textbf{Training and evaluation.} Each run trains PPO for 50M environment steps with 4096 parallel environments and 3 seeds.
+Every 5M steps, we evaluate the deterministic policy on 256 episodes to obtain the learning curves. The best checkpoint is then
+re-evaluated on 50 episodes in the original CPU simulator, which gives the final success rate. Hyperparameters and the
+per-action-space tuning of the exploration noise are described in Appendices~\ref{app:details} and~\ref{app:repro}, and our GPU
+port of the environments in Appendix~\ref{app:port}.
+
+\textbf{Baselines.} We compare our chunked VAE, an unconditional VAE that decodes one 8-D latent into the next four actions,
+with five action spaces:
+\begin{itemize}
+\item \emph{Full joints}: standard PPO on the actuator commands.
+\item \emph{PCA-8}: the top 8 principal components of the demonstrated actions, a linear eigengrasp space.
+\item \emph{VAE-8}: a per-step VAE whose decoder also sees the observation.
+\item \emph{Full joints, same action $\times$4}: each full-joint action is repeated for four steps, so the policy decides as
+rarely as ours.
+\item \emph{Full joints, chunk of 4 actions}: the policy outputs four full-joint actions at once. It has our decision rate and
+flexibility, but no learned compression.
+\end{itemize}
+
+\textbf{Evaluation metrics.} Our main measure of sample efficiency is the AUC, the mean success rate over the 50M training
+steps. We also report $\Tq$, the number of steps until a policy first reaches 80\% success, and the final success rate. To test
+whether a good representation can be recognized before running RL, we also measure how well each learned representation
+reconstructs five held-out demonstrations ($R^2$) and compare this with its RL success on relocate.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_results}
+\caption{\textbf{Success rate vs.\ environment steps} for six action spaces on four tasks (mean $\pm$ std over 3 seeds; GPU
+evaluation every 5M steps).}
+\label{fig:results}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Final success, sample efficiency and steps to 80\%} (mean $\pm$ std over 3 seeds). Final: CPU re-evaluation
+over 50 episodes (\%). AUC: mean success over training (\%), higher is faster; best per task in bold. $\Tq$: median env steps
+(M) to 80\% success; $\dagger$: at least one seed never reached 80\%; --: no seed did.}
+\label{tab:main}
+\resizebox{\textwidth}{!}{\input{tables/main.tex}}
+\end{table*}
+
+\textbf{Results.} As shown in Fig.~\ref{fig:results} and Table~\ref{tab:main}, our chunked VAE learns fastest on relocate and
+hammer. It reaches 80\% success after 10M steps on relocate and 5M on hammer, compared with 30M and 25M for full joints, and it
+ties with full joints on pen. Door is the exception: there, simply repeating full-joint actions is fastest, which we discuss in
+Sec.~\ref{sec:limits}. The two full-joint baselines show where this gain comes from. Outputting four raw joint actions at once lets the policy decide
+as rarely as ours, but it must then explore 96--120 dimensions, and it learns more slowly than our method on all four tasks.
+Repeating one joint action four times keeps exploration low-dimensional, but every chunk is then a constant action, and it is
+slower than ours on relocate, pen and hammer. Our method gets the best of both: it decides rarely, explores only 8 dimensions,
+and still produces the varied, coordinated motion of the demonstrations.
+
+Reconstruction quality is only a weak predictor of RL performance (Fig.~\ref{fig:recon}). For this test we use every
+representation we trained on the Relocate task, 38 in total. Besides the action spaces above, these include VAEs of other sizes,
+conditioning and network capacity, a DCT basis, sparse autoencoders and VQ-VAEs, which come from our ablations
+(Appendix~\ref{app:results}). Across these representations, the rank correlation between $R^2$ and success is $\rho=0.38$ ($p=0.02$), and representations with $R^2$ between 0.90 and 0.95
+span the full range from 0 to 100\% success. For example, sparse and discrete autoencoders reconstruct about as well as the VAE,
+but reach at most 52\% success, compared with 88\% for the VAE.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_recon}
+\caption{Held-out reconstruction $R^2$ vs.\ RL success on the Relocate task for all 38 action representations we trained, including the ablation variants ($\sigma=1$, mean $\pm$ std over 3
+seeds).}
+\label{fig:recon}
+\end{figure}
+
+\textbf{Additional results.} Appendix~\ref{app:results} reports Welch's $t$-tests, which show that our method is significantly
+faster than the raw full-joint chunk on relocate, pen and hammer, while its large lead over plain full joints is not
+significant with three seeds. It also contains ablations on chunking, the size and type of the latent, decoder conditioning and
+exploration noise. In short, PPO needs a smooth, Gaussian-shaped latent of at least 8 dimensions, and each action space needs its
+own exploration noise for a fair comparison.
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{figs/report-transfer-h4.pdf}
+\caption{\textbf{Pretraining enables learning with fewer target demonstrations.}
+Success rate versus the number of target demonstrations
+for pretrained and scratch-trained VAEs across four ADROIT tasks
+(mean $\pm$ std over 3 seeds).}
+\label{fig:transfer}
+\end{figure}
+
+
+\subsection{Cross-task decoder pretraining}
+\label{sec:r_transfer}
+
+Section~\ref{sec:main} shows that latent action representations learned from task-specific demonstrations can improve RL sample efficiency. Collecting demonstrations for every new task, however, is labor-intensive. We therefore investigate whether pretraining the VAE on other tasks reduces the number of target demonstrations needed to learn an effective policy (Q2).
+
+\textbf{Experiment setup.} We use the ADROIT environments and PPO training and evaluation protocol described in Section~\ref{sec:main}. For each target task, we pretrain the unconditional chunked VAE on demonstrations from the remaining tasks. We then fine-tune it using varying numbers of target demonstrations and compare downstream PPO performance against a VAE trained from scratch using the same number of target demonstrations. Tasks differ in their action dimensionality. For Door, Pen, and Hammer, we align source actions with the target task's actuator set and exclude missing dimensions from the reconstruction loss. Relocate has 30 action dimensions, including two absent from all other tasks. We therefore train its VAE on the 24 shared hand dimensions and let PPO directly output commands for the remaining six arm dimensions.
+
+\textbf{Results.} Figure~\ref{fig:transfer} shows that pretraining
+reduces the number of target demonstrations needed to achieve
+near-perfect success across all four tasks. Relocate and Hammer
+require no target demonstrations, while Pen and Door require
+only two. These results suggest that action representations
+learned across tasks can support effective RL with few or no
+target demonstrations, matching or exceeding the mean success
+rate of raw-action PPO.
+
+We also investigate whether transfer depends on the diversity
+and coverage of source demonstrations.
+Appendix~\ref{app:ablations} compares action-chunk similarity
+across ADROIT demonstration datasets, revealing substantial
+variation across task pairs. As an initial experiment, we
+pretrained VAEs for Hammer using one source task at a time.
+All resulting PPO runs achieved 0\% success. Differences in
+action dimensionality may contribute to these failures, but
+our experiments do not isolate their effect from differences
+in motion coverage. Future work could separate these factors
+using tasks with a shared action interface.
+
+
+
+\subsection{Language-model control through latent actions}
+\label{sec:r_llm}
+%```latex
+\subsubsection{Experiments}
+
+To answer Q3, we compare three configurations on Door, Hammer, and Relocate. Each run is capped at five rounds of code generation and evaluation. In each round, the generated policy runs closed-loop on 30 training episodes. The agent uses success rates, returns, per-episode statistics, and recorded trajectories to diagnose failures and revise the code. For reporting, we evaluate each policy version on the same 100 held-out episodes.
+
+Across the first five iterations of the seed-0 runs, Code + RL grasp achieved the highest mean held-out success at 71.1\%, followed by Code + DMP at 46.5\% and Code only at 26.1\% (Figure~\ref{fig:llm}). On Door, Code + RL grasp led through iteration 4. At iteration 5, Code + DMP achieved 67\% success, Code + RL grasp achieved 60\%, and Code only achieved 34\%. On Hammer, Code + RL grasp achieved 100\% success from the first iteration. Code + DMP reached 54\% at iteration 4, and both baselines reached 100\% at iteration 5. On Relocate, Code + RL grasp achieved at least 93\% success in four of the five iterations. Success dropped to 6\% at iteration 4 after the agent revised the arm controller used to carry the ball. Restoring the previous controller brought success back to 100\% at iteration 5.
+
+%```
+% We also evaluate whether a grasping skill learned in our latent action space can help an LLM coding agent perform dexterous manipulation tasks (Q3). The agent writes a Python policy that the simulator calls at each control step. We compare three configurations. \textbf{Code + RL grasp} gives the generated policy access to a pretrained SAC grasping skill. The skill is trained from perturbed, demonstration-derived pre-grasp states near the object and acts through the frozen VAE decoder. \textbf{Code only} writes the hand controller directly in joint space. \textbf{Code + DMP} provides a dynamic movement primitive (DMP) interface and demonstration-fitted primitives for Relocate and Hammer. The generated policy can choose a primitive and set its start pose, goal, and duration.
+
+% Each run is capped at five code-generation and evaluation rounds. In each round, the generated policy runs closed-loop on 30 training episodes. The agent uses success rates, returns, per-episode statistics, and recorded trajectories to diagnose failures and revise the code. Each policy version is also evaluated on the same 100 held-out episodes for reporting.
+
+% As shown in Figure \ref{fig:llm}, Code + RL grasp achieved the highest mean held-out success across the first five iterations in the seed-0 runs (71.1\%, compared with 46.5\% for Code + DMP and 26.1\% for Code only). On Door, Code + RL grasp led through iteration 4 and reached 60\% at iteration 5, when Code + DMP reached 67\% and Code only reached 34\%. On Hammer, Code + RL grasp achieved 100\% from the first iteration. Code + DMP reached 54\% at iteration 4, and both baselines reached 100\% at iteration 5. On Relocate, Code + RL grasp achieved at least 93\% in four of the five iterations. Success dropped to 6\% at iteration 4 after the agent changed the arm controller for carrying the ball. Restoring the previous controller brought success back to 100\% at iteration 5.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_llm.png}
+\caption{Held-out success by code-as-policy iteration}
+\label{fig:llm}
+\end{figure}
+
+
+\subsection{Latent actions on a real robot hand}
+\label{sec:r_real}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{sections/real_setup.jpg}
+\caption{\textbf{Real-robot setup.} (a)~The seven training objects.
+(b)~Teleoperating the Franka arm and the 7-DoF Aero hand with Quest~3 hand tracking, seen through the headset; (c)~The learned 2-D posture spaces on the robot (one video frame shown).}
+\label{fig:real_setup}
+\end{figure}
+
+
+
+
+We repeat the pipeline of Fig.~\ref{fig:method} on physical hardware (Fig.~\ref{fig:real_setup}): teleoperating a robot hand to collect demonstrations, fitting a low-dimensional posture space, and running RL through the frozen decoder.
+
+\textbf{Hardware and demonstrations.} The 7-DoF Aero Hand Open (three thumb actuators: abduction, proximal and distal flexion; one flexion actuator per finger) is mounted on a 7-DoF Franka arm.
+Our Meta Quest~3 interface tracks the operator's hand to control both the arm (relative wrist pose via a clutch) and the 7 hand actuators (finger joint retargeting; Fig.~\ref{fig:real_setup}b).
+
+
+
+To collect demonstrations, the operator teleoperates the arm and hand to grasp and hold each object unsupported for 3~s, using a Touch controller in the other hand to log or discard episodes. We recorded 10 power grasps for each of seven everyday objects (bottle, cube, pen, soft cylinder, sponge, tape roll, thin tube; Fig.~\ref{fig:real_setup}a), totaling 70 grasps.
+
+
+\textbf{Grasp spaces.} We fit PCA and an unconditional VAE (Eq.~\eqref{eq:latent-vae}, $\beta=0.01$) with $d_z\in\{1,2\}$ to
+individual frames so each latent code represents a static hand posture. We orient $z_1$ along the direction of largest
+variance so that increasing $z_1$ closes the hand in every model (Fig.~\ref{fig:real_setup}c).
+
+\textbf{Grasp task.} A 57~mm cube sits in a 3~mm recess on a 3D-printed pedestal that re-centers it on placement. Each trial runs a scripted arm primitive: move above the cube, descend 10~cm with fingers pointing down, close the hand, lift 10~cm, hold for 1.5~s, return to the pedestal, open, and retreat. Across all action spaces, the hand closes in two fixed stages: 1. thumb abduction first (0.6~s); 2. all joints together (1~s), which matches the thumb-first timing in the demonstrations without adding control dimensions.
+
+\textbf{Policy search with CEM.} With the cube pose fixed, the policy selects a single target grasp posture per episode, optimized via the cross-entropy method (CEM) \cite{deboer2005cem} over
+$u\in[0,1]^d$. Full joint control ($d=7$) sets $a=u\odot a_{\max}$; latent spaces ($d=d_z$) map
+$z=z_{\mathrm{lo}}+u\odot(z_{\mathrm{hi}}-z_{\mathrm{lo}})$ between the 1st and 99th percentiles of the encoded demonstrations and decode $a=f_\theta(z)$. Each iteration runs 6 trials (re-testing the previous best) and refits a Gaussian to the top 2 (smoothing 0.8, min std 0.03, initial mean 0.5, std 0.3). Trials are scored by the operator as 0 (no lift), 1 (dropped during hold), 2 (held, fell on placement), or 3 (lifted, held, and placed back). A trial with score $\ge 2$ counts as a success. We train full 7-D, PCA-1, PCA-2, VAE-1, and VAE-2 for 36 trials each.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{sections/real_rl_grasp.jpg}
+\caption{Final grasp of the 57~mm cube during lift. }
+\label{fig:real_rl_grasp}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{sections/real_rl_results.pdf}
+\caption{\textbf{Real-robot RL}  (a)~Cumulative success rate (score $\ge 2$) over the first 30 trials;  (b)~Final policy quality over the last 12 of 36 trials: held (score $\ge 2$) and placed back (score 3).}
+\label{fig:real_rl_results}
+\end{figure}
+\textbf{Faster learning.} Over the first 30 trials (Fig.~\ref{fig:real_rl_results}a), every latent space outperforms
+full joint control from iteration 3 onward: PCA-1 reaches 83\% cumulative success, PCA-2 77\%, and both VAEs 57\%,
+versus 47\% for full joints (total 36-trial counts are shown in Fig.~\ref{fig:real_rl_grasp}). PCA-1 succeeds from
+iteration 1 (4/6 trials) because its single axis closes all fingers together, whereas full joints (1/6) and VAE-2 (0/6)
+start slowly. Extending the full-joint and VAE-2 runs by two iterations gives 11/12 holds for both (5/6 and 6/6 vs.\
+6/6 and 5/6), showing that full-joint control can learn to lift the cube but needs more trials.
+
+\textbf{Grasp quality and failure modes.} Over the last 12 trials (Fig.~\ref{fig:real_rl_results}b), all spaces hold the cube in at least 67\% of trials (VAE-2: 92\%, PCA-1: 83\%, PCA-2: 75\%, VAE-1 and full: 67\%), but placement
+separates them: PCA-1 and VAE-2 return the cube to the pedestal in 83\% and 75\% of trials, while full-joint control
+never does. Full-joint policies leave the ring and little fingers splayed, whereas latent policies close all four
+fingers uniformly against an opposed thumb (Fig.~\ref{fig:real_rl_grasp}). The two weaker latent spaces fail for
+different reasons: PCA-2's optimum sits near its search boundary ($u_1=0.89$), holding the cube (75\%) but rarely
+placing it back (17\%); VAE-1's optimum falls in a steep region of its nonlinear decoder where small latent shifts cause
+drops (6/26 trials near the optimum score 0, versus 27/29 scoring 3 for linear PCA-1).
+
+\textbf{Comparison with simulation.} Because the arm trajectory is scripted and the policy chooses only one target
+posture per episode, action chunking is unnecessary. PCA-1 outperforms the VAEs here because all 70 demonstrations are
+7-DoF power grasps: a single linear synergy closes all fingers uniformly and is easier to search in 36 CEM trials than
+nonlinear VAEs, whereas multi-phase 24--30 DoF tasks in simulation require nonlinear chunked VAEs.
+
