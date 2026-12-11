@@ -83,10 +83,14 @@ The learning curves and evaluations of all runs are in `runs_gpu/`, so `make_fig
 ## Checkpoints
 All trained policies, decoders and processed demonstrations are on
 [Hugging Face](https://huggingface.co/theOman/CSC2626_Project), with the same paths as in this repository:
-`Owen_checkpoints/` (Sec. IV-A), `Transfer_checkpoints/` (Sec. IV-B) and `Door_Hammer_checkpoints/`. For example:
+`Owen_checkpoints/` (Sec. IV-A) and `Door_Hammer_checkpoints/`. For example:
 ```bash
 hf download theOman/CSC2626_Project --include "Owen_checkpoints/*" --local-dir hf_ckpt && cp -r hf_ckpt/Owen_checkpoints/. . && rm -rf hf_ckpt
 ```
+
+The transfer release (Sec. IV-B) is available at an
+[immutable `Transfer_checkpoints/` snapshot](https://huggingface.co/theOman/CSC2626_Project/tree/6c30f906ca2136abdaf7db25f6f728d8e791343b/Transfer_checkpoints).
+Use the [transfer restoration guide](reproducibility/transfer/README.md#install-and-restore) for its pinned revision and verification steps.
 
 ## Further documentation
 - [`docs/implementation.md`](docs/implementation.md): environments, the reward sign fix, state variants, action spaces, GPU

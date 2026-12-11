@@ -58,7 +58,7 @@ The default environment supports simulation, CPU PPO, representation fitting, pl
 and videos; on Linux it uses CPU PyTorch. Minari is optional (`uv sync --locked --extra minari`)
 because the code reads the original D4RL v1 HDF5 files directly. Those files contain
 exact per-step qpos/qvel, unlike the Minari v2 versions. The download script prepares
-both tasks, validates raw HDF5 arrays, and reuses existing files; use `--force` to rebuild.
+all four tasks, validates raw HDF5 arrays, and reuses existing files; use `--force` to rebuild.
 Downloads and generated artifacts are ignored by Git.
 
 For headless rendering on Linux, select a backend before starting Python:
