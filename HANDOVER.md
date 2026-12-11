@@ -6,6 +6,13 @@ Written for an agent or person starting with **no context**. Last updated 2026-1
 
 Kirill’s transfer modules, optional PPO flags, results and report figures are now included. See [reproducibility/transfer/README.md](reproducibility/transfer/README.md) for the exact scope, checkpoint restoration and seed-protocol notes. The earlier status notes below describe the pre-merge snapshot.
 
+## `main` branch (created 2026-12-10)
+`main` = `Owen` + Kirill's code, prepared for submission: README trimmed (log moved to `EXPERIMENT_LOG.md`), `report/` synced
+from Overleaf with compiled PDF, `HANDOVER.md` and `presentation/` removed. Code is identical on both branches. Still to add:
+Natasha's (LLM coding agent) and Chang's (real robot) code, the final report PDF after the Overleaf fixes, and Kirill's
+Hugging Face PR #3 (transfer checkpoints) must be merged by the repo owner. Kirill's 4 data-dependent tests need his
+generated data / checkpoints (`python -m pytest tests`: 50 pass without them).
+
 ## Post-merge check of Owen's part (2026-12-10, after Kirill's transfer release)
 - Kirill changed shared files (`latact/mjx_env.py`, `ppo_jax.py`, `envs.py`, `action_reps.py`, `train_reps.py`, ...). Re-checked:
   `scripts/make_figures.py` still reproduces every table byte-identically; a 3M-step PPO smoke run of our chunked VAE on
