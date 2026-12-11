@@ -1,0 +1,55 @@
+{
+  "status": "final",
+  "horizon": 1,
+  "tasks": [
+    "pen",
+    "relocate"
+  ],
+  "vae_policy_runs": 72,
+  "three_seed_points": 24,
+  "source_manifest": "four_task_final_manifest.json",
+  "metric": "Last-three GPU evaluation SR per run; mean and sample SD across three seeds",
+  "baselines": {
+    "pen": {
+      "task": "pen",
+      "mean_success": 0.997829861111111,
+      "sd_success": 0.002710502603471542,
+      "n": 3,
+      "initial_sigma": 1.0,
+      "eval_every": 5000000,
+      "result_author": "Owen",
+      "source_repo_revision": "7530fbe",
+      "source": "runs_gpu/week1/pen/full/std",
+      "metric": "Mean of last three GPU evaluation SR values per seed",
+      "source_hashes": {
+        "runs_gpu/week1/pen/full/std/s0/args.json": "2e86d52761428e2fb8e4dadd6b5871e8422a02c5bd089e5272f472ff10b4540b",
+        "runs_gpu/week1/pen/full/std/s0/train.csv": "1adf96704069456e5f6d8ca2b78f59a1222c9449013aee37a966a2f7dd28d728",
+        "runs_gpu/week1/pen/full/std/s1/args.json": "db384e726b0b60c27d4a9ef6ab94bcbf246a7481450cb7db6f91e523072cf5d8",
+        "runs_gpu/week1/pen/full/std/s1/train.csv": "80722965b39a8a8789b5ef52c6ef835f31b4a2ca5c97fcf570758f0d21b8f27d",
+        "runs_gpu/week1/pen/full/std/s2/args.json": "9c7d39e6b4eb51cc560d050c754dcc16465dbfff46f94235c07e66184ca21ede",
+        "runs_gpu/week1/pen/full/std/s2/train.csv": "4afae690a2d47d74c34866d9438f7d8062a9301d589f1c2308bbe5f88de6330d"
+      }
+    },
+    "relocate": {
+      "task": "relocate",
+      "mean_success": 0.9292534722222223,
+      "sd_success": 0.11690020725519637,
+      "n": 3,
+      "initial_sigma": 0.20000758263055718,
+      "eval_every": 5000000,
+      "result_author": "Owen",
+      "source_repo_revision": "7530fbe",
+      "source": "runs_gpu/week3_sigma/relocate/full_sig0.2/std",
+      "metric": "Mean of last three GPU evaluation SR values per seed",
+      "source_hashes": {
+        "runs_gpu/week3_sigma/relocate/full_sig0.2/std/s0/args.json": "9738b589da00c86420e7c54e7d14a36b24c0d80734ad7fe8f478705566c893c5",
+        "runs_gpu/week3_sigma/relocate/full_sig0.2/std/s0/train.csv": "8cbcdf722245980f3f7f81a19d8aa1aa70ea9ac92e91e6107f7cd6c1d4bf7598",
+        "runs_gpu/week3_sigma/relocate/full_sig0.2/std/s1/args.json": "c643b2e963539d341cc1f7e03fde2e40e1903a80dbbdf70d1639e51111ed94f0",
+        "runs_gpu/week3_sigma/relocate/full_sig0.2/std/s1/train.csv": "4d2e1ba9873f1d784a59eae973ce49e45913fa6be32d65da3dad72467d171996",
+        "runs_gpu/week3_sigma/relocate/full_sig0.2/std/s2/args.json": "a47d9080115c342f3a9452b8d3e6874c126e0509704c89e3818f38bd26e7199d",
+        "runs_gpu/week3_sigma/relocate/full_sig0.2/std/s2/train.csv": "723407a8cdb86fc2de668ca710f64d114374097073766e66af728745c8a65c72"
+      }
+    }
+  },
+  "scope": "Presentation view only; complete four-task results and running jobs preserved"
+}

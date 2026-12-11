@@ -1,0 +1,38 @@
+{
+  "tasks": [
+    "pen",
+    "relocate",
+    "door",
+    "hammer"
+  ],
+  "shared_dim": 24,
+  "horizon": 4,
+  "chunk_dim": 96,
+  "protocol": "all-demos",
+  "diagonal": "fixed_zero_by_convention",
+  "reference_chunks": 3000,
+  "sampling_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "heldout_trajectories": 0,
+  "split_seed": null,
+  "query_block": 256,
+  "reference_block": 2048,
+  "metric": "min_source(sum((target-source)**2)/96)",
+  "aggregation": "Mean within each target trajectory, then equal mean across target trajectories",
+  "sampling": "Without replacement; quotas differ by at most one across source trajectories",
+  "paired_references": "The same source/seed reference sample is reused for every target column",
+  "windows": "All consecutive length-4 windows; stride 1; drop incomplete end windows",
+  "uncertainty": "Sample standard deviation across source-reference subsampling seeds (ddof=1); trajectory pool fixed",
+  "interpretation": "Proposed predictor of transfer; not a validated measure of task similarity",
+  "heldout_role": "None; all trajectories used as source and query pools"
+}

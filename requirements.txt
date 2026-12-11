@@ -1,0 +1,20 @@
+# Tested with Python 3.11 on Linux + one NVIDIA RTX 3090 (CUDA 12 driver). Install torch's CPU build first:
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+jax[cuda12]==0.10.2
+flax==0.12.8
+optax==0.2.9
+mujoco==4.0.1
+mujoco-mjx==4.0.1
+mujoco-warp==4.0.1
+warp-lang==1.19.0
+gymnasium==1.4.0
+gymnasium-robotics==1.4.2
+numpy==2.4.6
+scipy==1.17.1
+pandas==3.1.1
+matplotlib==3.11.2
+h5py==3.16.0
+imageio==2.38.2
+imageio-ffmpeg==0.8.1
+pillow==13.0.0
+huggingface_hub

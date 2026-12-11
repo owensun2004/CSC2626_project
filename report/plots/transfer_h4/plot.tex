@@ -1,0 +1,70 @@
+% The graphic contains only titles, axes and a shared legend.
+% Data provenance and experimental qualifications belong in the caption.
+\definecolor{transferblue}{HTML}{0072B2}
+\definecolor{transferorange}{HTML}{D55E00}
+\definecolor{transfergray}{HTML}{6B7280}
+% Set this before \input when the files live below the document's root folder.
+\providecommand{\transferdatapath}{data.csv}
+\pgfplotstableread[col sep=comma]{\transferdatapath}\transferdata
+\pgfplotsset{
+  transfer axis/.style={
+    width=3.4cm,height=3.1cm,scale only axis,
+    xmin=-0.65,xmax=20.7,ymin=-3,ymax=104,
+    xtick={0,2,4,8,16,20},ytick={0,25,50,75,100},
+    tick label style={font=\fontsize{7.5}{9}\selectfont},
+    title style={font=\fontsize{9}{11}\selectfont\bfseries,yshift=1pt},
+    label style={font=\fontsize{8.5}{10}\selectfont},
+    axis lines*=left,axis line style={black!55,line width=0.35pt},
+    tick align=outside,tick style={black!55,line width=0.35pt},
+    major tick length=2pt,ymajorgrids,grid style={black!9,line width=0.3pt},
+    clip=true,clip marker paths=true,
+    legend columns=3,legend style={draw=none,fill=none,font=\fontsize{8}{10}\selectfont,
+      /tikz/every even column/.append style={column sep=7pt}},
+  },
+  transfer scratch/.style={transferorange,line width=0.9pt,mark=square*,mark size=2pt,
+    mark options={solid},error bars/.cd,y dir=both,y explicit,
+    error bar style={line width=0.55pt},error mark options={rotate=90,mark size=2pt,line width=0.55pt}},
+  transfer pretrained/.style={transferblue,line width=0.9pt,mark=*,mark size=1.6pt,
+    mark options={solid},error bars/.cd,y dir=both,y explicit,
+    error bar style={line width=0.55pt},error mark options={rotate=90,mark size=2pt,line width=0.55pt}},
+  transfer raw/.style={transfergray,dashed,line width=0.75pt,no marks},
+}
+\newcommand{\TransferCurves}[1]{%
+  \addplot[name path=upper,draw=none,forget plot]
+    table[x=demos,y=#1_full_high]{\transferdata};
+  \addplot[name path=lower,draw=none,forget plot]
+    table[x=demos,y=#1_full_low]{\transferdata};
+  \addplot[draw=none,fill=transfergray,fill opacity=0.09,forget plot]
+    fill between[of=upper and lower];
+  \addplot[transfer raw,forget plot] table[x=demos,y=#1_full]{\transferdata};
+  \addplot[transfer scratch]
+    table[x=demos,y=#1_scratch,y error minus=#1_scratch_minus,y error plus=#1_scratch_plus]{\transferdata};
+  \addplot[transfer pretrained]
+    table[x=demos,y=#1_pretrained,y error minus=#1_pretrained_minus,y error plus=#1_pretrained_plus]{\transferdata};
+}
+\begin{tikzpicture}
+\begin{groupplot}[transfer axis,group style={group size=2 by 2,horizontal sep=0.65cm,
+  vertical sep=0.8cm,y descriptions at=edge left,x descriptions at=edge bottom}]
+  \nextgroupplot[title={Pen},legend to name=transferlegend]
+    \TransferCurves{pen}
+    \addlegendentry{Scratch}
+    \addlegendentry{Pretrained}
+    \addlegendimage{transfer raw}
+    \addlegendentry{Raw PPO}
+  \nextgroupplot[title={Relocate}]
+    \TransferCurves{relocate}
+  \nextgroupplot[title={Door}]
+    \TransferCurves{door}
+  \nextgroupplot[title={Hammer}]
+    \TransferCurves{hammer}
+\end{groupplot}
+\node[anchor=south,yshift=19pt,inner sep=0pt]
+  at ($(group c1r1.north west)!0.5!(group c2r1.north east)$)
+  {\pgfplotslegendfromname{transferlegend}};
+\node[anchor=north,yshift=-17pt,inner sep=0pt,font=\fontsize{8.5}{10}\selectfont]
+  at ($(group c1r2.south west)!0.5!(group c2r2.south east)$)
+  {Target training demonstrations};
+\node[rotate=90,anchor=south,inner sep=0pt,font=\fontsize{8.5}{10}\selectfont]
+  at ($(group c1r1.north west)!0.5!(group c1r2.south west)+(-25pt,0)$)
+  {Success rate (\%)};
+\end{tikzpicture}

@@ -1,0 +1,604 @@
+{
+  "val_kl": 26.929819107055664,
+  "active_units": 8,
+  "checkpoint_selection": "best_validation_elbo",
+  "best_update": 3751,
+  "training_updates": 20000,
+  "best_validation_elbo": 0.848569929599762,
+  "learning_curve": [
+    {
+      "update": 0,
+      "train_mse": 0.033279030142979824,
+      "validation_mse": 0.031286624816054355,
+      "validation_elbo": null,
+      "elapsed_seconds": 0.07774958666414022
+    },
+    {
+      "update": 1,
+      "train_mse": 0.0878126285597481,
+      "validation_mse": 0.0859605251112182,
+      "validation_elbo": 8.289360046386719,
+      "elapsed_seconds": 0.17940269084647298
+    },
+    {
+      "update": 251,
+      "train_mse": 0.008856264053327623,
+      "validation_mse": 0.009578560594690658,
+      "validation_elbo": 0.953940212726593,
+      "elapsed_seconds": 1.9815780618228018
+    },
+    {
+      "update": 501,
+      "train_mse": 0.008592032641883844,
+      "validation_mse": 0.00949394181539506,
+      "validation_elbo": 0.94537353515625,
+      "elapsed_seconds": 3.7265881886705756
+    },
+    {
+      "update": 751,
+      "train_mse": 0.008200432951653163,
+      "validation_mse": 0.009167957854283398,
+      "validation_elbo": 0.9131319522857666,
+      "elapsed_seconds": 5.454511923715472
+    },
+    {
+      "update": 1001,
+      "train_mse": 0.008072745633233196,
+      "validation_mse": 0.009078546441957746,
+      "validation_elbo": 0.9042029976844788,
+      "elapsed_seconds": 7.127488776575774
+    },
+    {
+      "update": 1251,
+      "train_mse": 0.007890376750898376,
+      "validation_mse": 0.008938152255403765,
+      "validation_elbo": 0.8903690576553345,
+      "elapsed_seconds": 8.798739205580205
+    },
+    {
+      "update": 1501,
+      "train_mse": 0.007963776375628074,
+      "validation_mse": 0.009042476481896157,
+      "validation_elbo": 0.9001688957214355,
+      "elapsed_seconds": 10.475566346663982
+    },
+    {
+      "update": 1751,
+      "train_mse": 0.0077517820621094075,
+      "validation_mse": 0.00884784449889573,
+      "validation_elbo": 0.881018877029419,
+      "elapsed_seconds": 12.162331408821046
+    },
+    {
+      "update": 2001,
+      "train_mse": 0.007742755433940677,
+      "validation_mse": 0.008835568040022557,
+      "validation_elbo": 0.8796149492263794,
+      "elapsed_seconds": 13.883727942593396
+    },
+    {
+      "update": 2251,
+      "train_mse": 0.007618576997183732,
+      "validation_mse": 0.00873369937118368,
+      "validation_elbo": 0.8697541356086731,
+      "elapsed_seconds": 15.615699258632958
+    },
+    {
+      "update": 2501,
+      "train_mse": 0.0075886109086403825,
+      "validation_mse": 0.00868289174466915,
+      "validation_elbo": 0.8648664355278015,
+      "elapsed_seconds": 17.342891487758607
+    },
+    {
+      "update": 2751,
+      "train_mse": 0.007536075636543442,
+      "validation_mse": 0.008647142999532393,
+      "validation_elbo": 0.8610833287239075,
+      "elapsed_seconds": 19.064135742839426
+    },
+    {
+      "update": 3001,
+      "train_mse": 0.0075024548060729605,
+      "validation_mse": 0.008645952859184928,
+      "validation_elbo": 0.8610023260116577,
+      "elapsed_seconds": 20.807216082699597
+    },
+    {
+      "update": 3251,
+      "train_mse": 0.007455300645364614,
+      "validation_mse": 0.008677290839836519,
+      "validation_elbo": 0.8640614748001099,
+      "elapsed_seconds": 22.54544212296605
+    },
+    {
+      "update": 3501,
+      "train_mse": 0.007490861330243379,
+      "validation_mse": 0.008615171063920516,
+      "validation_elbo": 0.8578246235847473,
+      "elapsed_seconds": 24.293042878620327
+    },
+    {
+      "update": 3751,
+      "train_mse": 0.0073564316567484985,
+      "validation_mse": 0.008518255386312658,
+      "validation_elbo": 0.848569929599762,
+      "elapsed_seconds": 26.02149468800053
+    },
+    {
+      "update": 4001,
+      "train_mse": 0.007354171990645492,
+      "validation_mse": 0.008568570804546096,
+      "validation_elbo": 0.8531103134155273,
+      "elapsed_seconds": 27.784509333781898
+    },
+    {
+      "update": 4251,
+      "train_mse": 0.007352495726006025,
+      "validation_mse": 0.008559156365667949,
+      "validation_elbo": 0.85190749168396,
+      "elapsed_seconds": 29.536210416816175
+    },
+    {
+      "update": 4501,
+      "train_mse": 0.007338671922416464,
+      "validation_mse": 0.008587128984365216,
+      "validation_elbo": 0.8548542857170105,
+      "elapsed_seconds": 31.287021858617663
+    },
+    {
+      "update": 4751,
+      "train_mse": 0.007327836769507218,
+      "validation_mse": 0.008638536500108223,
+      "validation_elbo": 0.8599495887756348,
+      "elapsed_seconds": 33.01910859765485
+    },
+    {
+      "update": 5001,
+      "train_mse": 0.007249275160324788,
+      "validation_mse": 0.0085338804235357,
+      "validation_elbo": 0.8490908145904541,
+      "elapsed_seconds": 34.76619941368699
+    },
+    {
+      "update": 5251,
+      "train_mse": 0.007215360451512731,
+      "validation_mse": 0.008527735630214204,
+      "validation_elbo": 0.8489304780960083,
+      "elapsed_seconds": 36.51032659271732
+    },
+    {
+      "update": 5501,
+      "train_mse": 0.007223021243218096,
+      "validation_mse": 0.008585609818900747,
+      "validation_elbo": 0.8542380928993225,
+      "elapsed_seconds": 38.239800322800875
+    },
+    {
+      "update": 5751,
+      "train_mse": 0.007182601241853211,
+      "validation_mse": 0.008546634301177133,
+      "validation_elbo": 0.8508982062339783,
+      "elapsed_seconds": 39.996014282573014
+    },
+    {
+      "update": 6001,
+      "train_mse": 0.007158100181861808,
+      "validation_mse": 0.008536911608969673,
+      "validation_elbo": 0.8495445847511292,
+      "elapsed_seconds": 41.745598843786865
+    },
+    {
+      "update": 6251,
+      "train_mse": 0.0071541536006277376,
+      "validation_mse": 0.008591509671301808,
+      "validation_elbo": 0.8549334406852722,
+      "elapsed_seconds": 43.50017804093659
+    },
+    {
+      "update": 6501,
+      "train_mse": 0.007149919495713435,
+      "validation_mse": 0.008601439915211862,
+      "validation_elbo": 0.8557447195053101,
+      "elapsed_seconds": 45.23400021484122
+    },
+    {
+      "update": 6751,
+      "train_mse": 0.007100253679854599,
+      "validation_mse": 0.00859095780644647,
+      "validation_elbo": 0.8544695377349854,
+      "elapsed_seconds": 46.962492254562676
+    },
+    {
+      "update": 7001,
+      "train_mse": 0.007076167117991582,
+      "validation_mse": 0.008595301935036728,
+      "validation_elbo": 0.8553522229194641,
+      "elapsed_seconds": 48.69479826465249
+    },
+    {
+      "update": 7251,
+      "train_mse": 0.007069152106372476,
+      "validation_mse": 0.008643145012012195,
+      "validation_elbo": 0.8598005175590515,
+      "elapsed_seconds": 50.42956978455186
+    },
+    {
+      "update": 7501,
+      "train_mse": 0.007035923641596171,
+      "validation_mse": 0.008613603707908608,
+      "validation_elbo": 0.8569815158843994,
+      "elapsed_seconds": 52.154189959634095
+    },
+    {
+      "update": 7751,
+      "train_mse": 0.007017597491157086,
+      "validation_mse": 0.008541262883054896,
+      "validation_elbo": 0.8496981263160706,
+      "elapsed_seconds": 53.886967819649726
+    },
+    {
+      "update": 8001,
+      "train_mse": 0.007010943210500607,
+      "validation_mse": 0.008604027249086483,
+      "validation_elbo": 0.8560823798179626,
+      "elapsed_seconds": 55.62577563058585
+    },
+    {
+      "update": 8251,
+      "train_mse": 0.00696356802239693,
+      "validation_mse": 0.008556601103433521,
+      "validation_elbo": 0.8511109948158264,
+      "elapsed_seconds": 57.35880410298705
+    },
+    {
+      "update": 8501,
+      "train_mse": 0.0070215659672679355,
+      "validation_mse": 0.008650625348194984,
+      "validation_elbo": 0.8604727387428284,
+      "elapsed_seconds": 59.085886974819005
+    },
+    {
+      "update": 8751,
+      "train_mse": 0.006941221766698136,
+      "validation_mse": 0.008649274018775048,
+      "validation_elbo": 0.8600755929946899,
+      "elapsed_seconds": 60.81538036465645
+    },
+    {
+      "update": 9001,
+      "train_mse": 0.006908584740745198,
+      "validation_mse": 0.008584938973245523,
+      "validation_elbo": 0.8539642095565796,
+      "elapsed_seconds": 62.54258799785748
+    },
+    {
+      "update": 9251,
+      "train_mse": 0.006909289197517509,
+      "validation_mse": 0.00863233504134991,
+      "validation_elbo": 0.8590243458747864,
+      "elapsed_seconds": 64.27206685673445
+    },
+    {
+      "update": 9501,
+      "train_mse": 0.006877213361408086,
+      "validation_mse": 0.008604788992084637,
+      "validation_elbo": 0.8560233116149902,
+      "elapsed_seconds": 66.00736207095906
+    },
+    {
+      "update": 9751,
+      "train_mse": 0.006853550245670114,
+      "validation_mse": 0.008602606624982814,
+      "validation_elbo": 0.8558025360107422,
+      "elapsed_seconds": 67.73998153582215
+    },
+    {
+      "update": 10001,
+      "train_mse": 0.0068461841241644365,
+      "validation_mse": 0.008631499849310484,
+      "validation_elbo": 0.8580284714698792,
+      "elapsed_seconds": 69.47282271878794
+    },
+    {
+      "update": 10251,
+      "train_mse": 0.006847535806164061,
+      "validation_mse": 0.00861601606024373,
+      "validation_elbo": 0.8574579954147339,
+      "elapsed_seconds": 71.21291738376021
+    },
+    {
+      "update": 10501,
+      "train_mse": 0.006811446120474008,
+      "validation_mse": 0.008615986647392363,
+      "validation_elbo": 0.8569687008857727,
+      "elapsed_seconds": 72.94095712760463
+    },
+    {
+      "update": 10751,
+      "train_mse": 0.006794667419156126,
+      "validation_mse": 0.008649600717451831,
+      "validation_elbo": 0.860018789768219,
+      "elapsed_seconds": 74.67933707591146
+    },
+    {
+      "update": 11001,
+      "train_mse": 0.006765290195897284,
+      "validation_mse": 0.00859690568322067,
+      "validation_elbo": 0.8551294803619385,
+      "elapsed_seconds": 76.4113371828571
+    },
+    {
+      "update": 11251,
+      "train_mse": 0.006749918507664558,
+      "validation_mse": 0.008603441817022238,
+      "validation_elbo": 0.8561376929283142,
+      "elapsed_seconds": 78.140401317738
+    },
+    {
+      "update": 11501,
+      "train_mse": 0.006740195598658517,
+      "validation_mse": 0.008644015931526446,
+      "validation_elbo": 0.8602672815322876,
+      "elapsed_seconds": 79.8713845605962
+    },
+    {
+      "update": 11751,
+      "train_mse": 0.006749293810800513,
+      "validation_mse": 0.008618843848332646,
+      "validation_elbo": 0.8574562668800354,
+      "elapsed_seconds": 81.60365017363802
+    },
+    {
+      "update": 12001,
+      "train_mse": 0.006706153064150835,
+      "validation_mse": 0.008646432272044806,
+      "validation_elbo": 0.8599362969398499,
+      "elapsed_seconds": 83.33385348273441
+    },
+    {
+      "update": 12251,
+      "train_mse": 0.006695357781297496,
+      "validation_mse": 0.00865375756760428,
+      "validation_elbo": 0.8611634969711304,
+      "elapsed_seconds": 85.06217592163011
+    },
+    {
+      "update": 12501,
+      "train_mse": 0.0066683734344724415,
+      "validation_mse": 0.008670629244437303,
+      "validation_elbo": 0.8622501492500305,
+      "elapsed_seconds": 86.78939461288974
+    },
+    {
+      "update": 12751,
+      "train_mse": 0.006654231699851172,
+      "validation_mse": 0.008605187478059675,
+      "validation_elbo": 0.8564342856407166,
+      "elapsed_seconds": 88.52988960267976
+    },
+    {
+      "update": 13001,
+      "train_mse": 0.006635090489858074,
+      "validation_mse": 0.008621471562562535,
+      "validation_elbo": 0.8580917119979858,
+      "elapsed_seconds": 90.26275609387085
+    },
+    {
+      "update": 13251,
+      "train_mse": 0.00662622732099998,
+      "validation_mse": 0.008671111648434607,
+      "validation_elbo": 0.8623467683792114,
+      "elapsed_seconds": 91.98861404880881
+    },
+    {
+      "update": 13501,
+      "train_mse": 0.006607079736549085,
+      "validation_mse": 0.00863483696163355,
+      "validation_elbo": 0.8589720129966736,
+      "elapsed_seconds": 93.72124412190169
+    },
+    {
+      "update": 13751,
+      "train_mse": 0.0065956043861532644,
+      "validation_mse": 0.00863130542537771,
+      "validation_elbo": 0.8588964343070984,
+      "elapsed_seconds": 95.45507956901565
+    },
+    {
+      "update": 14001,
+      "train_mse": 0.006584024272929312,
+      "validation_mse": 0.008635748427677371,
+      "validation_elbo": 0.8594244718551636,
+      "elapsed_seconds": 97.18701766198501
+    },
+    {
+      "update": 14251,
+      "train_mse": 0.0065602936710838005,
+      "validation_mse": 0.008642966374638064,
+      "validation_elbo": 0.8596686720848083,
+      "elapsed_seconds": 98.91942521883175
+    },
+    {
+      "update": 14501,
+      "train_mse": 0.0065612058916280774,
+      "validation_mse": 0.008624261795259307,
+      "validation_elbo": 0.8584246039390564,
+      "elapsed_seconds": 100.64996526669711
+    },
+    {
+      "update": 14751,
+      "train_mse": 0.006534038467207679,
+      "validation_mse": 0.00864319935100879,
+      "validation_elbo": 0.859779953956604,
+      "elapsed_seconds": 102.3829167317599
+    },
+    {
+      "update": 15001,
+      "train_mse": 0.00652383947330864,
+      "validation_mse": 0.008677796840584638,
+      "validation_elbo": 0.8632494211196899,
+      "elapsed_seconds": 104.11892370367423
+    },
+    {
+      "update": 15251,
+      "train_mse": 0.006508832198178758,
+      "validation_mse": 0.008633254982283107,
+      "validation_elbo": 0.8593701720237732,
+      "elapsed_seconds": 105.86036268761382
+    },
+    {
+      "update": 15501,
+      "train_mse": 0.006511898708307872,
+      "validation_mse": 0.008679023705452737,
+      "validation_elbo": 0.8635618686676025,
+      "elapsed_seconds": 107.59022340597585
+    },
+    {
+      "update": 15751,
+      "train_mse": 0.006488959172715601,
+      "validation_mse": 0.008694543886691525,
+      "validation_elbo": 0.8651016354560852,
+      "elapsed_seconds": 109.31730436673388
+    },
+    {
+      "update": 16001,
+      "train_mse": 0.006484410343794942,
+      "validation_mse": 0.008660977176307988,
+      "validation_elbo": 0.8616106510162354,
+      "elapsed_seconds": 111.05015611462295
+    },
+    {
+      "update": 16251,
+      "train_mse": 0.006477882720843374,
+      "validation_mse": 0.008652696046166189,
+      "validation_elbo": 0.8612592816352844,
+      "elapsed_seconds": 112.7982489997521
+    },
+    {
+      "update": 16501,
+      "train_mse": 0.0064673141271708616,
+      "validation_mse": 0.008703955334432243,
+      "validation_elbo": 0.8663826584815979,
+      "elapsed_seconds": 114.53233743878081
+    },
+    {
+      "update": 16751,
+      "train_mse": 0.006461956573561079,
+      "validation_mse": 0.008688638716712814,
+      "validation_elbo": 0.8643648624420166,
+      "elapsed_seconds": 116.26387878600508
+    },
+    {
+      "update": 17001,
+      "train_mse": 0.00645290890176304,
+      "validation_mse": 0.00865836491628814,
+      "validation_elbo": 0.8620133996009827,
+      "elapsed_seconds": 117.9953134516254
+    },
+    {
+      "update": 17251,
+      "train_mse": 0.006445444451276385,
+      "validation_mse": 0.008669763143977797,
+      "validation_elbo": 0.8624382615089417,
+      "elapsed_seconds": 119.74453564593568
+    },
+    {
+      "update": 17501,
+      "train_mse": 0.006439836531928246,
+      "validation_mse": 0.008704052380224328,
+      "validation_elbo": 0.8656900525093079,
+      "elapsed_seconds": 121.48007803875953
+    },
+    {
+      "update": 17751,
+      "train_mse": 0.00643414422030189,
+      "validation_mse": 0.008690776881450434,
+      "validation_elbo": 0.8651260733604431,
+      "elapsed_seconds": 123.21385978581384
+    },
+    {
+      "update": 18001,
+      "train_mse": 0.006431713057528418,
+      "validation_mse": 0.008678982161877359,
+      "validation_elbo": 0.8631988763809204,
+      "elapsed_seconds": 124.95637258095667
+    },
+    {
+      "update": 18251,
+      "train_mse": 0.006424706459401746,
+      "validation_mse": 0.008685295788289197,
+      "validation_elbo": 0.8645291328430176,
+      "elapsed_seconds": 126.6944681275636
+    },
+    {
+      "update": 18501,
+      "train_mse": 0.006422043836502326,
+      "validation_mse": 0.008692990821669546,
+      "validation_elbo": 0.865180492401123,
+      "elapsed_seconds": 128.43380989180878
+    },
+    {
+      "update": 18751,
+      "train_mse": 0.006419039922756915,
+      "validation_mse": 0.008699252601699311,
+      "validation_elbo": 0.8658295273780823,
+      "elapsed_seconds": 130.17325133783743
+    },
+    {
+      "update": 19001,
+      "train_mse": 0.006416752640602276,
+      "validation_mse": 0.008696600958370004,
+      "validation_elbo": 0.8652465343475342,
+      "elapsed_seconds": 131.9079796569422
+    },
+    {
+      "update": 19251,
+      "train_mse": 0.006415457279510821,
+      "validation_mse": 0.008687355851105104,
+      "validation_elbo": 0.864592969417572,
+      "elapsed_seconds": 133.64198536984622
+    },
+    {
+      "update": 19501,
+      "train_mse": 0.0064145292218043175,
+      "validation_mse": 0.008688457919072764,
+      "validation_elbo": 0.8641265630722046,
+      "elapsed_seconds": 135.3749987827614
+    },
+    {
+      "update": 19751,
+      "train_mse": 0.006414018097189892,
+      "validation_mse": 0.008691368129615231,
+      "validation_elbo": 0.8644500970840454,
+      "elapsed_seconds": 137.10254597477615
+    },
+    {
+      "update": 20000,
+      "train_mse": 0.006413922163579703,
+      "validation_mse": 0.008690044052780744,
+      "validation_elbo": 0.8641673922538757,
+      "elapsed_seconds": 138.83100859774277
+    }
+  ],
+  "recon_mse": 0.008518255315721035,
+  "r2": 0.9455811128765755,
+  "prior_bestN": 0.01863029971718788,
+  "initial": {
+    "update": 0,
+    "train_mse": 0.033279030142979824,
+    "validation_mse": 0.031286624816054355,
+    "validation_elbo": null,
+    "elapsed_seconds": 0.07774958666414022
+  },
+  "final_training_update": {
+    "update": 20000,
+    "train_mse": 0.006413922163579703,
+    "validation_mse": 0.008690044052780744,
+    "validation_elbo": 0.8641673922538757,
+    "elapsed_seconds": 138.83100859774277
+  },
+  "selected_validation_mse": 0.008518255315721035,
+  "checkpoint_sha256": "b9bf543945d5cdf970000e3dc3581fe979af28d810a072949d9549e4630f8b8a",
+  "heldout_role": "target_validation_used_for_selection"
+}

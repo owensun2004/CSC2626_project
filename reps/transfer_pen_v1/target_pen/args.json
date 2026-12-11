@@ -1,0 +1,146 @@
+{
+  "config": {
+    "group": "transfer_pen_v1",
+    "target": "pen",
+    "sources": [
+      "relocate",
+      "door",
+      "hammer"
+    ],
+    "conditioning": "none",
+    "latent_dim": 8,
+    "beta": 0.001,
+    "vae_steps": 20000,
+    "hidden": 256,
+    "layers": 3,
+    "representation_seed": 0,
+    "split_seed": 0,
+    "sampling_seed": 0,
+    "val_episodes": 5,
+    "train_examples": 4000,
+    "validation_examples": 1000,
+    "prior_samples": 256,
+    "rl_seeds": [
+      0,
+      1,
+      2
+    ],
+    "total_steps": 50000000,
+    "num_envs": 4096,
+    "unroll": 32,
+    "eval_every": 1000000,
+    "obs_mode": "std",
+    "latent_init_logstd": 0.0,
+    "full_init_logstd": -1.0,
+    "cpu_jobs": 2,
+    "gpu_jobs": 2
+  },
+  "specification": {
+    "label": "target_pen",
+    "target": "pen",
+    "sources": [
+      "pen"
+    ],
+    "target_trained_control": true,
+    "dataset": "data/transfer_pen_v1/target_pen.npz",
+    "dataset_sha256": "136b1397d7a9a0e315bf4cb4ca86899223d5b13035637b050431ad390a28c517",
+    "out": "reps/transfer_pen_v1/target_pen",
+    "source_demo_sha256": {
+      "pen": "f641707bb8e6b17125094a31e58635c58e4e597d2e079990f67e3bea1901b45a"
+    },
+    "train": {
+      "pen": {
+        "available_episodes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19,
+          20,
+          22,
+          23,
+          24
+        ],
+        "selected_episodes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19,
+          20,
+          22,
+          23,
+          24
+        ],
+        "examples": 4000
+      }
+    },
+    "validation": {
+      "pen": {
+        "available_episodes": [
+          0,
+          3,
+          12,
+          15,
+          21
+        ],
+        "selected_episodes": [
+          0,
+          3,
+          12,
+          15,
+          21
+        ],
+        "examples": 1000
+      }
+    },
+    "canonical_actuators": [
+      "A_WRJ1",
+      "A_WRJ0",
+      "A_FFJ3",
+      "A_FFJ2",
+      "A_FFJ1",
+      "A_FFJ0",
+      "A_MFJ3",
+      "A_MFJ2",
+      "A_MFJ1",
+      "A_MFJ0",
+      "A_RFJ3",
+      "A_RFJ2",
+      "A_RFJ1",
+      "A_RFJ0",
+      "A_LFJ4",
+      "A_LFJ3",
+      "A_LFJ2",
+      "A_LFJ1",
+      "A_LFJ0",
+      "A_THJ4",
+      "A_THJ3",
+      "A_THJ2",
+      "A_THJ1",
+      "A_THJ0"
+    ]
+  }
+}

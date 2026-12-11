@@ -1,0 +1,9 @@
+% Include from report/main.tex. Load graphicx, pgfplots, the groupplots and
+% fillbetween PGFPlots libraries, and the calc TikZ library in the preamble.
+\begin{figure}[t]
+  \centering
+  \def\transferdatapath{plots/transfer_h4/data.csv}
+  \resizebox{\columnwidth}{!}{\input{plots/transfer_h4/plot.tex}}
+  \caption{\input{plots/transfer_h4/caption.tex}}
+  \label{fig:transfer-h4}
+\end{figure}

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "latact"
+version = "0.1.0"
+description = "Compact latent actions for Adroit dexterous manipulation"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "gymnasium-robotics==1.4.2",
+    "mujoco==4.0.1",
+    "torch>=2.6",
+    "numpy",
+    "scipy",
+    "h5py",
+    "imageio",
+    "imageio-ffmpeg",
+    "matplotlib",
+    "pandas",
+]
+
+[project.optional-dependencies]
+gpu = [
+    "jax[cuda12]",
+    "flax",
+    "optax",
+    "mujoco-mjx==4.0.1",
+    "mujoco-warp==4.0.1",
+    "warp-lang==1.19.0",
+]
+minari = ["minari[hdf5,hf]"]
+
+[tool.setuptools.packages.find]
+include = ["latact*"]
+
+# PPO's CPU implementation and JAX's checkpoint conversion only need CPU Torch.
+# This avoids installing a second CUDA stack alongside JAX.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+# PyPI's Warp wheel uses CUDA 13; this branch targets CUDA 12.
+warp-lang = [{ url = "https://github.com/NVIDIA/warp/releases/download/v1.19.0/warp_lang-1.19.0+cu12-py3-none-manylinux_2_28_x86_64.whl", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

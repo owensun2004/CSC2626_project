@@ -1,0 +1,26 @@
+\providecommand{\transfermatrixdata}{matrix.csv}
+\definecolor{coverageblue}{HTML}{0072B2}
+\begin{tikzpicture}
+\begin{axis}[
+  width=6.25cm,height=6.25cm,scale only axis,
+  xmin=-0.5,xmax=3.5,ymin=-0.5,ymax=3.5,y dir=reverse,
+  axis x line*=top,axis y line*=left,axis line style={draw=none},
+  xtick={0,1,2,3},ytick={0,1,2,3},
+  xticklabels={Pen,Relocate,Door,Hammer},yticklabels={Pen,Relocate,Door,Hammer},
+  tick style={draw=none},
+  tick label style={font=\fontsize{7.5}{9}\selectfont},
+  xlabel={Target},ylabel={Source},label style={font=\fontsize{8.5}{10}\selectfont},
+  colormap={coverage}{color(0cm)=(white);color(1cm)=(coverageblue!60!white)},
+  point meta min=0,point meta max=0.6,
+  colorbar,colorbar style={width=0.16cm,ytick={0,0.2,0.4,0.6},
+    ylabel={Distance},ylabel style={font=\fontsize{8}{10}\selectfont},
+    tick label style={font=\fontsize{7}{9}\selectfont},
+    axis line style={black!45,line width=0.3pt},tick style={black!45,line width=0.3pt}},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=3,fixed zerofill]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\fontsize{8}{10}\selectfont,text=black},
+]
+\addplot[matrix plot*,mesh/cols=4,mesh/ordering=x varies,point meta=explicit,
+  draw=white,line width=0.4pt]
+  table[col sep=comma,x=x,y=y,meta=distance]{\transfermatrixdata};
+\end{axis}
+\end{tikzpicture}

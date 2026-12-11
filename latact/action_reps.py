@@ -151,6 +151,23 @@ class IdentityRep(nn.Module):
         return a
 
 
+class FullChunkRep(nn.Module):
+    """Directly predict H independent native action vectors, without a learned decoder."""
+    kind, cond_mode = "full_chunk", "none"
+
+    def __init__(self, act_dim, chunk):
+        super().__init__()
+        if act_dim < 1 or chunk < 1:
+            raise ValueError("Action dimension and chunk length must be positive")
+        self.act_dim, self.chunk, self.dim = act_dim, chunk, act_dim * chunk
+
+    def decode(self, z, c=None):
+        return z
+
+    def encode(self, a, c=None):
+        return a
+
+
 class LinearRep(nn.Module):
     cond_mode, chunk = "none", 1
 
@@ -184,6 +201,51 @@ class VAERep(nn.Module):
         return self.vae.encode(a, c)[0]
 
 
+class HybridRep(nn.Module):
+    """A shared hand decoder plus native, directly controlled arm outputs.
+
+    Policy outputs are [shared latent, direct commands]; action indices always
+    refer to the target simulator's native actuator ordering.
+    """
+    kind, cond_mode, chunk = "hybrid", "none", 1
+
+    def __init__(self, shared, act_dim, shared_indices):
+        super().__init__()
+        self.shared = shared
+        indices = list(shared_indices)
+        if shared.cond_mode != "none" or shared.chunk < 1:
+            raise ValueError("Hybrid transfer requires an unconditional decoder")
+        if len(indices) != shared.act_dim or len(set(indices)) != len(indices):
+            raise ValueError("Shared indices must map each decoder output exactly once")
+        if any(i < 0 or i >= act_dim for i in indices):
+            raise ValueError("Shared actuator index outside native action space")
+        self.shared_indices = indices
+        self.direct_indices = [i for i in range(act_dim) if i not in indices]
+        self.chunk = shared.chunk
+        self.act_dim, self.dim = act_dim, shared.dim + self.chunk * len(self.direct_indices)
+
+    def decode(self, z, c):
+        if self.chunk != 1:
+            a = z.new_zeros((*z.shape[:-1], self.chunk, self.act_dim))
+            a[..., self.shared_indices] = self.shared.decode(z[..., :self.shared.dim], c).reshape(
+                *z.shape[:-1], self.chunk, self.shared.act_dim)
+            a[..., self.direct_indices] = z[..., self.shared.dim:].reshape(
+                *z.shape[:-1], self.chunk, len(self.direct_indices))
+            return a.flatten(-2)
+        a = z.new_zeros((*z.shape[:-1], self.act_dim))
+        a[..., self.shared_indices] = self.shared.decode(z[..., :self.shared.dim], c)
+        a[..., self.direct_indices] = z[..., self.shared.dim:]
+        return a
+
+    def encode(self, a, c):
+        if self.chunk != 1:
+            actions = a.reshape(*a.shape[:-1], self.chunk, self.act_dim)
+            shared = actions[..., self.shared_indices].flatten(-2)
+            direct = actions[..., self.direct_indices].flatten(-2)
+            return torch.cat([self.shared.encode(shared, c), direct], -1)
+        return torch.cat([self.shared.encode(a[..., self.shared_indices], c), a[..., self.direct_indices]], -1)
+
+
 def fit_pca(A, k):
     mean = A.mean(0)
     U, S, Vt = np.linalg.svd(A - mean, full_matrices=False)
@@ -206,8 +268,13 @@ def fit_dct(A, k):
     return LinearRep(mean, W, scale.std(0) + 1e-6, "dct")
 
 
-def save_rep(rep, path, **meta):
-    if isinstance(rep, VAERep):
+def rep_payload(rep):
+    if isinstance(rep, FullChunkRep):
+        payload = dict(kind="full_chunk", act_dim=rep.act_dim, chunk=rep.chunk)
+    elif isinstance(rep, HybridRep):
+        payload = dict(kind="hybrid", shared=rep_payload(rep.shared), act_dim=rep.act_dim,
+                       shared_indices=rep.shared_indices)
+    elif isinstance(rep, VAERep):
         v = rep.vae
         kind = "sae" if isinstance(v, SAE) else "vq" if isinstance(v, VQ) else "vae"
         payload = dict(kind=kind, cond_mode=rep.cond_mode, chunk=rep.chunk, state=v.state_dict(),
@@ -219,6 +286,12 @@ def save_rep(rep, path, **meta):
         payload = dict(kind=rep.kind, cond_mode="none", mean=rep.mean, W=rep.W, scale=rep.scale)
     else:
         payload = dict(kind="full", cond_mode="none", act_dim=rep.act_dim)
+    payload["meta"] = getattr(rep, "meta", {})
+    return payload
+
+
+def save_rep(rep, path, **meta):
+    payload = rep_payload(rep)
     payload["meta"] = meta
     torch.save(payload, path)
 
@@ -227,7 +300,18 @@ def load_rep(path, act_dim=None):
     if path in (None, "", "full"):
         return IdentityRep(act_dim)
     p = torch.load(path, map_location="cpu", weights_only=False)
-    if p["kind"] in ("vae", "sae", "vq"):
+    rep = load_payload(p)
+    if act_dim is not None and rep.act_dim != act_dim:
+        raise ValueError(f"Representation has {rep.act_dim} actions; target has {act_dim}")
+    return rep
+
+
+def load_payload(p):
+    if p["kind"] == "full_chunk":
+        rep = FullChunkRep(p["act_dim"], p["chunk"])
+    elif p["kind"] == "hybrid":
+        rep = HybridRep(load_payload(p["shared"]), p["act_dim"], p["shared_indices"])
+    elif p["kind"] in ("vae", "sae", "vq"):
         v = {"sae": SAE, "vq": VQ, "vae": CVAE}[p["kind"]](**p["args"])
         v.load_state_dict(p["state"])
         if p["kind"] == "vq":

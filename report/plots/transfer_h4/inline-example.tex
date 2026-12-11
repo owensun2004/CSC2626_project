@@ -1,0 +1,17 @@
+% Compile from your document root after placing plot.tex and data.csv in
+% figs/transfer_h4/. This example renders the TikZ source, not the PDF.
+\documentclass[twocolumn]{article}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\begin{figure}[t]
+  \centering
+  \def\transferdatapath{figs/transfer_h4/data.csv}
+  \resizebox{\columnwidth}{!}{\input{figs/transfer_h4/plot.tex}}
+  \caption{Cross-task action-prior transfer with four-step action chunks.}
+  \label{fig:transfer}
+\end{figure}
+\end{document}

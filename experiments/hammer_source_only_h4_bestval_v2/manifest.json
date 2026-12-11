@@ -1,0 +1,329 @@
+{
+  "group": "hammer_source_only_h4_bestval_v2",
+  "counts": {
+    "ppo": 9
+  },
+  "jobs": [
+    {
+      "id": "ppo_src_pen_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s0",
+      "dependencies": [],
+      "source": "pen",
+      "source_tasks": [
+        "pen"
+      ],
+      "target": "hammer",
+      "seed": 0,
+      "target_demo_budget": 0,
+      "representation": "reps/hammer_source_only_h4_bestval_v2/src_pen/vae.pt",
+      "representation_sha256": "cd2a6b4dc5a1372a04df83c32acbee6f5d2e69f47dcf5ccdf52f5368044b4bfc",
+      "checkpoint_selection": "best_validation_elbo",
+      "source_best_update": 7001,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_bestval ppo --job ppo_src_pen_s0 --out runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s0"
+    },
+    {
+      "id": "ppo_src_pen_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s1",
+      "dependencies": [],
+      "source": "pen",
+      "source_tasks": [
+        "pen"
+      ],
+      "target": "hammer",
+      "seed": 1,
+      "target_demo_budget": 0,
+      "representation": "reps/hammer_source_only_h4_bestval_v2/src_pen/vae.pt",
+      "representation_sha256": "cd2a6b4dc5a1372a04df83c32acbee6f5d2e69f47dcf5ccdf52f5368044b4bfc",
+      "checkpoint_selection": "best_validation_elbo",
+      "source_best_update": 7001,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_bestval ppo --job ppo_src_pen_s1 --out runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s1"
+    },
+    {
+      "id": "ppo_src_pen_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s2",
+      "dependencies": [],
+      "source": "pen",
+      "source_tasks": [
+        "pen"
+      ],
+      "target": "hammer",
+      "seed": 2,
+      "target_demo_budget": 0,
+      "representation": "reps/hammer_source_only_h4_bestval_v2/src_pen/vae.pt",
+      "representation_sha256": "cd2a6b4dc5a1372a04df83c32acbee6f5d2e69f47dcf5ccdf52f5368044b4bfc",
+      "checkpoint_selection": "best_validation_elbo",
+      "source_best_update": 7001,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_bestval ppo --job ppo_src_pen_s2 --out runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_pen/std/s2"
+    },
+    {
+      "id": "ppo_src_relocate_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s0",
+      "dependencies": [],
+      "source": "relocate",
+      "source_tasks": [
+        "relocate"
+      ],
+      "target": "hammer",
+      "seed": 0,
+      "target_demo_budget": 0,
+      "representation": "reps/hammer_source_only_h4_bestval_v2/src_relocate/vae.pt",
+      "representation_sha256": "8edd74f0df0ab79d2103a21ddfaf7d88d3b59769141719f66c4df6909eaab68d",
+      "checkpoint_selection": "best_validation_elbo",
+      "source_best_update": 9751,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_bestval ppo --job ppo_src_relocate_s0 --out runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s0"
+    },
+    {
+      "id": "ppo_src_relocate_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s1",
+      "dependencies": [],
+      "source": "relocate",
+      "source_tasks": [
+        "relocate"
+      ],
+      "target": "hammer",
+      "seed": 1,
+      "target_demo_budget": 0,
+      "representation": "reps/hammer_source_only_h4_bestval_v2/src_relocate/vae.pt",
+      "representation_sha256": "8edd74f0df0ab79d2103a21ddfaf7d88d3b59769141719f66c4df6909eaab68d",
+      "checkpoint_selection": "best_validation_elbo",
+      "source_best_update": 9751,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_bestval ppo --job ppo_src_relocate_s1 --out runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s1"
+    },
+    {
+      "id": "ppo_src_relocate_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s2",
+      "dependencies": [],
+      "source": "relocate",
+      "source_tasks": [
+        "relocate"
+      ],
+      "target": "hammer",
+      "seed": 2,
+      "target_demo_budget": 0,
+      "representation": "reps/hammer_source_only_h4_bestval_v2/src_relocate/vae.pt",
+      "representation_sha256": "8edd74f0df0ab79d2103a21ddfaf7d88d3b59769141719f66c4df6909eaab68d",
+      "checkpoint_selection": "best_validation_elbo",
+      "source_best_update": 9751,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_bestval ppo --job ppo_src_relocate_s2 --out runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_relocate/std/s2"
+    },
+    {
+      "id": "ppo_src_door_s0",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s0",
+      "dependencies": [],
+      "source": "door",
+      "source_tasks": [
+        "door"
+      ],
+      "target": "hammer",
+      "seed": 0,
+      "target_demo_budget": 0,
+      "representation": "reps/hammer_source_only_h4_bestval_v2/src_door/vae.pt",
+      "representation_sha256": "a5baf8996f1fe20b786cd610e05410c9dccf2e350bebaab858028669b3ac2c0c",
+      "checkpoint_selection": "best_validation_elbo",
+      "source_best_update": 3501,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_bestval ppo --job ppo_src_door_s0 --out runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s0"
+    },
+    {
+      "id": "ppo_src_door_s1",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s1",
+      "dependencies": [],
+      "source": "door",
+      "source_tasks": [
+        "door"
+      ],
+      "target": "hammer",
+      "seed": 1,
+      "target_demo_budget": 0,
+      "representation": "reps/hammer_source_only_h4_bestval_v2/src_door/vae.pt",
+      "representation_sha256": "a5baf8996f1fe20b786cd610e05410c9dccf2e350bebaab858028669b3ac2c0c",
+      "checkpoint_selection": "best_validation_elbo",
+      "source_best_update": 3501,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_bestval ppo --job ppo_src_door_s1 --out runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s1"
+    },
+    {
+      "id": "ppo_src_door_s2",
+      "kind": "ppo",
+      "out": "runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s2",
+      "dependencies": [],
+      "source": "door",
+      "source_tasks": [
+        "door"
+      ],
+      "target": "hammer",
+      "seed": 2,
+      "target_demo_budget": 0,
+      "representation": "reps/hammer_source_only_h4_bestval_v2/src_door/vae.pt",
+      "representation_sha256": "a5baf8996f1fe20b786cd610e05410c9dccf2e350bebaab858028669b3ac2c0c",
+      "checkpoint_selection": "best_validation_elbo",
+      "source_best_update": 3501,
+      "actor_checkpoint": null,
+      "command": "python -m latact.hammer_source_bestval ppo --job ppo_src_door_s2 --out runs_gpu/hammer_source_only_h4_bestval_v2/ppo/hammer/src_door/std/s2"
+    }
+  ],
+  "source_priors": {
+    "pen": {
+      "path": "reps/hammer_source_only_h4_bestval_v2/src_pen/vae.pt",
+      "sha256": "cd2a6b4dc5a1372a04df83c32acbee6f5d2e69f47dcf5ccdf52f5368044b4bfc",
+      "original_checkpoint": "reps/hammer_source_only_h4_v1/src_pen/selection_vae.pt",
+      "selection_metrics": "reps/hammer_source_only_h4_v1/src_pen/selection_metrics.json",
+      "selection_metrics_sha256": "95b6c971b1054592ee30cdf1033b4a249a9bafabf8e2a71d33c26ad5eb23f90b",
+      "source_tasks": [
+        "pen"
+      ],
+      "checks_passed": true,
+      "source": "pen",
+      "checkpoint_sha256": "cd2a6b4dc5a1372a04df83c32acbee6f5d2e69f47dcf5ccdf52f5368044b4bfc",
+      "best_update": 7001,
+      "validation_elbo": 2.4812138080596924,
+      "validation_mse": 0.025340672582387924,
+      "train_episodes": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24
+      ],
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "checkpoint_selection": "best_validation_elbo",
+      "training_updates": 20000,
+      "refit_after_selection": false
+    },
+    "relocate": {
+      "path": "reps/hammer_source_only_h4_bestval_v2/src_relocate/vae.pt",
+      "sha256": "8edd74f0df0ab79d2103a21ddfaf7d88d3b59769141719f66c4df6909eaab68d",
+      "original_checkpoint": "reps/hammer_source_only_h4_v1/src_relocate/selection_vae.pt",
+      "selection_metrics": "reps/hammer_source_only_h4_v1/src_relocate/selection_metrics.json",
+      "selection_metrics_sha256": "4fb098e545f21b7bfe8a3033a7b47a1a911c747e06ee30d4c4b45ef45e1eafff",
+      "source_tasks": [
+        "relocate"
+      ],
+      "checks_passed": true,
+      "source": "relocate",
+      "checkpoint_sha256": "8edd74f0df0ab79d2103a21ddfaf7d88d3b59769141719f66c4df6909eaab68d",
+      "best_update": 9751,
+      "validation_elbo": 0.8525594472885132,
+      "validation_mse": 0.008572621271014214,
+      "train_episodes": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24
+      ],
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "checkpoint_selection": "best_validation_elbo",
+      "training_updates": 20000,
+      "refit_after_selection": false
+    },
+    "door": {
+      "path": "reps/hammer_source_only_h4_bestval_v2/src_door/vae.pt",
+      "sha256": "a5baf8996f1fe20b786cd610e05410c9dccf2e350bebaab858028669b3ac2c0c",
+      "original_checkpoint": "reps/hammer_source_only_h4_v1/src_door/selection_vae.pt",
+      "selection_metrics": "reps/hammer_source_only_h4_v1/src_door/selection_metrics.json",
+      "selection_metrics_sha256": "fd0ccd001a02510fa2c7d9b7435f61096b993e0420a34ecea3ad33dfa2a781f2",
+      "source_tasks": [
+        "door"
+      ],
+      "checks_passed": true,
+      "source": "door",
+      "checkpoint_sha256": "a5baf8996f1fe20b786cd610e05410c9dccf2e350bebaab858028669b3ac2c0c",
+      "best_update": 3501,
+      "validation_elbo": 1.033237099647522,
+      "validation_mse": 0.010439455509185791,
+      "train_episodes": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24
+      ],
+      "validation_episodes": [
+        3,
+        0,
+        21,
+        15,
+        12
+      ],
+      "checkpoint_selection": "best_validation_elbo",
+      "training_updates": 20000,
+      "refit_after_selection": false
+    }
+  },
+  "reused_best_validation_vaes": 3,
+  "new_vae_fits": 0,
+  "target_demos_used": false,
+  "supersedes": "hammer_source_only_h4_v1"
+}

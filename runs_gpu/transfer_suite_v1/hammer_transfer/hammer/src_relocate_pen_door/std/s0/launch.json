@@ -1,0 +1,68 @@
+{
+  "job": {
+    "id": "hammer_transfer_src_relocate_pen_door_s0",
+    "kind": "ppo",
+    "out": "runs_gpu/transfer_suite_v1/hammer_transfer/hammer/src_relocate_pen_door/std/s0",
+    "dependencies": [
+      "src_relocate_pen_door"
+    ],
+    "target": "hammer",
+    "seed": 0,
+    "study": "hammer_transfer",
+    "condition": "src_relocate_pen_door",
+    "representation": "reps/transfer_suite_v1/sources/src_relocate_pen_door/vae.pt",
+    "sources": [
+      "relocate",
+      "pen",
+      "door"
+    ],
+    "actor_checkpoint": null,
+    "representation_sha256": null,
+    "command": "python -m latact.transfer_suite ppo --plan experiments/transfer_suite_v1 --job hammer_transfer_src_relocate_pen_door_s0 --out runs_gpu/transfer_suite_v1/hammer_transfer/hammer/src_relocate_pen_door/std/s0"
+  },
+  "command": [
+    "/home/rvl_root/CSC2626_project/.venv/bin/python",
+    "-m",
+    "latact.ppo_jax",
+    "--task",
+    "hammer",
+    "--obs_mode",
+    "std",
+    "--rep",
+    "runs_gpu/transfer_suite_v1/hammer_transfer/hammer/src_relocate_pen_door/std/s0/representation.pt",
+    "--seed",
+    "0",
+    "--total_steps",
+    "50000000",
+    "--num_envs",
+    "4096",
+    "--unroll",
+    "32",
+    "--epochs",
+    "4",
+    "--minibatches",
+    "32",
+    "--hidden",
+    "512,256,128",
+    "--lr",
+    ".0003",
+    "--eval_every",
+    "1000000",
+    "--eval_initial",
+    "--eval_envs",
+    "256",
+    "--init_logstd",
+    "0.0",
+    "--out",
+    "runs_gpu/transfer_suite_v1/hammer_transfer/hammer/src_relocate_pen_door/std/s0",
+    "--direct_init_logstd",
+    "-1.6094379124341003"
+  ],
+  "core_sha256": "8fc153196ae241ba7eac8a02e994caf244c0f5c1a7a7ebaf7175aafdba505f2e",
+  "source_hashes": {
+    "ppo_jax.py": "719d063926c062889aadc25ad70c61b5dacdafad69538136ac4aafdf1bdd07b8",
+    "action_reps.py": "3ff4890a59cf2f808f26e1cb2c47d14ff43b1d7f7cb0c67f30e0927676c4bad8",
+    "policy_transfer.py": "066ef5899eac629d184cd5b20249ec5d252a4707fd5d03f868eaaea76e95f778",
+    "transfer_suite.py": "0b3926ed9d167274ea9e464f852c26793ccc88d95c057e07a1def2a32b65f0c3"
+  }
+}

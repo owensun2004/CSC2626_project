@@ -23,7 +23,10 @@ def load_runs(root):
     for f in glob.glob(f"{root}/**/train.csv", recursive=True):
         parts = os.path.relpath(f, root).split(os.sep)
         task, rep, obs, seed = parts[-5], parts[-4], parts[-3], parts[-2]
-        df = pd.read_csv(f)
+        try:
+            df = pd.read_csv(f)
+        except (pd.errors.EmptyDataError, FileNotFoundError):
+            continue  # A running trainer may not have written its first eval yet.
         if "eval_success" not in df:
             continue
         df = df[df.eval_success.notna()]
@@ -32,15 +35,18 @@ def load_runs(root):
     return pd.concat(rows) if rows else pd.DataFrame()
 
 
-def curves(roots, out, group="obs", metrics=("eval_success", "eval_return"), filt=None):
-    df = pd.concat([load_runs(r) for r in roots])
+def curves(roots, out, group="obs", metrics=("eval_success", "eval_return"), filt=None, data=None):
+    df = pd.concat([load_runs(r) for r in roots]) if data is None else data.copy()
     if filt:
         k, v = filt.split("=")
         df = df[df[k].isin(v.split(","))]
-    fig, axes = plt.subplots(len(metrics), len(TASKS), figsize=(6 * len(TASKS), 3.6 * len(metrics)), squeeze=False)
+    tasks = [t for t in [*TASKS, "door", "hammer"] if t in set(df.task)]
+    if not tasks:
+        raise ValueError("no evaluated runs match the requested roots/filter")
+    fig, axes = plt.subplots(len(metrics), len(tasks), figsize=(6 * len(tasks), 3.6 * len(metrics)), squeeze=False)
     keys = sorted(df.groupby(["rep", "obs"]).groups.keys())
     cmap = plt.get_cmap("tab10" if len(keys) <= 10 else "tab20")
-    for j, task in enumerate(TASKS):
+    for j, task in enumerate(tasks):
         for mi, metric in enumerate(metrics):
             ax = axes[mi, j]
             for ci, (rep, obs) in enumerate(keys):
@@ -55,26 +61,31 @@ def curves(roots, out, group="obs", metrics=("eval_success", "eval_return"), fil
             ax.set_title(f"{task}: {metric}")
             ax.set_xlabel("env steps (M)")
             ax.grid(alpha=0.3)
-        axes[0, j].legend(fontsize=7)
+        axes[0, j].legend(fontsize=7, ncol=2 if len(keys) > 8 else 1)
     plt.tight_layout()
     plt.savefig(out, dpi=110)
+    plt.close(fig)
     print("saved", out)
 
 
-def reps(root, out):
-    fig, axes = plt.subplots(2, 2, figsize=(13, 8))
-    for j, task in enumerate(TASKS):
+def reps(root, out, tasks=None, subdir=""):
+    tasks = TASKS if tasks is None else tasks
+    fig, axes = plt.subplots(2, len(tasks), figsize=(6.5 * len(tasks), 8), squeeze=False)
+    dimensions = set()
+    for j, task in enumerate(tasks):
         rows = []
-        for f in glob.glob(f"{root}/{task}/metrics_*.json"):
+        for f in glob.glob(os.path.join(root, task, subdir, "metrics_*.json")):
             rows += json.load(open(f))
         df = pd.DataFrame(rows)
         if df.empty:
             continue
+        dimensions.update(df.dim.unique())
         for i, metric in enumerate(["r2", "prior_bestN"]):
             ax = axes[i, j]
             for kind in ["pca", "dct"]:
                 d = df[df.kind == kind].sort_values("dim")
-                ax.plot(d.dim, d[metric], "k--" if kind == "pca" else "k:", lw=2, label=kind.upper())
+                ax.plot(d.dim, d[metric], "k--" if kind == "pca" else "k:", lw=2,
+                        marker="o" if len(d) == 1 else None, label=kind.upper())
             v = df[df.kind == "vae"]
             for ci, cond in enumerate(["none", "hand", "proprio", "std", "priv_approx", "priv"]):
                 d = v[v.cond == cond]
@@ -84,16 +95,21 @@ def reps(root, out):
                 best = d.loc[d.groupby("dim")[metric].idxmax() if metric == "r2" else d.groupby("dim")[metric].idxmin()]
                 ax.plot(best.dim, best[metric], "o-", color=plt.get_cmap("tab10")(ci), label=f"VAE cond={cond}")
             ax.set_xlabel("latent dim")
+            if df.dim.nunique() == 1:
+                ax.set_xticks(sorted(df.dim.unique()))
             ax.set_title(f"{task}: " + ("held-out reconstruction R² (best β)" if metric == "r2" else
-                                         "prior coverage: best-of-256 z~N(0,I) MSE (best β, lower=better)"))
+                                         "prior coverage (lower=better)\nbest-of-256 z~N(0,I) MSE (best β)"))
             ax.grid(alpha=0.3)
             if metric == "r2":
                 ax.set_ylim(max(0, ax.get_ylim()[0]), 1.0)
             else:
                 ax.set_yscale("log")
         axes[0, j].legend(fontsize=7)
+    if len(dimensions) == 1:
+        fig.suptitle(f"Available representations: latent dimension {next(iter(dimensions))} (no dimension sweep)")
     plt.tight_layout()
     plt.savefig(out, dpi=110)
+    plt.close(fig)
     print("saved", out)
 
 
@@ -151,7 +167,6 @@ def gpu_vs_cpu(out, cpu_root="runs/week1", gpu_root="runs_gpu/week1"):
         task = "relocate" if "/relocate/" in f else "pen"
         a.scatter(best.eval_return, ce["cpu_return"], color="tab:purple" if task == "pen" else "tab:brown", s=25,
                   label=task if task not in [h.get_label() for h in a.collections[:-1]] else None)
-    lim = a.get_xlim()
     a.plot([-100, 12000], [-100, 12000], "k--", lw=1)
     a.set_xscale("symlog")
     a.set_yscale("symlog")
