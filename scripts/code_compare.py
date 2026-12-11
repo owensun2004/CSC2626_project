@@ -39,7 +39,7 @@ METHODS = {  # name -> (config, extra --set)
 LABEL = {"grasp_rl": "RL grasp + coding (ours)", "code_only": "Coding only", "code_dmp": "Coding only + demo DMPs"}
 SEED_BASE = [1000, 2000, 3000]  # training seeds of seed k: SEED_BASE[k] .. + train_episodes - 1 (held-out: 5000..5099)
 
-RULE = dict(min_iters=5, patience=4, min_gain=1 / 30 - 1e-6, min_slope=0.02, cap=8, saturated_iters=2)
+RULE = dict(min_iters=5, patience=4, min_gain=1 / 30 - 1e-6, min_slope=0.02, cap=5, saturated_iters=2)
 COMMON = ["loop.train_episodes=30", "loop.test_episodes=100", "loop.test_every_iter=true", "loop.traj_episodes=0",
           "loop.dump_rollouts=true", "agent.tools=true", "agent.timeout=1800", "agent.max_turns=30",
           f"logging.progress_csv={ROOT}/progress.csv"]
@@ -90,14 +90,14 @@ def test_plateau():
         ([0.0, 0.0, 0.0, 0.0], False),                        # min 5 iterations
         ([0.0] * 5, True),                                    # nothing works and nothing moves
         ([0.6, 0.6, 0.6, 0.6, 0.6, 0.4, 0.2, 0.0], True),     # degrading for 4 iterations: best stuck, slope negative
-        ([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7], False),         # still rising at 7 iterations
-        ([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], True),     # cap: 8 iterations
-    ]
+    ]   # plateau logic, with the cap out of the way
+    cap_cases = [([0.1] * (RULE["cap"] - 1), False), ([0.1] * RULE["cap"], True)]   # the real cap
     ok = True
-    for c, want in cases:
-        got = plateau(c)[0]
-        print(("ok  " if got == want else "FAIL"), c, "->", got, plateau(c)[1])
-        ok &= got == want
+    for rule, cs in ((dict(RULE, cap=100), cases), (RULE, cap_cases)):
+        for c, want in cs:
+            got, why = plateau(c, rule)[:2]
+            print(("ok  " if got == want else "FAIL"), c, "->", got, why)
+            ok &= got == want
     print("all ok" if ok else "SOME FAILED")
     return ok
 

@@ -185,6 +185,7 @@ def agent_env(ws):
     """Environment for the claude subprocess: the sandboxed python first on PATH."""
     env = dict(os.environ)
     env["PATH"] = os.path.join(os.path.abspath(ws), ".bin") + os.pathsep + env.get("PATH", "")
+    env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     return env
 
 

@@ -651,6 +651,8 @@ class ClaudeCodeAgent:
         if tools:  # rollout analysis: read the workspace, run the library's tools (sandboxed), add tools / notes
             from latact import skill_lib
 
+            # no auto-memory: the user's memory for this repo must not leak into (or be written by) the agents
+            cmd += ["--settings", json.dumps({"autoMemoryEnabled": False})]
             cmd += ["--tools", "Read,Grep,Glob,Bash,Write,Edit,Skill", "--permission-mode", "dontAsk",
                     "--allowedTools", *skill_lib.allowed_tools(), "--max-turns", str(c.get("max_turns", 30))]
         else:
